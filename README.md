@@ -270,7 +270,7 @@ For an A/B benchmark, also compare globally available skills and instructions, r
 
 | Path | Contents | Installed by the CLI |
 | --- | --- | --- |
-| [`global-skills/`](global-skills) | Machine-wide skills (`brainstorm-partner`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`) | No; follow its README |
+| [`global-skills/`](global-skills) | Machine-wide skills (`brainstorm-partner`, `explain-output`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`) | No; follow its README |
 | `cli.js`, `lib/` | The `ai-workflow-init` installer and updater | — |
 | `docs/braintorm/` | Exploratory design notes, not product authority | No |
 | `docs/other/` | Preserved historical workflow documents, not the active protocol | No |
