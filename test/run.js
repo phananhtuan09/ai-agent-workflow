@@ -257,7 +257,8 @@ test("canonical skills have required entrypoints", () => {
 test("llms.txt lists every skill, bundle, kit, tool, and global skill", () => {
   const text = fs.readFileSync(path.join(SOURCE_ROOT, "llms.txt"), "utf8");
   const manifest = JSON.parse(fs.readFileSync(path.join(SOURCE_ROOT, "skills/manifest.json"), "utf8"));
-  const skills = [...new Set(Object.values(manifest.bundles).flat())].filter((id) => !manifest.bundles[id]);
+  const skills = fs.readdirSync(path.join(SOURCE_ROOT, "skills"))
+    .filter((name) => fs.existsSync(path.join(SOURCE_ROOT, "skills", name, "SKILL.md")));
   const globalSkills = fs.readdirSync(path.join(SOURCE_ROOT, "global-skills"))
     .filter((name) => fs.existsSync(path.join(SOURCE_ROOT, "global-skills", name, "SKILL.md")));
   const tools = require("../lib/config").AI_TOOLS.map((tool) => tool.id);
@@ -289,9 +290,21 @@ test("global-skills README installs a selectable skill list from a selectable br
   assert.ok(blocks[0].includes("/$BRANCH/global-skills"), blocks[0]);
 });
 
+test("CLI exits non-zero when a prompt gets no answer on stdin", () => {
+  const result = runCli([]);
+  try {
+    assert.strictEqual(result.status, 1, result.stdout + result.stderr);
+    assert.ok((result.stdout + result.stderr).includes("No selection received on stdin"), result.stdout + result.stderr);
+    assert.ok(!fs.existsSync(path.join(result.workspace, "AGENTS.md")));
+  } finally {
+    result.cleanup();
+  }
+});
+
 test("install.sh installs when no controlling terminal exists", () => {
   const has = (cmd) => spawnSync("sh", ["-c", `command -v ${cmd}`]).status === 0;
   if (process.platform === "win32" || !has("setsid") || !has("curl") || !has("tar")) {
+    assert.ok(!process.env.CI, "CI must provide setsid, curl, and tar for the install.sh regression test");
     console.log("skip - install.sh needs setsid, curl, and tar");
     return;
   }

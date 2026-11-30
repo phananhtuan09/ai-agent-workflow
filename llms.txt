@@ -6,7 +6,7 @@
 
 - Read files as raw text from `https://raw.githubusercontent.com/phananhtuan09/ai-agent-workflow/main/<path>`. Do not scrape github.com HTML pages; collapsed `<details>` sections and rendered tables are easy to lose there.
 - Install project skills only through the CLI. Never copy `skills/<name>/` into `.claude/skills/` or `.agents/skills/` by hand: the CLI adapts paths per runtime, installs companion files (agents, roles), and records ownership in `.ai-workflow/installed.json`, which `update` relies on.
-- Always pass `--kit` and `--tool` (and `--skill` or `--bundle` when skills are wanted). Without a terminal, a missing `--kit` or `--tool` prints a numbered menu and reads stdin; with no answer it exits 0 having installed nothing. With a terminal, omitting both `--skill` and `--bundle` opens interactive bundle and skill selection.
+- Always pass `--kit` and `--tool` (and `--skill` or `--bundle` when skills are wanted). Without a terminal, a missing `--kit` or `--tool` prints a numbered menu and reads stdin; with no answer it exits 1 having installed nothing. With a terminal, omitting both `--skill` and `--bundle` opens interactive bundle and skill selection.
 - Pipe `install.sh` straight into `bash -s -- <flags>`. Do not redirect stdin on the bash side (for example `| bash -s -- <flags> </dev/null`): bash then reads an empty script and installs nothing.
 - If piping remote code into bash is not allowed for you, download it, read it, then run the file: `curl -fsSL <install.sh URL> -o install.sh`, read `install.sh`, then `bash install.sh <flags>` from the project root. Same flags and variables, same result.
 - To test an unmerged branch, replace `main` in raw URLs with the branch and run `curl -fsSL <install.sh URL on that branch> | AI_WORKFLOW_BRANCH=<branch> bash -s -- <flags>` (or the download-then-run form with `AI_WORKFLOW_BRANCH=<branch> bash install.sh <flags>`).
@@ -74,7 +74,7 @@ Source of truth: `skills/manifest.json`. Each skill's instructions are in `skill
 
 ## Machine-wide skills (not installed by the CLI)
 
-`brainstorm-partner`, `explain-output`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`. Install them by following `global-skills/README.md`: set `SKILLS` to only the requested skills as the first line of every block, including Verify, and `BRANCH` in step 1 when not `main`; full content into `~/.claude/skills/<skill>/SKILL.md`, pointer stubs into `~/.agents/skills/<skill>/SKILL.md`, regular files only (no symlinks or hard links), nothing under `~/.codex/skills/`, then run its Verify commands.
+`brainstorm-partner`, `explain-output`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`. Install them by following `global-skills/README.md`, running its blocks in bash (zsh does not split `$SKILLS`): set `SKILLS` to only the requested skills as the first line of every block, including Verify, and `BRANCH` in step 1 when not `main`; full content into `~/.claude/skills/<skill>/SKILL.md`, pointer stubs into `~/.agents/skills/<skill>/SKILL.md`, regular files only (no symlinks or hard links), nothing under `~/.codex/skills/`, then run its Verify commands.
 
 ## Verify an installation
 

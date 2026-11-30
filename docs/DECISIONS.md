@@ -32,6 +32,7 @@ Source: Human request, 2026-11-30: make the repository easy for AI agents to res
 
 - Decision: Root `llms.txt` is the agent-facing entry point: raw-URL reading rules, intent-to-command table, every kit, tool, project skill, bundle, and machine-wide skill, and verification steps. `README.md` keeps a short, uncollapsed "For AI agents" section that points to it.
 - Decision: `install.sh` reattaches `/dev/tty` only when it can actually be opened, so `curl | bash` with full flags works without a controlling terminal (agents, CI, sandboxes).
+- Decision: When a selection prompt reaches the end of stdin without an answer, the CLI exits 1 instead of exiting 0 with nothing installed.
 - Constraints: Keep `llms.txt` in sync with `skills/manifest.json`, `lib/config.js` tools, and `global-skills/`; `npm test` enforces it.
 
 ## Explain-output skill

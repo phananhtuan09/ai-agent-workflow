@@ -29,6 +29,7 @@ Every other runtime gets a short pointer file that tells the agent to read the C
 
 ## Install
 
+Run every block in bash; zsh, the macOS default shell, does not split `$SKILLS` into words, so run `bash` first or save the block to a file and run it with `bash`.
 Every block defaults to all skills from `main`.
 To install only some skills, add the same `SKILLS` assignment as the first line of every block, including Verify, for example `SKILLS="brainstorm-partner"`.
 To install from another branch, also add `BRANCH=<branch>` to step 1; the other blocks download nothing.
