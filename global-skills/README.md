@@ -29,8 +29,9 @@ Every other runtime gets a short pointer file that tells the agent to read the C
 ## Install
 
 Every block defaults to all skills from `main`.
-To install only some skills, or from another branch, add the same assignments as the first line of each block, for example `SKILLS="brainstorm-partner"; BRANCH=main`, or export them once in a shell that persists between commands.
-Run step 2 and Verify with the same `SKILLS` as step 1.
+To install only some skills, add the same `SKILLS` assignment as the first line of every block, including Verify, for example `SKILLS="brainstorm-partner"`.
+To install from another branch, also add `BRANCH=<branch>` to step 1; the other blocks download nothing.
+In a shell that persists between commands, you can export both once instead.
 
 ### 1. Full content into the Claude scope
 
