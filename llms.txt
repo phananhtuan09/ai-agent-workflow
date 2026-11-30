@@ -7,10 +7,13 @@
 - Read files as raw text from `https://raw.githubusercontent.com/phananhtuan09/ai-agent-workflow/main/<path>`. Do not scrape github.com HTML pages; collapsed `<details>` sections and rendered tables are easy to lose there.
 - Install project skills only through the CLI. Never copy `skills/<name>/` into `.claude/skills/` or `.agents/skills/` by hand: the CLI adapts paths per runtime, installs companion files (agents, roles), and records ownership in `.ai-workflow/installed.json`, which `update` relies on.
 - Always pass `--kit` and `--tool` (and `--skill` or `--bundle` when skills are wanted). Without a terminal, a missing `--kit` or `--tool` prints a numbered menu and reads stdin; with no answer it exits 0 having installed nothing. With a terminal, omitting both `--skill` and `--bundle` opens interactive bundle and skill selection.
+- Pipe `install.sh` straight into `bash -s -- <flags>`. Do not redirect stdin on the bash side (for example `| bash -s -- <flags> </dev/null`): bash then reads an empty script and installs nothing.
+- To test an unmerged branch, replace `main` in raw URLs with the branch and run `curl -fsSL <install.sh URL on that branch> | AI_WORKFLOW_BRANCH=<branch> bash -s -- <flags>`.
+- Network: `install.sh` fetches `https://github.com/phananhtuan09/ai-agent-workflow/archive/refs/heads/<branch>.tar.gz`, which redirects to `codeload.github.com`; skill and doc files come from `raw.githubusercontent.com`. npm installs need `registry.npmjs.org`.
 - Run the installer from the target project's root directory. It never overwrites existing project files; read its "preserved" and "skipped" messages and report them.
 - This repository has no `.claude/skills/` or `.agents/skills/` mirror. `skills/` holds project skills (installed by the CLI); `global-skills/` holds machine-wide skills (never installed by the CLI).
 - Install only what the user asked for. Do not start a spec, plan, or design exercise just to install the workflow, and do not install the legacy `/create-spec → /execute-plan` chain.
-- Report the install source and revision (`main`, npm version, or local commit), the kit, runtime, and skills added.
+- Report the install source and revision (`main` or another branch, npm version, or local commit), the kit, runtime, and skills added.
 
 ## Install commands
 
@@ -69,14 +72,15 @@ Source of truth: `skills/manifest.json`. Each skill's instructions are in `skill
 
 ## Machine-wide skills (not installed by the CLI)
 
-`brainstorm-partner`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`. Install them by following `global-skills/README.md` exactly: full content into `~/.claude/skills/<skill>/SKILL.md`, pointer stubs into `~/.agents/skills/<skill>/SKILL.md`, regular files only (no symlinks or hard links), nothing under `~/.codex/skills/`, then run its Verify commands.
+`brainstorm-partner`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`. Install them by following `global-skills/README.md`: set `SKILLS` to only the requested skills (and `BRANCH` when not `main`) as the first line of every block, including Verify; full content into `~/.claude/skills/<skill>/SKILL.md`, pointer stubs into `~/.agents/skills/<skill>/SKILL.md`, regular files only (no symlinks or hard links), nothing under `~/.codex/skills/`, then run its Verify commands.
 
 ## Verify an installation
 
 - `.ai-workflow/installed.json` exists and lists the chosen kit, tool, and skills.
 - `AGENTS.md` and `docs/WORKFLOW.md` exist; for Claude, `.claude/CLAUDE.md` imports `AGENTS.md`.
 - Each requested skill has `<skill-dir>/<skill>/SKILL.md` as a regular file, where `<skill-dir>` is from the tool list above.
-- For an existing project, follow the "Migrating an existing project" and "Handoff checklist for AI assistants" sections of `README.md`.
+- For every install, new or existing project, complete the "Handoff checklist for AI assistants" in `README.md` before reporting done.
+- Only when the project already had agent instructions, also follow "Migrating an existing project" in `README.md`.
 
 ## Key files
 

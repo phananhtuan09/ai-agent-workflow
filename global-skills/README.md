@@ -28,12 +28,18 @@ Every other runtime gets a short pointer file that tells the agent to read the C
 
 ## Install
 
+Every block defaults to all skills from `main`.
+To install only some skills, or from another branch, add the same assignments as the first line of each block, for example `SKILLS="brainstorm-partner"; BRANCH=main`, or export them once in a shell that persists between commands.
+Run step 2 and Verify with the same `SKILLS` as step 1.
+
 ### 1. Full content into the Claude scope
 
 ```bash
-BASE=https://raw.githubusercontent.com/phananhtuan09/ai-agent-workflow/main/global-skills
+: "${SKILLS:=brainstorm-partner idea-scout prompt-leverage smart-commits triage}"
+: "${BRANCH:=main}"
+BASE="https://raw.githubusercontent.com/phananhtuan09/ai-agent-workflow/$BRANCH/global-skills"
 
-for skill in brainstorm-partner idea-scout prompt-leverage smart-commits triage; do
+for skill in $SKILLS; do
   mkdir -p "$HOME/.claude/skills/$skill"
   curl -fsSL "$BASE/$skill/SKILL.md" -o "$HOME/.claude/skills/$skill/SKILL.md"
 done
@@ -45,7 +51,9 @@ Each stub keeps its own frontmatter, because `description` is what makes a runti
 Only the body is replaced by the pointer.
 
 ```bash
-for skill in brainstorm-partner idea-scout prompt-leverage smart-commits triage; do
+: "${SKILLS:=brainstorm-partner idea-scout prompt-leverage smart-commits triage}"
+
+for skill in $SKILLS; do
   src="$HOME/.claude/skills/$skill/SKILL.md"
   mkdir -p "$HOME/.agents/skills/$skill"
   {
@@ -72,7 +80,9 @@ These were established by testing against real runtimes; violating them fails si
 ## Verify
 
 ```bash
-for skill in brainstorm-partner idea-scout prompt-leverage smart-commits triage; do
+: "${SKILLS:=brainstorm-partner idea-scout prompt-leverage smart-commits triage}"
+
+for skill in $SKILLS; do
   head -2 ~/.claude/skills/$skill/SKILL.md ~/.agents/skills/$skill/SKILL.md
 done
 find ~/.claude/skills ~/.agents/skills -name SKILL.md -type l

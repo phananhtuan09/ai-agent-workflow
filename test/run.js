@@ -272,6 +272,23 @@ test("llms.txt lists every skill, bundle, kit, tool, and global skill", () => {
   });
 });
 
+test("global-skills README installs a selectable skill list from a selectable branch", () => {
+  const text = fs.readFileSync(path.join(SOURCE_ROOT, "global-skills/README.md"), "utf8");
+  const globalSkills = fs.readdirSync(path.join(SOURCE_ROOT, "global-skills"))
+    .filter((name) => fs.existsSync(path.join(SOURCE_ROOT, "global-skills", name, "SKILL.md")))
+    .sort();
+  const blocks = [...text.matchAll(/```bash\n([\s\S]*?)```/g)].map((match) => match[1]);
+  assert.strictEqual(blocks.length, 3, "expected install, stub, and verify blocks");
+  blocks.forEach((block) => {
+    const defaults = block.match(/^: "\$\{SKILLS:=([^}]*)\}"$/m);
+    assert.ok(defaults, `block lacks a SKILLS default:\n${block}`);
+    assert.deepStrictEqual(defaults[1].split(" ").sort(), globalSkills);
+    assert.ok(block.includes("for skill in $SKILLS; do"), block);
+  });
+  assert.ok(!blocks[0].includes("/main/"), "install block must use $BRANCH, not a hard-coded main");
+  assert.ok(blocks[0].includes("/$BRANCH/global-skills"), blocks[0]);
+});
+
 test("install.sh installs when no controlling terminal exists", () => {
   const has = (cmd) => spawnSync("sh", ["-c", `command -v ${cmd}`]).status === 0;
   if (process.platform === "win32" || !has("setsid") || !has("curl") || !has("tar")) {
