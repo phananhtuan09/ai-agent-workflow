@@ -25,6 +25,18 @@ Source: Human request, YYYY-MM-DD: <one-line summary>
 
 ## Entries
 
+## Explain-output skill
+
+Date: 2026-11-26 · Status: Experimental
+Source: Human request, 2026-11-26: add a skill that helps the human understand an agent's final response or output file, not a code review, settled in a Grill session.
+
+- Decision: `global-skills/explain-output/` is a manually invoked global skill that explains the agent's last response in the current session or an output file the human names.
+- Decision: It explains only: it never checks the agent's claims against code or the repository and adds no recommendations; next actions list only what the output asks of the human.
+- Decision: It addresses only the gaps the output has (context, terms, density, next action) for a developer who lacks the task's details, answers in chat only in Vietnamese with English terms kept, starts with about 10–15 lines and expands on request, and ends with suggested follow-up questions without quizzing the human.
+- Decision: For a file it reads the file first, and what it references and relevant repository docs only when needed to explain context, read-only. Added facts and context are marked as not from the original output, short term glosses excepted, and ambiguous or contradictory parts are pointed out instead of guessed.
+- Why: The human delegates planning and implementation to agents and often cannot understand their output, while reading every file in detail is slow.
+- Constraints: Code review stays out of scope.
+
 ## Propose skill
 
 Date: 2026-11-26 · Status: Active
