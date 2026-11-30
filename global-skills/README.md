@@ -29,12 +29,20 @@ Every other runtime gets a short pointer file that tells the agent to read the C
 
 ## Install
 
+Run every block in bash; zsh, the macOS default shell, does not split `$SKILLS` into words, so run `bash` first or save the block to a file and run it with `bash`.
+Every block defaults to all skills from `main`.
+To install only some skills, add the same `SKILLS` assignment as the first line of every block, including Verify, for example `SKILLS="brainstorm-partner"`.
+To install from another branch, also add `BRANCH=<branch>` to step 1; the other blocks download nothing.
+In a shell that persists between commands, you can export both once instead.
+
 ### 1. Full content into the Claude scope
 
 ```bash
-BASE=https://raw.githubusercontent.com/phananhtuan09/ai-agent-workflow/main/global-skills
+: "${SKILLS:=brainstorm-partner explain-output idea-scout prompt-leverage smart-commits triage}"
+: "${BRANCH:=main}"
+BASE="https://raw.githubusercontent.com/phananhtuan09/ai-agent-workflow/$BRANCH/global-skills"
 
-for skill in brainstorm-partner explain-output idea-scout prompt-leverage smart-commits triage; do
+for skill in $SKILLS; do
   mkdir -p "$HOME/.claude/skills/$skill"
   curl -fsSL "$BASE/$skill/SKILL.md" -o "$HOME/.claude/skills/$skill/SKILL.md"
 done
@@ -46,7 +54,9 @@ Each stub keeps its own frontmatter, because `description` is what makes a runti
 Only the body is replaced by the pointer.
 
 ```bash
-for skill in brainstorm-partner explain-output idea-scout prompt-leverage smart-commits triage; do
+: "${SKILLS:=brainstorm-partner explain-output idea-scout prompt-leverage smart-commits triage}"
+
+for skill in $SKILLS; do
   src="$HOME/.claude/skills/$skill/SKILL.md"
   mkdir -p "$HOME/.agents/skills/$skill"
   {
@@ -73,7 +83,9 @@ These were established by testing against real runtimes; violating them fails si
 ## Verify
 
 ```bash
-for skill in brainstorm-partner explain-output idea-scout prompt-leverage smart-commits triage; do
+: "${SKILLS:=brainstorm-partner explain-output idea-scout prompt-leverage smart-commits triage}"
+
+for skill in $SKILLS; do
   head -2 ~/.claude/skills/$skill/SKILL.md ~/.agents/skills/$skill/SKILL.md
 done
 find ~/.claude/skills ~/.agents/skills -name SKILL.md -type l
