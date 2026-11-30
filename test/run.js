@@ -254,6 +254,58 @@ test("canonical skills have required entrypoints", () => {
   });
 });
 
+test("llms.txt lists every skill, bundle, kit, tool, and global skill", () => {
+  const text = fs.readFileSync(path.join(SOURCE_ROOT, "llms.txt"), "utf8");
+  const manifest = JSON.parse(fs.readFileSync(path.join(SOURCE_ROOT, "skills/manifest.json"), "utf8"));
+  const skills = [...new Set(Object.values(manifest.bundles).flat())].filter((id) => !manifest.bundles[id]);
+  const globalSkills = fs.readdirSync(path.join(SOURCE_ROOT, "global-skills"))
+    .filter((name) => fs.existsSync(path.join(SOURCE_ROOT, "global-skills", name, "SKILL.md")));
+  const tools = require("../lib/config").AI_TOOLS.map((tool) => tool.id);
+  [...skills, ...Object.keys(manifest.kits), ...globalSkills, ...tools].forEach((id) => {
+    assert.ok(text.includes(`\`${id}\``), `llms.txt is missing ${id}`);
+  });
+  Object.entries(manifest.bundles).forEach(([id, members]) => {
+    assert.ok(
+      text.includes(`- \`${id}\`: ${members.map((member) => `\`${member}\``).join(", ")}\n`),
+      `llms.txt bundle line for ${id} does not match skills/manifest.json`
+    );
+  });
+});
+
+test("install.sh installs when no controlling terminal exists", () => {
+  const has = (cmd) => spawnSync("sh", ["-c", `command -v ${cmd}`]).status === 0;
+  if (process.platform === "win32" || !has("setsid") || !has("curl") || !has("tar")) {
+    console.log("skip - install.sh needs setsid, curl, and tar");
+    return;
+  }
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "ai-workflow-installsh-"));
+  const workspace = path.join(temp, "workspace");
+  const home = path.join(temp, "home");
+  fs.mkdirSync(workspace);
+  fs.mkdirSync(home);
+  try {
+    const archive = path.join(temp, "repo.tar.gz");
+    const tar = spawnSync("tar", [
+      "-czf", archive, "--exclude=.git", "--exclude=node_modules",
+      "-C", path.dirname(SOURCE_ROOT), path.basename(SOURCE_ROOT),
+    ]);
+    assert.strictEqual(tar.status, 0, String(tar.stderr));
+    const script = fs.readFileSync(path.join(SOURCE_ROOT, "install.sh"));
+    const result = spawnSync("setsid", ["bash", "-s", "--", "--kit", "coding-standard", "--tool", "claude", "--skill", "review-pr"], {
+      cwd: workspace,
+      input: script,
+      env: { ...process.env, HOME: home, AI_WORKFLOW_ARCHIVE_URL: `file://${archive}` },
+      encoding: "utf8",
+    });
+    assert.strictEqual(result.status, 0, result.stderr);
+    assert.ok(!result.stderr.includes("/dev/tty"), result.stderr);
+    assert.ok(fs.existsSync(path.join(workspace, ".claude/skills/review-pr/SKILL.md")), result.stdout + result.stderr);
+    assert.ok(fs.existsSync(path.join(workspace, ".ai-workflow/installed.json")));
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+});
+
 test("review-pr installs its canonical skill and runtime reviewer", () => {
   const cases = [
     {

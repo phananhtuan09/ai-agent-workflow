@@ -1,0 +1,88 @@
+# AI Agent Workflow
+
+> Installer (`ai-workflow-init`) for a repository-driven AI coding protocol (`AGENTS.md`, `docs/WORKFLOW.md`, `docs/DECISIONS.md`) plus optional skills, for Claude Code, Codex, Google Antigravity, OpenCode, and Pi. This file is the entry point for AI agents that research or install from this repository. The human-facing overview is `README.md`.
+
+## Rules for agents
+
+- Read files as raw text from `https://raw.githubusercontent.com/phananhtuan09/ai-agent-workflow/main/<path>`. Do not scrape github.com HTML pages; collapsed `<details>` sections and rendered tables are easy to lose there.
+- Install project skills only through the CLI. Never copy `skills/<name>/` into `.claude/skills/` or `.agents/skills/` by hand: the CLI adapts paths per runtime, installs companion files (agents, roles), and records ownership in `.ai-workflow/installed.json`, which `update` relies on.
+- Always pass `--kit` and `--tool` (and `--skill` or `--bundle` when skills are wanted). Without a terminal, a missing `--kit` or `--tool` prints a numbered menu and reads stdin; with no answer it exits 0 having installed nothing. With a terminal, omitting both `--skill` and `--bundle` opens interactive bundle and skill selection.
+- Run the installer from the target project's root directory. It never overwrites existing project files; read its "preserved" and "skipped" messages and report them.
+- This repository has no `.claude/skills/` or `.agents/skills/` mirror. `skills/` holds project skills (installed by the CLI); `global-skills/` holds machine-wide skills (never installed by the CLI).
+- Install only what the user asked for. Do not start a spec, plan, or design exercise just to install the workflow, and do not install the legacy `/create-spec → /execute-plan` chain.
+- Report the install source and revision (`main`, npm version, or local commit), the kit, runtime, and skills added.
+
+## Install commands
+
+Replace `<flags>` with the flags from the tables below.
+
+- From GitHub `main` (matches this file): `curl -fsSL https://raw.githubusercontent.com/phananhtuan09/ai-agent-workflow/main/install.sh | bash -s -- <flags>`
+- From npm (latest release, can lag behind `main`): `npx ai-workflow-init@latest <flags>`
+- From a local checkout: `node /absolute/path/to/ai-agent-workflow/cli.js <flags>`
+- Windows PowerShell: download `install.ps1` and run it with the same flags.
+- Discover ids: `--list-tools`, `--list-kits`, `--list-bundles`, `--help`.
+
+## What the user wants → what to run
+
+| User intent | Flags or action |
+| --- | --- |
+| Install the protocol only | `--kit coding-standard --tool <tool>` |
+| Add one project skill | `--kit coding-standard --tool <tool> --skill <skill>` (repeatable) |
+| Add a group of skills | `--kit coding-standard --tool <tool> --bundle <bundle>` (repeatable) |
+| Workflow evaluation | `--kit workflow-eval --tool <tool>` |
+| Learning mini-projects | `--kit learning-workflow --tool <tool>` |
+| Design context for Impeccable | `--kit design --tool <tool>`, then see `docs/other/DESIGN_CAPABILITY.md` |
+| Update an installation | `update` (dry run), review, then `update --apply`, from the same source as the install |
+| Install a machine-wide skill | Not the CLI: follow `global-skills/README.md` step by step |
+| Read a skill before installing | Raw `skills/<skill>/SKILL.md` or `global-skills/<skill>/SKILL.md` |
+
+Kits (`--kit`): `coding-standard` (default, protocol only, no skills), `workflow-eval`, `learning-workflow`, `design`. Every kit installs the core protocol.
+
+Tools (`--tool`):`claude` (`.claude/skills/`), `codex`, `antigravity`, `opencode`, `pi` (all `.agents/skills/`). `--all` installs every tool.
+
+## Project skills (`--skill`)
+
+Source of truth: `skills/manifest.json`. Each skill's instructions are in `skills/<skill>/SKILL.md`.
+
+- `review-pr`: evidence-backed review of a PR, branch, commit range, or diff.
+- `quality-code-check`: lint, type check, build, and surface review with project-native commands.
+- `manage-project-knowledge`: find, explain, and maintain durable knowledge under `docs/`.
+- `propose`: turn a vague idea into a reviewable proposal under `docs/proposals/`.
+- `runtime-e2e-test`: plan and run real web and HTTP API E2E tests with Playwright.
+- `validate-change`: manual composite that validates a change with review, checks, and runtime E2E (experimental).
+- `security-performance-check`: manual, report-only security and performance probes (experimental).
+- `senior-code-review`: manual, report-only deep review of your own code (experimental).
+- `workflow-evaluation`, `record-workflow-friction`: evaluate AI workflows and record friction.
+- `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review`: learning mini-projects.
+
+## Bundles (`--bundle`)
+
+- `core`: `review-pr`, `manage-project-knowledge`
+- `common-review`: `quality-code-check`, `review-pr`
+- `proposal`: `propose`
+- `testing`: `runtime-e2e-test`
+- `security-performance`: `security-performance-check`
+- `senior-review`: `senior-code-review`
+- `validate`: `validate-change`, `quality-code-check`, `review-pr`, `runtime-e2e-test`, `security-performance-check`, `record-workflow-friction`
+- `evaluation`: `workflow-evaluation`, `record-workflow-friction`
+- `learning`: `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review`
+
+## Machine-wide skills (not installed by the CLI)
+
+`brainstorm-partner`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`. Install them by following `global-skills/README.md` exactly: full content into `~/.claude/skills/<skill>/SKILL.md`, pointer stubs into `~/.agents/skills/<skill>/SKILL.md`, regular files only (no symlinks or hard links), nothing under `~/.codex/skills/`, then run its Verify commands.
+
+## Verify an installation
+
+- `.ai-workflow/installed.json` exists and lists the chosen kit, tool, and skills.
+- `AGENTS.md` and `docs/WORKFLOW.md` exist; for Claude, `.claude/CLAUDE.md` imports `AGENTS.md`.
+- Each requested skill has `<skill-dir>/<skill>/SKILL.md` as a regular file, where `<skill-dir>` is from the tool list above.
+- For an existing project, follow the "Migrating an existing project" and "Handoff checklist for AI assistants" sections of `README.md`.
+
+## Key files
+
+- `README.md`: human overview, capabilities, migration, and handoff checklist.
+- `AGENTS.md` and `docs/WORKFLOW.md`: the protocol that gets installed.
+- `docs/DECISIONS.md`: accepted decisions for this repository.
+- `skills/manifest.json`: kits, bundles, and runtime skill directories.
+- `global-skills/README.md`: machine-wide skill install, constraints, verify, and update.
+- `install.sh`, `install.ps1`, `cli.js`: installers.
