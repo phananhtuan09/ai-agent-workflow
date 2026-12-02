@@ -1,10 +1,10 @@
 ---
-name: explain
+name: explain-topic
 description: Explain any topic, concept, problem, or piece of code so the user understands it, in any field (programming, economics, science, law, and so on), adapted to the user's level in that field, in Vietnamese with English technical terms kept. Also explains an AI agent's last response or an output file the user names. Handles follow-ups (still confused, go deeper, what am I missing, check my understanding) and draws terminal-friendly diagrams when the content has structure. Use only when the user invokes it. Do not use to teach a full course, quiz unasked, or review code.
 disable-model-invocation: true
 ---
 
-# Explain
+# Explain Topic
 
 Make the user understand one thing they ask about, at their current level, as fast as possible.
 This skill explains; it does not teach a curriculum: the user steers, and checking understanding happens only when the user asks.

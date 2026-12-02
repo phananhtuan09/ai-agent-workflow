@@ -35,12 +35,12 @@ Source: Human request, 2026-11-30: make the repository easy for AI agents to res
 - Decision: When a selection prompt reaches the end of stdin without an answer, the CLI exits 1 instead of exiting 0 with nothing installed.
 - Constraints: Keep `llms.txt` in sync with `skills/manifest.json`, `lib/config.js` tools, and `global-skills/`; `npm test` enforces it.
 
-## Explain skill
+## Explain-topic skill
 
 Date: 2026-12-02 · Status: Experimental
-Source: Human request, 2026-12-02: replace `explain-output` with an `explain` skill that explains any topic to the human at their level, based on research into effective explanation, with follow-up handling and terminal diagrams; 2026-11-26 for the agent-output rules, settled in a Grill session.
+Source: Human request, 2026-12-02: replace `explain-output` with an `explain-topic` skill (renamed from `explain` to avoid built-in name clashes) that explains any topic to the human at their level, based on research into effective explanation, with follow-up handling and terminal diagrams; 2026-11-26 for the agent-output rules, settled in a Grill session.
 
-- Decision: `global-skills/explain/` replaces `global-skills/explain-output/`. It is a manually invoked global skill that explains any topic, concept, problem, or code in any field, in Vietnamese with English terms kept, and also explains the agent's last response or an output file the human names.
+- Decision: `global-skills/explain-topic/` replaces `global-skills/explain-output/`. It is a manually invoked global skill that explains any topic, concept, problem, or code in any field, in Vietnamese with English terms kept, and also explains the agent's last response or an output file the human names.
 - Decision: It explains rather than teaches: it adapts to the human's inferred level in that field (novice, familiar, expert), the human steers, and it checks understanding only when asked. It never quizzes unasked, never asks "hiểu chưa?", and ends with concrete follow-up questions.
 - Decision: Follow-ups are handled as four cases: still confused (locate the stuck point, step down, split then join, change representation), go deeper (locate, one level down, reconnect), what am I missing (pre-mortem and fixed dimensions, ranked top 5–7 labeled by urgency), and check my understanding (explain-back or prediction, then what is right and the single most important gap).
 - Decision: It draws a diagram only when the content has structure, choosing the form by that structure. The default target is the terminal: markdown tables, tree, and vertical flows with single-width symbols; an HTML diagram is written and opened only when the content is too complex and the human agrees.
