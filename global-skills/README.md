@@ -9,7 +9,7 @@ Hand this file to an agent and ask it to install them; it fetches the content st
 | Skill | Role |
 | --- | --- |
 | `brainstorm-partner` | Manually invoked. Read-only thinking partner for vague ideas, hard bugs, and technical decisions; opt-in Grill mode interviews you until every feature or design decision is settled. |
-| `explain-output` | Experimental, manually invoked. Explains an agent's last response or an output file in Vietnamese, filling only the gaps it has (context, terms, density, next actions); explains only, never reviews. |
+| `explain-topic` | Experimental, manually invoked. Explains any topic, concept, or code at the user's level in that field, in Vietnamese; handles follow-ups (still confused, go deeper, what am I missing, check my understanding) and draws terminal-friendly diagrams. Also explains an agent's last response or output file. |
 | `idea-scout` | Experimental, manually invoked. Proposes a ranked shortlist of up to 5 feature ideas grounded in project intent, GitHub issues, and chosen similar products, in the user's language. |
 | `prompt-leverage` | Rewrites a raw prompt into Expected output, Effort, and How to verify, in the user's language. |
 | `smart-commits` | Groups the working tree into intent-based commits, following the repository's proof rules and commit convention, and pushes on request. |
@@ -38,7 +38,7 @@ In a shell that persists between commands, you can export both once instead.
 ### 1. Full content into the Claude scope
 
 ```bash
-: "${SKILLS:=brainstorm-partner explain-output idea-scout prompt-leverage smart-commits triage}"
+: "${SKILLS:=brainstorm-partner explain-topic idea-scout prompt-leverage smart-commits triage}"
 : "${BRANCH:=main}"
 BASE="https://raw.githubusercontent.com/phananhtuan09/ai-agent-workflow/$BRANCH/global-skills"
 
@@ -54,7 +54,7 @@ Each stub keeps its own frontmatter, because `description` is what makes a runti
 Only the body is replaced by the pointer.
 
 ```bash
-: "${SKILLS:=brainstorm-partner explain-output idea-scout prompt-leverage smart-commits triage}"
+: "${SKILLS:=brainstorm-partner explain-topic idea-scout prompt-leverage smart-commits triage}"
 
 for skill in $SKILLS; do
   src="$HOME/.claude/skills/$skill/SKILL.md"
@@ -83,7 +83,7 @@ These were established by testing against real runtimes; violating them fails si
 ## Verify
 
 ```bash
-: "${SKILLS:=brainstorm-partner explain-output idea-scout prompt-leverage smart-commits triage}"
+: "${SKILLS:=brainstorm-partner explain-topic idea-scout prompt-leverage smart-commits triage}"
 
 for skill in $SKILLS; do
   head -2 ~/.claude/skills/$skill/SKILL.md ~/.agents/skills/$skill/SKILL.md
@@ -97,3 +97,7 @@ The `find` must print nothing; any output means a symlink slipped in.
 
 Re-run step 1 to refresh the content.
 Step 2 is only needed when a skill's `description` changes.
+
+## Removed skills
+
+`explain-output` was replaced by `explain-topic`. Delete a copy installed earlier so it does not stay available next to the new skill: `rm -rf ~/.claude/skills/explain-output ~/.agents/skills/explain-output`.
