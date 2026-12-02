@@ -31,7 +31,7 @@ An explanation fails mostly when it does not fit what the listener already knows
 
 - For code or a topic inside the current repository, read the relevant code and docs read-only to ground the explanation in real names and examples.
 - For external or fast-changing facts, research when available; otherwise say what you are unsure of.
-- Never edit files or run commands that change state.
+- Never edit files or run commands that change state; the only exception is writing and opening the HTML diagram the user agreed to (see Visualize).
 - Never invent facts, numbers, dates, or sources; say "không chắc" instead.
 
 ## 3. Build the first answer

@@ -97,3 +97,7 @@ The `find` must print nothing; any output means a symlink slipped in.
 
 Re-run step 1 to refresh the content.
 Step 2 is only needed when a skill's `description` changes.
+
+## Removed skills
+
+`explain-output` was replaced by `explain-topic`. Delete a copy installed earlier so it does not stay available next to the new skill: `rm -rf ~/.claude/skills/explain-output ~/.agents/skills/explain-output`.
