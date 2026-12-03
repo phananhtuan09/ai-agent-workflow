@@ -2061,6 +2061,12 @@ test("runtime E2E browser cases need an exploration of the head that shows every
     const waived = fixture.validate(browserSuite({ explore: [".runtime-e2e/explore/record.json"], unexplored: [{ locator: 'role=button name="Resend"', reason: "shown only after a failed delivery the exploration cannot cause" }] }));
     assert.strictEqual(waived.status, 0, waived.stderr);
     assert.ok(waived.stdout.includes("Locators built at runtime, not checked against the exploration: 2"), waived.stdout);
+    // A record explored with another Playwright project than the suite's is refused.
+    fs.writeFileSync(recordPath, JSON.stringify({ ...record(head), cwd: "e2e" }));
+    const otherCwd = fixture.validate(browserSuite({ explore: [".runtime-e2e/explore/record.json"], unexplored: [{ locator: 'role=button name="Resend"', reason: "shown only after a failed delivery the exploration cannot cause" }] }));
+    assert.strictEqual(otherCwd.status, 2);
+    assert.ok(otherCwd.stderr.includes("explored with cwd 'e2e', not the suite's '.'"), otherCwd.stderr);
+    fs.writeFileSync(recordPath, JSON.stringify(record(head)));
     // The approved record is an input the run snapshots, so the bundle audits with it.
     const explored = fixture.run(browserSuite({ explore: [".runtime-e2e/explore/record.json"], unexplored: [{ locator: 'role=button name="Resend"', reason: "shown only after a failed delivery the exploration cannot cause" }] }), "explored");
     assert.ok(fs.existsSync(path.join(explored.out, "inputs/.runtime-e2e/explore/record.json")), explored.stderr || explored.stdout);
@@ -2211,19 +2217,40 @@ test("runtime E2E explore uses the Playwright installed in the suite's cwd of th
     fs.writeFileSync(path.join(fake, "index.js"), 'module.exports = { chromium: { launch: async () => { throw new Error("e2e project playwright used"); } } };\n');
     const port = spawnSync("python3", ["-c", "import socket; s = socket.socket(); s.bind(('127.0.0.1', 0)); print(s.getsockname()[1])"], { encoding: "utf8" }).stdout.trim();
     fs.mkdirSync(path.join(root, ".runtime-e2e"));
-    fs.writeFileSync(path.join(root, ".runtime-e2e/explore.json"), JSON.stringify({
-      head: { revision: git("rev-parse", "HEAD") },
-      instance: { start: ["python3", "app.py"], ready: { url: "http://127.0.0.1:{WEB_PORT}/health" }, resources: "isolated", ports: { WEB_PORT: port }, shares: [] },
-      baseURL: "http://127.0.0.1:{WEB_PORT}",
-      writes: true,
-      cwd: "e2e",
-      flows: [{ id: "home", steps: [{ goto: "/" }] }],
-    }));
     const evidence = path.join(SOURCE_ROOT, "skills/runtime-e2e-test/scripts/evidence.py");
-    const out = path.join(root, ".runtime-e2e/explore");
-    const result = spawnSync("python3", [evidence, "explore", ".runtime-e2e/explore.json", "--out", out, "--root", root], { cwd: root, encoding: "utf8" });
-    assert.strictEqual(result.status, 2, result.stdout + result.stderr);
-    assert.ok(result.stdout.includes("e2e project playwright used"), result.stdout + result.stderr);
+    const explore = (name, extra) => {
+      fs.writeFileSync(path.join(root, `.runtime-e2e/${name}.json`), JSON.stringify({
+        head: { revision: git("rev-parse", "HEAD") },
+        instance: { start: ["python3", "app.py"], ready: { url: "http://127.0.0.1:{WEB_PORT}/health" }, resources: "isolated", ports: { WEB_PORT: port }, shares: [] },
+        baseURL: "http://127.0.0.1:{WEB_PORT}",
+        writes: true,
+        flows: [{ id: "home", steps: [{ goto: "/" }] }],
+        ...extra,
+      }));
+      const out = path.join(root, ".runtime-e2e", name);
+      const result = spawnSync("python3", [evidence, "explore", `.runtime-e2e/${name}.json`, "--out", out, "--root", root], { cwd: root, encoding: "utf8" });
+      return { ...result, record: fs.existsSync(path.join(out, "record.json")) ? JSON.parse(fs.readFileSync(path.join(out, "record.json"), "utf8")) : null };
+    };
+
+    // A cwd that is not a directory below the root is refused before anything is served.
+    for (const cwd of ["/tmp", "../e2e", "", 3]) {
+      const bad = explore("bad", { cwd });
+      assert.strictEqual(bad.status, 2, JSON.stringify(cwd));
+      assert.ok(/cwd must be a directory path relative to the root|without \.\./.test(bad.stderr), bad.stderr);
+    }
+
+    const checkout = explore("checkout", { cwd: "e2e" });
+    assert.strictEqual(checkout.status, 2, checkout.stdout + checkout.stderr);
+    assert.ok(checkout.stdout.includes("e2e project playwright used"), checkout.stdout + checkout.stderr);
+    assert.strictEqual(checkout.record.cwd, "e2e");
+
+    // When the head carries its own copy, that one wins over the checkout's.
+    fs.writeFileSync(path.join(fake, "index.js"), 'module.exports = { chromium: { launch: async () => { throw new Error("head playwright used"); } } };\n');
+    git("add", "-f", "e2e/node_modules");
+    git("commit", "-qm", "vendor playwright");
+    fs.writeFileSync(path.join(fake, "index.js"), 'module.exports = { chromium: { launch: async () => { throw new Error("checkout playwright used"); } } };\n');
+    const vendored = explore("vendored", { cwd: "e2e" });
+    assert.ok(vendored.stdout.includes("head playwright used"), vendored.stdout + vendored.stderr);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
