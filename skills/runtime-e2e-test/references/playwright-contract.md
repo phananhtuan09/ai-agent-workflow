@@ -201,6 +201,7 @@ Write an exploration file outside `docs/testing`, for example next to the light 
   "baseURL": "http://localhost:{WEB_PORT}",
   "writes": true,
   "env": {"TZ": "UTC"},
+  "cwd": "e2e",
   "flows": [
     {"id": "admin-confirm", "viewport": {"width": 320, "height": 640}, "locale": "vi-VN", "steps": [
       {"request": {"method": "POST", "path": "/api/test/reset"}},
@@ -217,6 +218,7 @@ Write an exploration file outside `docs/testing`, for example next to the light 
 ```
 
 - `head` and `instance` are the suite's; `env` is the suite's `determinism.env`, so the explored app is configured as the run's.
+- `cwd` is the suite's `cwd` when its Playwright project is not at the root; `explore` loads Playwright from that directory in the head worktree, then in the project checkout (where an untracked `node_modules` lives), then from the recipe's `cwd` and the root.
 - `baseURL` names the app's URL with the recipe's port variables.
 - `writes` is `true` in light mode. Before approval in durable mode it is `false`: every request other than GET, HEAD, and OPTIONS is blocked and listed.
   A GET that changes data (a logout link, a confirm link with a token) and WebSocket messages still reach the app, so such a step does not belong in a read-only flow.

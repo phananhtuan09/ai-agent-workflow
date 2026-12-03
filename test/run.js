@@ -2190,6 +2190,45 @@ test("runtime E2E explore records what each step of a flow shows on the served h
   }
 });
 
+test("runtime E2E explore uses the Playwright installed in the suite's cwd of the project checkout", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "runtime-e2e-explore-cwd-"));
+  const git = (...args) => spawnSync("git", args, { cwd: root, encoding: "utf8" }).stdout.trim();
+  try {
+    git("init", "-q");
+    git("config", "user.email", "test@example.com");
+    git("config", "user.name", "Test");
+    fs.writeFileSync(path.join(root, ".gitignore"), ".runtime-e2e/\nnode_modules/\n");
+    fs.writeFileSync(path.join(root, "app.py"), EXPLORE_APP);
+    fs.writeFileSync(path.join(root, "app.txt"), "head\n");
+    fs.mkdirSync(path.join(root, "e2e"));
+    fs.writeFileSync(path.join(root, "e2e/package.json"), "{}\n");
+    git("add", ".");
+    git("commit", "-qm", "head");
+    // Playwright is installed only in the e2e project of the checkout, which the head worktree does not carry.
+    const fake = path.join(root, "e2e/node_modules/playwright");
+    fs.mkdirSync(fake, { recursive: true });
+    fs.writeFileSync(path.join(fake, "package.json"), JSON.stringify({ name: "playwright", main: "index.js" }));
+    fs.writeFileSync(path.join(fake, "index.js"), 'module.exports = { chromium: { launch: async () => { throw new Error("e2e project playwright used"); } } };\n');
+    const port = spawnSync("python3", ["-c", "import socket; s = socket.socket(); s.bind(('127.0.0.1', 0)); print(s.getsockname()[1])"], { encoding: "utf8" }).stdout.trim();
+    fs.mkdirSync(path.join(root, ".runtime-e2e"));
+    fs.writeFileSync(path.join(root, ".runtime-e2e/explore.json"), JSON.stringify({
+      head: { revision: git("rev-parse", "HEAD") },
+      instance: { start: ["python3", "app.py"], ready: { url: "http://127.0.0.1:{WEB_PORT}/health" }, resources: "isolated", ports: { WEB_PORT: port }, shares: [] },
+      baseURL: "http://127.0.0.1:{WEB_PORT}",
+      writes: true,
+      cwd: "e2e",
+      flows: [{ id: "home", steps: [{ goto: "/" }] }],
+    }));
+    const evidence = path.join(SOURCE_ROOT, "skills/runtime-e2e-test/scripts/evidence.py");
+    const out = path.join(root, ".runtime-e2e/explore");
+    const result = spawnSync("python3", [evidence, "explore", ".runtime-e2e/explore.json", "--out", out, "--root", root], { cwd: root, encoding: "utf8" });
+    assert.strictEqual(result.status, 2, result.stdout + result.stderr);
+    assert.ok(result.stdout.includes("e2e project playwright used"), result.stdout + result.stderr);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("runtime E2E setup proves a worktree instance serves the worktree's own code", () => {
   const fixture = createSetupFixture();
   try {

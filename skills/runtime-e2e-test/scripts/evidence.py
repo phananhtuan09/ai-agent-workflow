@@ -1251,8 +1251,11 @@ NAME_OPTION = re.compile(r"\bname\s*:\s*" + literal(1))
 
 def explore_spec(data):
     """Reject an exploration the driver cannot run as written."""
-    if not isinstance(data, dict) or set(data) - {"head", "instance", "baseURL", "writes", "env", "flows"}:
-        raise ValueError("an exploration takes head, instance, baseURL, writes, env, and flows")
+    if not isinstance(data, dict) or set(data) - {"head", "instance", "baseURL", "writes", "env", "cwd", "flows"}:
+        raise ValueError("an exploration takes head, instance, baseURL, writes, env, cwd, and flows")
+    name = data.get("cwd", ".")
+    if not isinstance(name, str) or not name.strip() or Path(name).is_absolute() or ".." in Path(name).parts:
+        raise ValueError("cwd is the suite's cwd: the directory, relative to the root, its Playwright command runs in")
     head_contract(data.get("head"))
     if "instance" not in data:
         raise ValueError("an exploration needs instance: the tool serves the head worktree from the setup recipe")
@@ -1330,7 +1333,9 @@ def explore(path, root, out):
                 json.dump(spec, flows)
                 flows.flush()
                 try:
-                    done = subprocess.run(["node", str(EXPLORE_DRIVER), flows.name, str(bundle / "driver.json"), str(cwd), str(tree), str(root)],
+                    # The project's Playwright: the suite's cwd in the head, then in the checkout, whose untracked node_modules the head lacks.
+                    searched = [local(tree, spec.get("cwd", ".")), local(root, spec.get("cwd", ".")), cwd, tree, root]
+                    done = subprocess.run(["node", str(EXPLORE_DRIVER), flows.name, str(bundle / "driver.json"), *map(str, dict.fromkeys(searched))],
                                           cwd=cwd, env=env, capture_output=True, text=True, timeout=900)
                     if done.returncode or not (bundle / "driver.json").exists():
                         driver = {"error": (done.stderr or done.stdout).strip()[-300:] or f"driver exited {done.returncode}"}
