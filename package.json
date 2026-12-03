@@ -45,6 +45,7 @@
     "templates/",
     ".codex/",
     ".claude/",
-    "README.md"
+    "README.md",
+    "llms.txt"
   ]
 }
