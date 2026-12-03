@@ -59,11 +59,17 @@ def local(root, name):
     return path
 
 
-def command_dir(root, data):
-    """The directory the approved command runs in: `cwd` (relative to the root) or the root itself."""
+def cwd_name(data):
+    """The suite's `cwd` as written: a directory relative to the root, `.` when unset."""
     name = data.get("cwd", ".")
     if not isinstance(name, str) or not name.strip() or Path(name).is_absolute():
         raise ValueError("cwd must be a directory path relative to the root")
+    return name
+
+
+def command_dir(root, data):
+    """The directory the approved command runs in: `cwd` (relative to the root) or the root itself."""
+    name = cwd_name(data)
     path = local(root, name)
     if not path.is_dir():
         raise ValueError(f"cwd is not a directory: {name}")
@@ -1251,8 +1257,10 @@ NAME_OPTION = re.compile(r"\bname\s*:\s*" + literal(1))
 
 def explore_spec(data):
     """Reject an exploration the driver cannot run as written."""
-    if not isinstance(data, dict) or set(data) - {"head", "instance", "baseURL", "writes", "env", "flows"}:
-        raise ValueError("an exploration takes head, instance, baseURL, writes, env, and flows")
+    if not isinstance(data, dict) or set(data) - {"head", "instance", "baseURL", "writes", "env", "cwd", "flows"}:
+        raise ValueError("an exploration takes head, instance, baseURL, writes, env, cwd, and flows")
+    if ".." in Path(cwd_name(data)).parts:
+        raise ValueError("cwd is the suite's cwd, a directory below the root without ..")
     head_contract(data.get("head"))
     if "instance" not in data:
         raise ValueError("an exploration needs instance: the tool serves the head worktree from the setup recipe")
@@ -1330,7 +1338,9 @@ def explore(path, root, out):
                 json.dump(spec, flows)
                 flows.flush()
                 try:
-                    done = subprocess.run(["node", str(EXPLORE_DRIVER), flows.name, str(bundle / "driver.json"), str(cwd), str(tree), str(root)],
+                    # The project's Playwright: the suite's cwd in the head, then in the checkout, whose untracked node_modules the head lacks.
+                    searched = [local(tree, cwd_name(spec)), local(root, cwd_name(spec)), cwd, tree, root]
+                    done = subprocess.run(["node", str(EXPLORE_DRIVER), flows.name, str(bundle / "driver.json"), *map(str, dict.fromkeys(searched))],
                                           cwd=cwd, env=env, capture_output=True, text=True, timeout=900)
                     if done.returncode or not (bundle / "driver.json").exists():
                         driver = {"error": (done.stderr or done.stdout).strip()[-300:] or f"driver exited {done.returncode}"}
@@ -1353,6 +1363,7 @@ def explore(path, root, out):
     secrets = sorted(set(instance.secret_values(root)) | {v for k, v in os.environ.items() if instance.SECRET_NAMES.search(k) and len(v) >= 4}, key=len, reverse=True)
     (bundle / "explore.json").write_text(instance.redact(json.dumps(spec, indent=2, ensure_ascii=False), secrets) + "\n", encoding="utf-8")
     record = {"schema": "runtime-e2e/explore-record@1", "headSha": sha, "uncommitted": bool(spec["head"].get("uncommitted")), "writes": spec["writes"],
+              "cwd": cwd_name(spec),
               **manifest, **driver}
     (bundle / "record.json").write_text(instance.redact(json.dumps(record, indent=2, ensure_ascii=False), secrets) + "\n", encoding="utf-8")
     if "error" in record:
@@ -1443,6 +1454,9 @@ def explore_contract(data, root):
             raise ValueError(f"{name} is not a completed exploration record; run evidence.py explore again")
         if data.get("head") is None or record.get("headSha") != data["head"]["revision"]:
             raise ValueError(f"{name} explored {str(record.get('headSha'))[:12]}, not the suite's head; explore the head again")
+        # A record from before explore took cwd has none; one that has it must have loaded the suite's Playwright.
+        if "cwd" in record and Path(record["cwd"]) != Path(cwd_name(data)):
+            raise ValueError(f"{name} explored with cwd {record['cwd']!r}, not the suite's {cwd_name(data)!r}; set the exploration's cwd to the suite's and explore again")
         records.append(record)
     waived = data.get("unexplored", [])
     if not isinstance(waived, list) or any(not isinstance(w, dict) or set(w) != {"locator", "reason"} or not all(isinstance(v, str) and v.strip() for v in w.values()) for w in waived):

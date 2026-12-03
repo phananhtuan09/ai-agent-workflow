@@ -201,6 +201,7 @@ Write an exploration file outside `docs/testing`, for example next to the light 
   "baseURL": "http://localhost:{WEB_PORT}",
   "writes": true,
   "env": {"TZ": "UTC"},
+  "cwd": "e2e",
   "flows": [
     {"id": "admin-confirm", "viewport": {"width": 320, "height": 640}, "locale": "vi-VN", "steps": [
       {"request": {"method": "POST", "path": "/api/test/reset"}},
@@ -217,6 +218,7 @@ Write an exploration file outside `docs/testing`, for example next to the light 
 ```
 
 - `head` and `instance` are the suite's; `env` is the suite's `determinism.env`, so the explored app is configured as the run's.
+- `cwd` is the suite's `cwd` and must match it when its Playwright project is not at the root; `explore` loads Playwright from that directory in the head worktree, then in the project checkout (where an untracked `node_modules` lives), then from the recipe's `cwd` and the root.
 - `baseURL` names the app's URL with the recipe's port variables.
 - `writes` is `true` in light mode. Before approval in durable mode it is `false`: every request other than GET, HEAD, and OPTIONS is blocked and listed.
   A GET that changes data (a logout link, a confirm link with a token) and WebSocket messages still reach the app, so such a step does not belong in a read-only flow.
@@ -242,6 +244,7 @@ List each record in the suite's `explore` (a path or a list of paths).
 `validate` and `run` then refuse the suite when:
 
 - a record explored another commit than `head.revision`;
+- a record explored with another `cwd` than the suite's (a record written before explore took `cwd` is not checked);
 - a literal locator in a listed test or helper file (`getByRole` with its `name`, `getByLabel`, `getByText`, `getByPlaceholder`, `getByTestId`, `getByTitle`, `getByAltText`) appears in no recorded step, compared case-insensitively as a substring, the way Playwright matches by default.
   The check proves that the text was shown somewhere on that step, not that the locator matches one element; the run proves that.
   A role's name is compared with the accessibility snapshot line, so a name computed differently there (such as from `aria-describedby`) can be refused and goes in `unexplored`.
