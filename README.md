@@ -11,13 +11,23 @@
 
 Claude Code · Codex · Google Antigravity · OpenCode · Pi
 
-[Quick start](#quick-start) · [Capabilities](#capabilities) · [Runtimes](#supported-runtimes) · [Updating](#updating-an-installation) · [Migrating](#migrating-an-existing-project)
+[Quick start](#quick-start) · [For AI agents](#for-ai-agents) · [Capabilities](#capabilities) · [Runtimes](#supported-runtimes) · [Updating](#updating-an-installation) · [Migrating](#migrating-an-existing-project)
 
 </div>
 
 ---
 
 A repository-driven protocol for AI coding assistants, installed by the `ai-workflow-init` CLI, with optional skills for review, testing, design, workflow evaluation, and learning.
+
+## For AI agents
+
+Read [`llms.txt`](llms.txt) first, as raw text: <https://raw.githubusercontent.com/phananhtuan09/ai-agent-workflow/main/llms.txt>.
+It maps each request (protocol, skill, bundle, machine-wide skill, update) to the exact command, and lists how to verify the result.
+
+- Install project skills only through the CLI and always pass `--kit` and `--tool`; never copy `skills/` by hand.
+- Machine-wide skills in `global-skills/` are not installed by the CLI; follow [`global-skills/README.md`](global-skills/README.md).
+
+To hand this repository to an agent, tell it: *Read `https://raw.githubusercontent.com/phananhtuan09/ai-agent-workflow/main/llms.txt`, then install `<skill or kit>` for `<tool>` in this project.*
 
 ## Why
 
@@ -104,7 +114,7 @@ Add one with `--skill <name>` or a group with `--bundle <name>`.
 | `common-review` | `quality-code-check`, `review-pr` |
 | `proposal` | `propose` |
 | `testing` | `runtime-e2e-test` |
-| `validate` | `validate-change`, `quality-code-check`, `review-pr`, `runtime-e2e-test`, `security-performance-check` |
+| `validate` | `validate-change`, `quality-code-check`, `review-pr`, `runtime-e2e-test`, `security-performance-check`, `record-workflow-friction` |
 | `security-performance` | `security-performance-check` |
 | `senior-review` | `senior-code-review` |
 | `evaluation` | `workflow-evaluation`, `record-workflow-friction` |
@@ -260,7 +270,7 @@ For an A/B benchmark, also compare globally available skills and instructions, r
 
 | Path | Contents | Installed by the CLI |
 | --- | --- | --- |
-| [`global-skills/`](global-skills) | Machine-wide skills (`brainstorm-partner`, `explain-output`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`) | No; follow its README |
+| [`global-skills/`](global-skills) | Machine-wide skills (`brainstorm-partner`, `explain-topic`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`) | No; follow its README |
 | `cli.js`, `lib/` | The `ai-workflow-init` installer and updater | — |
 | `docs/braintorm/` | Exploratory design notes, not product authority | No |
 | `docs/other/` | Preserved historical workflow documents, not the active protocol | No |
