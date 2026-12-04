@@ -1,0 +1,102 @@
+name: ocr
+
+# Alibaba OpenCodeReview (https://github.com/alibaba/open-code-review), run on demand.
+# - Comment `/ocr` on a pull request to review its current head.
+# - Run the workflow by hand with a pull request number plus a base and head
+#   commit to replay a review of an earlier commit, e.g. one another reviewer saw.
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request to post the review to
+        required: true
+      base_sha:
+        description: Base commit to review from (must be on main's first-parent history)
+        required: true
+      head_sha:
+        description: Head commit to review
+        required: true
+  # Temporary: replays the reviews of #62, #94 and #108 while this workflow is under review.
+  pull_request:
+    paths:
+      - .github/workflows/ocr.yml
+
+permissions:
+  contents: read
+
+jobs:
+  ocr:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'pull_request' ||
+      (github.event.issue.pull_request &&
+       github.event.comment.user.login == 'phananhtuan09' &&
+       startsWith(github.event.comment.body, '/ocr'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each pull_request replay uses the commit pr-agent reviewed and that PR's base.
+        replay: >-
+          ${{ fromJSON(github.event_name == 'pull_request' && '[
+            {"pr":"62","base":"8c39092753ed67ab701f446b95b9e05ee523677f","head":"a7b9b39c56a6c8509a0825a303335cfa192314b2"},
+            {"pr":"94","base":"39215c1f0fcb07ac5d5423fecbc5bfa0c98f9101","head":"f859dbd6dc5612d30b0969895132c523fdc32ecc"},
+            {"pr":"108","base":"541ddcd8b17bb7ee2f7c608e1b02efd5b75fca1b","head":"ce23891be535efbfa0b219f0734361c7885a277c"}
+          ]' || '[{}]') }}
+    steps:
+      - name: Resolve the range to review
+        id: range
+        uses: actions/github-script@v7
+        env:
+          REPLAY_PR: ${{ matrix.replay.pr || inputs.pr_number }}
+          REPLAY_BASE: ${{ matrix.replay.base || inputs.base_sha }}
+          REPLAY_HEAD: ${{ matrix.replay.head || inputs.head_sha }}
+        with:
+          script: |
+            const { REPLAY_PR, REPLAY_BASE, REPLAY_HEAD } = process.env;
+            if (!REPLAY_PR) {
+              // `/ocr` comment: review the pull request's current head against its base branch.
+              const { data: pr } = await github.rest.pulls.get({
+                ...context.repo,
+                pull_number: context.issue.number,
+              });
+              core.setOutput('pr_number', String(pr.number));
+              core.setOutput('base_ref', pr.base.ref);
+              core.setOutput('head_sha', pr.head.sha);
+              return;
+            }
+            // Replay: the action computes merge-base(origin/<base_ref>, head), so name the
+            // old base as main~N. That works only while the base is on main's first-parent line.
+            let n = 0;
+            for (let sha = 'main'; n < 500; n++) {
+              const { data: c } = await github.rest.repos.getCommit({ ...context.repo, ref: sha });
+              if (c.sha === REPLAY_BASE) break;
+              if (!c.parents.length) throw new Error(`${REPLAY_BASE} is not on main's first-parent history`);
+              sha = c.parents[0].sha;
+            }
+            if (n === 500) throw new Error(`${REPLAY_BASE} is more than 500 first-parent commits behind main`);
+            core.setOutput('pr_number', REPLAY_PR);
+            core.setOutput('base_ref', `main~${n}`);
+            core.setOutput('head_sha', REPLAY_HEAD);
+
+      - uses: alibaba/open-code-review@90457245bcd4a0af3ad32856c8a4f03051c43e5f # v1.14.9
+        with:
+          ocr_version: 1.14.9
+          llm_url: https://openrouter.ai/api/v1
+          llm_auth_token: ${{ secrets.OPENROUTER_KEY }}
+          llm_model: deepseek/deepseek-v4.1-flash-1017
+          llm_use_anthropic: "false"
+          # Keep the provider's default reasoning: with it off, this model reported false
+          # high-severity findings in pr-agent (see e3c82b4).
+          llm_extra_body: "{}"
+          pr_number: ${{ steps.range.outputs.pr_number }}
+          base_ref: ${{ steps.range.outputs.base_ref }}
+          head_sha: ${{ steps.range.outputs.head_sha }}
+          stream_progress: "true"
