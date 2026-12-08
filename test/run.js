@@ -6481,6 +6481,17 @@ test("skill frontmatter check accepts supported YAML and rejects strict-parser f
   assert.deepStrictEqual(messages(fm("name: a", "tags:", "  - one", "  - two", "description: x")), []);
   // A value starting with `#` is a comment, so the key is empty.
   assert.strictEqual(checkFrontmatter(fm("name: a", "description: #comment")).fields.description, "");
+  // A comment after a closing quote is not part of the value.
+  const quotedComment = (value) => checkFrontmatter(fm("name: a", `description: ${value}`));
+  for (const [value, expected] of [
+    ["'Text' # note", "Text"],
+    ['"Text" # note', "Text"],
+    ["'it''s' # c", "it's"],
+    ['"a\\" b" # c', 'a" b'],
+  ]) {
+    assert.deepStrictEqual(quotedComment(value).errors, [], value);
+    assert.strictEqual(quotedComment(value).fields.description, expected, value);
+  }
 
   // Strict-parser failures are reported with their line.
   assert.deepStrictEqual(messages(fm("name: a", "description: mentors: approach")), [
@@ -6496,6 +6507,10 @@ test("skill frontmatter check accepts supported YAML and rejects strict-parser f
   assert.deepStrictEqual(messages(fm("name: a", 'description: "open')), [
     '3: invalid double-quoted value for "description"',
   ]);
+  // Text after a closing quote must be a space-separated comment.
+  for (const value of ['"a" b', '"a"#x', "'a'#x", '"a"\t# x']) {
+    assert.ok(messages(fm("name: a", `description: ${value}`))[0].startsWith("3: invalid "), value);
+  }
   assert.deepStrictEqual(messages(fm("name: a", "name: b", "description: x")), ['3: duplicate key "name"']);
   assert.deepStrictEqual(messages(fm("name: a", "  stray", "description: x")), []);
   assert.deepStrictEqual(messages(fm("  stray", "name: a")), ["2: indented line outside a key"]);

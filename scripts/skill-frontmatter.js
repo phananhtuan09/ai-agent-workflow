@@ -1,7 +1,8 @@
 // Dependency-free strict check of the YAML frontmatter subset skills use.
 // Lenient runtimes accept invalid YAML that strict ones (Codex, OpenCode) drop.
 //
-// Supported: top-level `key: value` scalars (plain, single- or double-quoted),
+// Supported: top-level `key: value` scalars (plain, single- or double-quoted,
+// a quoted one optionally followed by a ` # comment`),
 // plain scalars continued on indented lines, block scalars (`|`, `>`), and
 // indented blocks under an empty key. Anything else is reported, not guessed.
 
@@ -15,6 +16,24 @@ function checkPlain(text) {
     return 'contains " #", which YAML reads as a comment; wrap it in double quotes';
   }
   return null;
+}
+
+// Splits a value that starts with a quote into the quoted scalar and the text
+// after its closing quote. An unterminated value is returned whole.
+function splitQuoted(value) {
+  const quote = value[0];
+  for (let i = 1; i < value.length; i += 1) {
+    if (quote === '"' && value[i] === "\\") {
+      i += 1;
+    } else if (value[i] === quote) {
+      if (quote === "'" && value[i + 1] === "'") {
+        i += 1;
+      } else {
+        return { quoted: value.slice(0, i + 1), rest: value.slice(i + 1) };
+      }
+    }
+  }
+  return { quoted: value, rest: "" };
 }
 
 // Returns { fields, errors } where errors are { line, message } with 1-based
@@ -101,20 +120,28 @@ function checkFrontmatter(text) {
     } else if (BLOCK_SCALAR.test(value)) {
       mode = "block-scalar";
       fields[key] = "(block scalar)";
-    } else if (value.startsWith('"')) {
+    } else if (value.startsWith('"') || value.startsWith("'")) {
       mode = "quoted";
-      try {
-        fields[key] = JSON.parse(value);
-      } catch (error) {
-        report(`invalid double-quoted value for "${key}"`);
+      // Only a space-separated comment may follow the closing quote (PyYAML
+      // rejects a tab there).
+      const { quoted, rest } = splitQuoted(value);
+      const trailingOk = rest === "" || /^ +#/.test(rest);
+      if (value.startsWith('"')) {
+        try {
+          if (!trailingOk) {
+            throw new Error("text after closing quote");
+          }
+          fields[key] = JSON.parse(quoted);
+        } catch (error) {
+          report(`invalid double-quoted value for "${key}"`);
+        }
+      } else {
+        const inner = quoted.slice(1, -1);
+        if (!trailingOk || quoted.length < 2 || !quoted.endsWith("'") || inner.replace(/''/g, "").includes("'")) {
+          report(`invalid single-quoted value for "${key}"`);
+        }
+        fields[key] = inner.replace(/''/g, "'");
       }
-    } else if (value.startsWith("'")) {
-      mode = "quoted";
-      const inner = value.slice(1, -1);
-      if (value.length < 2 || !value.endsWith("'") || inner.replace(/''/g, "").includes("'")) {
-        report(`invalid single-quoted value for "${key}"`);
-      }
-      fields[key] = inner.replace(/''/g, "'");
     } else {
       mode = "plain";
       const problem = checkPlain(value);
