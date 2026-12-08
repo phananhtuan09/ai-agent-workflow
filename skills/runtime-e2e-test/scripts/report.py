@@ -338,6 +338,10 @@ def build(bundle, notes=None):
     det = result.get("determinism")
     limits += [f"Determinism limit: {x}" for x in (det or {}).get("limits", [])] if det else ["Determinism not declared"]
     limits += [f"Native global error: {str(e.get('message', e))[:200]}" for e in result.get("nativeErrors", [])]
+    if "watchdog" in result:
+        limits.append(f"Watchdog stopped the head run after {result['watchdog']['afterSeconds']}s: {result['watchdog']['reason']}")
+    if "stoppedEarly" in result:
+        limits.append(result["stoppedEarly"])
     projects = [x for x in manifest.get("command", []) if x.startswith("--project")]
     limits.append(f"Browsers/viewports: only {', '.join(projects) or 'the default project'} ran")
     env = result.get("environment") or {"strong": [], "weak": []}

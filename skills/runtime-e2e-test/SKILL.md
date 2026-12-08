@@ -121,7 +121,7 @@ Use this capability when verification has multiple cases, crosses runtime bounda
 
 A runtime case exercises the running system through its real user or operational entrypoint. Unit, widget, mocked, static-analysis, build, and source-inspection checks may supplement a run, but they never make a runtime case pass. List each one under `## Supporting checks` with its own result (`PASS`, `FAIL`, or `NOT_RUN` with the reason), never only in prose, and report every listed check that did not run. The project's own test suites are not supporting checks: declare them as existing suites so the tool runs them on base and head.
 
-Interactive browser tools may debug a failure, but cannot replace exploration, script execution, or score an automated case.
+Interactive browser tools (Chrome DevTools MCP or another browser tool the session has) may debug a failure, as `## Failure debugging` describes, but cannot replace exploration, script execution, or score an automated case.
 The fixed constraints are:
 
 1. Exercise the declared runtime path.
@@ -141,12 +141,15 @@ In light mode, follow these steps except the approval in the last one, then cont
 4. Trace each release-blocking case far enough to name the real production path: user action or operational trigger, runtime entrypoint, boundary request, and persisted or visible outcome.
 5. Separate agent-verifiable behavior from subjective human judgment.
 6. Define isolated fixtures, authentication, cleanup, environment restrictions, and concurrency safety.
+   Before any case that writes data, confirm from each stack's own configuration which storage it writes to (database host and name, bucket, queue), and snapshot it per stack, with the max IDs or counts the cleanup will check. Equal data in a read-only comparison does not prove that two stacks share storage.
 7. Write native Playwright tests and a `suite.json` contract mapping every case to one uniquely tagged test (or, for a `pr-test`, its file and title) and its required checks. Resolve head and base with `scripts/evidence.py refs --source <branch or pull/<n>/head> --into <target branch>` (it fetches from the remote; use `--local` only for a change not pushed yet, which adds the checkout's uncommitted edit), and declare `head` and `base.revision` from its output, never from a local branch name. Declare `"instance": "project-runtime"` so the tool serves head and base, each from its own worktree, with the recipe setup proved; without a proven recipe, give the base its environment in `base.env` and leave `head` out. Declare `determinism` from the same reference: frozen time, seed data, and stubbed randomness where supported, normalization rules for IDs and timestamps, and every unsupported item as a limit. Declare `mode`, `modeReason`, and `blindSpots` as chosen above. Declare `existing` from the reference too: every test suite the project has (unit, integration, e2e), whole and unfiltered, with a JUnit report where the runner supports one; only when it has none, the reason.
    Declare them even when no base instance can run: the tool then runs them on head only, a passing suite reports `PASS`, and a failing one `NOT_COMPARABLE`.
    When the Playwright project lives below the evidence root, set `cwd` to its directory instead of absolute binary or config paths in `command`.
 8. For each expected outcome, name the assertion and observation source. Persistence claims require a fresh persisted-state observation; a successful response or toast is insufficient.
 9. Capture baseline values before mutation when proving invariants such as unchanged totals. Assert the final UI after reload and persisted state separately where both are required.
-10. Use real controls, stable unique locators, event-based waits, and bounded timeouts rather than arbitrary sleeps. No mocked production boundaries. Measure layout, such as whether text wraps, with the helpers in `references/playwright-contract.md`, and record the measured number as the check's actual value.
+10. Use real controls, stable unique locators, event-based waits, and bounded timeouts rather than arbitrary sleeps. No mocked production boundaries.
+   Set each field to the value the case names; never fill or toggle fields generically (every invalid field, every checkbox sharing a name, every field copied from another form), because that changes state the case did not intend, such as a checkbox that enables a dependent field. Skip disabled inputs.
+   Keep the run's time budget (`budget` in the suite, see `references/playwright-contract.md`, "Time budget"); raise it only for a case whose real path is slow, and say why in the plan. Measure layout, such as whether text wraps, with the helpers in `references/playwright-contract.md`, and record the measured number as the check's actual value.
    Before writing a browser test against a served head, explore it with `scripts/evidence.py explore` (see `references/playwright-contract.md`, `## Exploration`): one flow per user path, through every state a case asserts on, in each locale and viewport the cases use.
    Write locators, option values, dialog steps, and the wait for async completion from its record, not from source, and list the record in the suite's `explore`; `validate` refuses a literal locator the record does not show.
    In durable mode, explore with `writes: false` until approval.
@@ -184,7 +187,9 @@ Do not freeze an implementation detail unless it identifies the production path 
    - `NEEDS_REVIEW` or `NOT_COMPARABLE`: an unstable or removed test, or results that cannot be compared. Report them for the human; completion needs an accepted sign-off.
    - `PRE_EXISTING`: fails on base too. Report it separately as an earlier failure, never as a failure of the change, and never hide it.
 8. Do not fix application code in this mode. Preserve failures and report them for a separate authorized fix. Test/config changes require reapproval and a new run; rerun the same case after a fix.
-9. Complete cleanup and record its status.
+   Investigate a failure as `## Failure debugging` describes, never by rerunning the whole suite.
+   When the run stops after head because cases waited out a timeout, debug those cases first; use `--continue-after-timeouts` only after reading each one and judging it a real product failure (for example, the button the case needs is truly missing on head).
+9. Complete cleanup and record its status. Anything you built by hand for the run (temporary stacks, worktrees, helper scripts, test data) stays until the human confirms no further runs are wanted; keep the commands that build and remove it as `up.sh` and `down.sh` beside the evidence, so it can be rebuilt instead of rewritten.
 10. Update the run summary and set the suite status:
    - `FAILED` or `BLOCKED` while material cases remain unresolved.
    - `AWAITING_HUMAN` when machine-verifiable cases pass but subjective review, an existing suite's review, a sweep difference, or a blind-spot question remains.
@@ -203,6 +208,24 @@ A degraded base run is reported with the reason the tool recorded; never compare
 
 Do not silently resume by reusing earlier PASS results for a changed revision or environment.
 Each invocation is a separate run; partial suites require an explicitly narrowed, reviewed contract and never count as full coverage.
+
+## Long runs
+
+- Tell the human when a run starts, in one line: what runs, where its log is, and how long it is expected to take (its budget). While you wait or debug, send one status line every few minutes; never stay silent until it ends.
+- Only one runner touches shared state (database, bucket, local ports) at a time. Before you start another step on that state, check whether the earlier run is still alive (its process, its lock, the state's counts). An empty log from a background run means it is still running, not that it failed.
+- Wait with a background loop on a condition (the process exits, a file appears), not with a fixed `sleep`.
+
+## Failure debugging
+
+The first unexplained failure of a case starts this loop. A full suite rerun is never a debugging step: it repeats every fixture, snapshot and cleanup for one question.
+
+1. Read the full evidence of that case before you change anything: the whole error message and call log in `native.json` (the summary keeps only 300 characters), the trace, the failure screenshot, and the app's log around that time. A script of your own outside Playwright Test (a probe, a helper) must keep the same: the whole error with its call log, a screenshot, and the first 500 characters of the page text at the point of failure; never truncate an error.
+2. When the evidence names the cause, fix the test or report the product failure.
+3. Otherwise rerun only that case (`--grep` with its tag), without the suite's snapshot and cleanup wrapper when the case does not need them, and at most once.
+4. Still unexplained: reproduce the same steps interactively with Chrome DevTools MCP, or another browser tool the session has, in its own browser, never one a run is using. Read what the page shows at each step (title, error page, disabled or hidden fields, dialogs). On large forms, query the elements you need with a small script instead of taking a full accessibility snapshot. Values needed from another page are read before the target form opens, because opening a page of the same app can rotate its form token.
+5. Fix the test from what you saw, rerun that case once, then run the suite.
+
+Report the cause you found and the steps it took. Interactive observations explain a failure; they never turn a case into `PASS`.
 
 ## Path fidelity
 

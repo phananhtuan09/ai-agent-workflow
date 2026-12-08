@@ -14,6 +14,7 @@ Paths below are relative to the project root; suite files live beside the Markdo
   "command": ["npx", "--no-install", "playwright", "test", "tests/orders.spec.ts"],
   "environment": "isolated-local",
   "revision": "web@<commit>; dirty-tree identity recorded in approved file hashes",
+  "budget": {"test": 60, "idle": 300, "run": 1800},
   "base": {
     "revision": "<merge-base commit>",
     "env": {"WEB_PORT": "5274", "DATA_DIR": ".data-base"},
@@ -301,7 +302,9 @@ Use one test per case, titled `[E2E-01] descriptive title`.
 The command must target exactly these tests with one configured browser project and one repeat.
 Expand cases explicitly when multiple roles, inputs, browsers, or viewports are acceptance requirements.
 Do not use `test.fail`, conditional skips, or retries to turn an unmet outcome into acceptance.
-Configure `trace: 'on'` for browser cases after reviewing privacy implications.
+Configure `trace: 'on'` for browser cases after reviewing privacy implications, and `screenshot: 'only-on-failure'` (or `'on'`) so a failed step shows what the page displayed.
+Set `actionTimeout` and `navigationTimeout` in the config (for example 10 and 30 seconds); with neither, a click on a wrong locator waits out the whole test timeout.
+Fill helpers set the fields a case names, to the values it names: never set `checked` on every checkbox or radio sharing a name, never fill every field a form marks invalid, and skip disabled inputs.
 The evidence tool adds native JSON reporting and a per-run output directory.
 The environment label and revision are declarations; record actual service versions/config identity separately when they differ from the checkout.
 
@@ -397,6 +400,21 @@ API cases use `kind: "api"` and retain request/downstream observations rather th
 Boolean-only observations without supporting values are weak proof for an auditor.
 Declared expectations are human-reviewed semantics; the tool cannot infer whether an observed value was derived honestly or whether a query bypasses the intended boundary.
 
+## Time budget
+
+`budget` bounds each native run, in seconds; every key is optional and the defaults are `{"test": 60, "idle": 300, "run": 1800}`.
+
+- `test`: passed as Playwright `--timeout`, unless the approved command already sets `--timeout`.
+- `run`: passed as `--global-timeout`, unless the command already sets it.
+- `idle`: the tool's watchdog stops the run when neither the logs nor the per-run artifacts change for this long, and also when the run outlives `run` by a minute. It interrupts first, so Playwright still writes the report of the tests that finished, then terminates the process group. `idle` must exceed `test`.
+
+A run the watchdog stopped is recorded in its manifest as `watchdog` (reason, seconds, last log lines) and in the summary and report. A base run the watchdog stopped is degraded and proves nothing.
+
+After the head run, the tool checks for cases that waited out a timeout or met an ambiguous locator (`Timeout …ms exceeded`, `Test timeout of`, `strict mode violation`, `Test was interrupted`), and for a watchdog stop. If it finds any, it stops there. Running base and the existing suites would only repeat the wait. The run records `stoppedEarly`, base reads `Not run: …` (so every new-behavior case is `NOT_PROVEN`), the existing suites read `NOT_COMPARABLE`, and the audit lists the stop as unresolved.
+Debug those cases first (`SKILL.md`, "Failure debugging"). Pass `--continue-after-timeouts` only when each one is a real product failure.
+
+The budget is part of the approved suite: raising it needs reapproval.
+
 ## Commands
 
 ```bash
@@ -404,7 +422,7 @@ python3 <skill-root>/scripts/evidence.py explore <explore.json> --root <project>
 python3 <skill-root>/scripts/evidence.py validate <suite.json> --root <project>
 # Durable mode, only after explicit human approval, never as an agent's own decision:
 python3 <skill-root>/scripts/evidence.py approve <suite.json> --root <project> --reviewer <human-id>
-python3 <skill-root>/scripts/evidence.py run <suite.json> --root <project> --out <new-run-directory> [--confirm-environment]
+python3 <skill-root>/scripts/evidence.py run <suite.json> --root <project> --out <new-run-directory> [--confirm-environment] [--continue-after-timeouts]
 # Light mode: restore a light run's files and write a durable plan and suite for approval.
 python3 <skill-root>/scripts/evidence.py promote <run-directory> --root <project> [--to docs/testing/active]
 python3 <skill-root>/scripts/evidence.py audit <run-directory>

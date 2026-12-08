@@ -7,9 +7,11 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 import xml.etree.ElementTree as ET
 import zlib
@@ -35,6 +37,13 @@ URL_USES = re.compile(r"""(?:baseURL\s*[:=]\s*|\.goto\(\s*|\.(?:get|post|put|pat
 SECRET_VALUES = re.compile(r"(sk_live_[0-9A-Za-z]{8,}|AKIA[0-9A-Z]{16}|gh[pousr]_[0-9A-Za-z]{30,}|xox[abprs]-[0-9A-Za-z-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
 SECRET_NAMES = re.compile(r"(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE_KEY|ACCESS_KEY|CREDENTIAL)", re.I)
 SETUP_TIMEOUT = 1800
+# Time budget of one native run, in seconds: per test, without any progress, and for the whole run.
+DEFAULT_BUDGET = {"test": 60, "idle": 300, "run": 1800}
+# Extra time the watchdog gives Playwright's own --global-timeout to end the run and write its report.
+GLOBAL_GRACE = 60
+# A failure that waited out a timeout or met an ambiguous locator: usually a script defect, not the product's answer.
+WAITED_OUT = re.compile(r"Timeout \d+ms exceeded|Test timeout of \d+ms exceeded|strict mode violation|Test was interrupted")
+RUNNER_FLAG = re.compile(r"--(timeout|global-timeout)=\d+")
 SUITE_EXIT = "(suite exit code)"
 # Rendering jitter moves channels by a few units between two identical pages; real changes move them far more.
 PIXEL_TOLERANCE = 16
@@ -135,6 +144,7 @@ def contract(suite, root):
                 raise ValueError("base setup steps must be nonempty argument arrays")
         if not isinstance(base.get("keep", []), list) or set(base.get("keep", [])) - set(data.get("files") or []):
             raise ValueError("base keep must list approved files")
+    budget_of(data)
     det = data.get("determinism")
     if det is not None:
         if not isinstance(det, dict) or set(det) - {"env", "normalize", "limits"}:
@@ -315,6 +325,21 @@ def environment_check(root, data):
     return {"strong": sorted(set(strong)), "weak": sorted(set(weak))}
 
 
+def budget_of(data):
+    """The suite's time budget over the defaults; raises on a budget that could not stop a stuck run."""
+    declared = data.get("budget", {})
+    if not isinstance(declared, dict) or set(declared) - set(DEFAULT_BUDGET):
+        raise ValueError("budget takes only test, idle, and run, in seconds")
+    if any(not isinstance(v, int) or isinstance(v, bool) or v <= 0 for v in declared.values()):
+        raise ValueError("budget values are positive whole seconds")
+    budget = {**DEFAULT_BUDGET, **declared}
+    if budget["idle"] <= budget["test"]:
+        raise ValueError("budget idle must exceed budget test: a test that runs to its own timeout is not stuck")
+    if budget["run"] < budget["test"]:
+        raise ValueError("budget run must be at least budget test")
+    return budget
+
+
 def existing_contract(data):
     """The project's own test suites, run on base and head so new failures are told apart from old ones."""
     existing = data.get("existing")
@@ -435,7 +460,8 @@ def existing_status(bundle, suite, base):
     existing = suite.get("existing")
     if existing is None:
         return None
-    head_records = load(bundle / "run-manifest.json").get("existing", {})
+    head_manifest = load(bundle / "run-manifest.json")
+    head_records, stopped = head_manifest.get("existing", {}), head_manifest.get("stoppedEarly")
     base_path = bundle / "base" / "run-manifest.json"
     base_records = load(base_path).get("existing", {}) if base is not None and base_path.exists() else {}
     own = ([f"[{c['id']}]" for c in suite["cases"] if c["kind"] != "pr-test"], suite["files"])
@@ -448,6 +474,9 @@ def existing_status(bundle, suite, base):
                              "rerun": (rerun_record or {}).get("exitCode")}}
         rows.append(row)
         head = existing_tests(bundle, entry["id"], "head", head_record, own) if head_record else None
+        if head is None and stopped:
+            row.update(status="NOT_COMPARABLE", reason="Not run: the run stopped after the head cases")
+            continue
         if head is None:
             row.update(status="NOT_COMPARABLE", reason="Head report missing or unreadable")
             continue
@@ -768,6 +797,9 @@ def base_status(bundle, suite):
     base = bundle / "base"
     manifest = load(base / "run-manifest.json")
     degraded = manifest.get("degraded")
+    if not degraded and "watchdog" in manifest:
+        # An interrupted test fails for the watchdog's reason, not the base code's: it proves nothing.
+        degraded = "Base run stopped by the watchdog: " + manifest["watchdog"]["reason"]
     rows, errors = ({}, []) if degraded else score_run(base, suite)
     # A sweep passes on any page that loads, so it is not evidence that the base app really ran.
     probes = [c["id"] for c in suite["cases"] if c.get("classification") == "invariant" and c["kind"] != "sweep"]
@@ -841,6 +873,11 @@ def score(bundle):
         result["environment"] = manifest["environmentCheck"]
     if "instance" in manifest:
         result["headInstance"] = manifest["instance"]
+    # Older bundles have no watchdog or early stop; the keys stay out so their recomputed report is identical.
+    if "watchdog" in manifest:
+        result["watchdog"] = manifest["watchdog"]
+    if "stoppedEarly" in manifest:
+        result["stoppedEarly"] = manifest["stoppedEarly"]
     if suite.get("blindSpots") is not None:
         result["blindSpots"] = blind_spots_status(suite, head)
     return result
@@ -873,6 +910,10 @@ def summary(result):
             diff = "; ".join(f"{d['id']}: base {json.dumps(d['base'], ensure_ascii=False)[:80]} vs head {json.dumps(d['head'], ensure_ascii=False)[:80]}" for d in row["baseDiff"])
             lines.append(f"  - Base diff after normalization: {diff or 'none'}")
     lines += ["", f"Execution exit code: {result['exitCode']}", f"Native global errors: {len(result['nativeErrors'])}"]
+    if "watchdog" in result:
+        lines.append(f"Watchdog: stopped the head run after {result['watchdog']['afterSeconds']}s; {result['watchdog']['reason']}")
+    if "stoppedEarly" in result:
+        lines.append(result["stoppedEarly"])
     base = result["base"]
     if base is None:
         lines.append("Base: not declared; no case has proven ability to fail")
@@ -961,7 +1002,7 @@ def audit(bundle):
     light = suite.get("mode") == "light"
     if set(approval["hashes"]) != required or (light != (approval.get("mode") == "light")) or not (light or approval.get("reviewer")):
         raise ValueError("Approval does not cover declared inputs")
-    if manifest["command"][:-2] != suite["command"] or manifest["command"][-2] != "--reporter=json":
+    if not approved_command(manifest["command"], suite["command"]):
         raise ValueError("Recorded command disagrees with approved command")
     if any(manifest[k] != suite[k] for k in ("environment", "revision")):
         raise ValueError("Recorded environment/revision disagrees with approved suite")
@@ -971,7 +1012,7 @@ def audit(bundle):
         base = load(bundle / "base" / "run-manifest.json")
         if base["revision"] != suite["base"]["revision"]:
             raise ValueError("Recorded base revision disagrees with approved suite")
-        if "command" in base and (base["command"][:-2] != suite["command"] or base["command"][-2] != "--reporter=json"):
+        if "command" in base and not approved_command(base["command"], suite["command"]):
             raise ValueError("Recorded base command disagrees with approved command")
         recorded_existing += list(base.get("existing", {}).items())
     if any(r.get("command") != approved_existing.get(i) for i, r in recorded_existing):
@@ -1009,6 +1050,8 @@ def audit(bundle):
     questions = [r["item"] for r in (result.get("blindSpots") or {}).get("questions", [])]
     if questions:
         problems.append(f"blind-spot questions for the human: {', '.join(questions)}")
+    if "stoppedEarly" in result:
+        problems.append("stopped after the head run: base and existing suites not run")
     if result["exitCode"] != 0 or result["nativeErrors"]:
         problems.append(f"native run exit code {result['exitCode']}, {len(result['nativeErrors'])} global error(s)")
     # Exit 1 means the evidence is consistent but the suite is not done; inconsistent evidence exits 2.
@@ -1034,25 +1077,130 @@ def normalize(run, native, root):
     return native
 
 
-def execute(run, cwd, command, extra_env, manifest):
-    """Run the approved command once and store its native report under run/."""
+def budget_flags(command, budget):
+    """Playwright's own per-test and whole-run limits, unless the approved command already sets them."""
+    flags = []
+    for flag, value in (("--timeout", budget["test"]), ("--global-timeout", budget["run"])):
+        if not any(x == flag or x.startswith(flag + "=") for x in command):
+            flags.append(f"{flag}={value * 1000}")
+    return flags
+
+
+def approved_command(recorded, approved):
+    """Whether a recorded native command is the approved one plus the runner's budget, reporter and output flags."""
+    if len(recorded) < len(approved) + 2 or recorded[:len(approved)] != approved or recorded[-2] != "--reporter=json":
+        return False
+    return all(RUNNER_FLAG.fullmatch(x) for x in recorded[len(approved):-2])
+
+
+def progress(run):
+    """What a live run changes: its logs and the artifacts each finished test writes."""
+    sizes = [(run / name).stat().st_size if (run / name).exists() else 0 for name in ("stdout.log", "stderr.log")]
+    count = total = 0
+    for folder, _, names in os.walk(run / "artifacts"):
+        for name in names:
+            try:
+                total += (Path(folder) / name).stat().st_size
+                count += 1
+            except OSError:
+                continue
+    return (*sizes, count, total)
+
+
+def tail(path, lines=20):
+    try:
+        return path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:]
+    except OSError:
+        return []
+
+
+def stop_group(process):
+    """Interrupt first, so Playwright writes its report for the tests that finished; then terminate, then kill."""
+    for sig, wait in ((signal.SIGINT, 30), (signal.SIGTERM, 10), (signal.SIGKILL, 5)):
+        try:
+            os.killpg(process.pid, sig)
+        except (ProcessLookupError, PermissionError):
+            break
+        try:
+            process.wait(timeout=wait)
+            break
+        except subprocess.TimeoutExpired:
+            continue
+    process.wait()
+
+
+def watch(process, run, budget, poll=2.0):
+    """Wait for the native run; stop it when nothing progresses for budget idle or it outlives its global timeout."""
+    started = last = time.monotonic()
+    seen = progress(run)
+    while process.poll() is None:
+        time.sleep(poll)
+        now = time.monotonic()
+        current = progress(run)
+        if current != seen:
+            seen, last = current, now
+        if now - last > budget["idle"]:
+            reason = f"no output and no new test artifact for {budget['idle']}s; the run looked stuck"
+        elif now - started > budget["run"] + GLOBAL_GRACE:
+            reason = f"still running {round(now - started)}s after start, past the {budget['run']}s run budget"
+        else:
+            continue
+        stop_group(process)
+        return {"reason": reason, "afterSeconds": round(now - started), "lastOutput": tail(run / "stdout.log") + tail(run / "stderr.log")}
+    return None
+
+
+def waited_out(run, suite):
+    """Head cases whose failure waited out a timeout or met an ambiguous locator, and the watchdog's stop if any."""
+    native = load(run / "native.json")
+    cases = []
+    for case_id, test in native_tests(native, suite).items():
+        messages = [str((a.get("error") or {}).get("message", "")) for a in test.get("results", []) if a.get("status") != "passed"]
+        if any(WAITED_OUT.search(m) for m in messages):
+            cases.append(case_id)
+    watchdog = (load(run / "run-manifest.json").get("watchdog") or {}).get("reason")
+    if not cases and not watchdog:
+        return None
+    parts = ([f"case(s) {', '.join(sorted(cases))} waited out a timeout or met an ambiguous locator"] if cases else []) + \
+            ([f"the watchdog stopped the run: {watchdog}"] if watchdog else [])
+    return "Stopped after the head run: " + "; ".join(parts) + ". Debug them one at a time before a full run (see Failure debugging)"
+
+
+def skip_base(bundle, root, data, reason):
+    """Record the base run as not run, so the bundle stays complete and every new-behavior case reads NOT_PROVEN."""
+    run = bundle / "base"
+    run.mkdir()
+    resolved = subprocess.run(["git", "rev-parse", "--verify", data["base"]["revision"] + "^{commit}"], cwd=root, capture_output=True, text=True)
+    write(run / "run-manifest.json", {"revision": data["base"]["revision"], "projectRoot": "", "gitHead": resolved.stdout.strip() if not resolved.returncode else "",
+                                      "setup": [], "degraded": "Not run: " + reason})
+
+
+def execute(run, cwd, command, extra_env, manifest, budget=None):
+    """Run the approved command once, within its time budget, and store its native report under run/."""
+    budget = budget or DEFAULT_BUDGET
     env = os.environ.copy()
     env.update(extra_env, PLAYWRIGHT_JSON_OUTPUT_NAME=str(run / "native.json"))
-    command = command + ["--reporter=json", "--output=" + str(run / "artifacts")]
-    manifest.update(artifactRoot=str(run / "artifacts"), command=command, startedAt=datetime.now(timezone.utc).isoformat())
+    command = command + budget_flags(command, budget) + ["--reporter=json", "--output=" + str(run / "artifacts")]
+    manifest.update(artifactRoot=str(run / "artifacts"), command=command, budget=budget, startedAt=datetime.now(timezone.utc).isoformat())
     write(run / "run-manifest.json", manifest)
     with (run / "stdout.log").open("wb") as stdout, (run / "stderr.log").open("wb") as stderr:
         try:
-            execution = subprocess.run(command, cwd=cwd, env=env, stdout=stdout, stderr=stderr)
-            manifest["exitCode"] = execution.returncode
+            # The approved command is a human-reviewed argument array, run without a shell in its own process group.
+            process = subprocess.Popen(command, cwd=cwd, env=env, stdout=stdout, stderr=stderr, start_new_session=True)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
         except OSError as error:
             stderr.write(str(error).encode())
             manifest["exitCode"] = 127
+        else:
+            stopped = watch(process, run, budget)
+            manifest["exitCode"] = process.returncode
+            if stopped:
+                manifest["watchdog"] = stopped
     manifest["finishedAt"] = datetime.now(timezone.utc).isoformat()
     write(run / "run-manifest.json", manifest)
     native_path = run / "native.json"
     if not native_path.exists():
-        write(native_path, {"suites": [], "errors": [{"message": "Native output missing; inspect stderr.log"}]})
+        why = f"Native output missing; the watchdog stopped the run: {manifest['watchdog']['reason']}" if "watchdog" in manifest else "Native output missing; inspect stderr.log"
+        write(native_path, {"suites": [], "errors": [{"message": why}]})
     (run / "native-raw.json").write_bytes(native_path.read_bytes())
     write(native_path, normalize(run, load(native_path), cwd))
 
@@ -1222,7 +1370,7 @@ def run_base(bundle, root, data, run_id):
         try:
             if served_instance is not False:
                 # The approved head snapshot above already created cwd when it holds a listed file.
-                execute(run, local(tree, data.get("cwd", ".")), data["command"], {**env, "RUNTIME_E2E_RUN_ID": run_id + "-base"}, manifest)
+                execute(run, local(tree, data.get("cwd", ".")), data["command"], {**env, "RUNTIME_E2E_RUN_ID": run_id + "-base"}, manifest, budget_of(data))
         except ValueError as error:
             manifest["degraded"] = f"Base native report unusable: {error}"[:300]
         finally:
@@ -1553,6 +1701,8 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--notes", type=Path, help="report: JSON of agent inference by case ID or 'general', shown labeled as inference")
     parser.add_argument("--confirm-environment", action="store_true", help="run: the human confirmed a light run despite strong environment signals")
+    parser.add_argument("--continue-after-timeouts", action="store_true",
+                        help="run: run existing suites and base even when head cases waited out a timeout; only after reading those failures and finding them real product failures")
     parser.add_argument("--to", type=Path, default=Path("docs/testing/active"), help="promote: directory for the durable plan and suite")
     args = parser.parse_args()
     if args.mode == "refs":
@@ -1657,15 +1807,25 @@ def main():
         if handle is False:
             raise ValueError(f"Head instance not ready: {manifest['instance']['error']}; see {bundle / 'instance.log'}")
         try:
-            execute(bundle, command_dir(where, data), data["command"], {**fixed, **served, "RUNTIME_E2E_RUN_ID": run_id}, manifest)
+            execute(bundle, command_dir(where, data), data["command"], {**fixed, **served, "RUNTIME_E2E_RUN_ID": run_id}, manifest, budget_of(data))
         finally:
             if handle:
                 manifest["instance"].update(handle.stop())
                 write(bundle / "run-manifest.json", manifest)
-        manifest["existing"] = {e["id"]: {"head": run_existing(bundle, where, e, served, "head")} for e in entries}
-        write(bundle / "run-manifest.json", manifest)
-        if data.get("base") is not None:
-            run_base(bundle, root, data, run_id)
+        # A script that waits out its timeouts on head will do the same on base: stop before doubling the cost.
+        stopped = None if args.continue_after_timeouts else waited_out(bundle, data)
+        if stopped:
+            manifest["stoppedEarly"] = stopped
+            manifest["existing"] = {}
+            write(bundle / "run-manifest.json", manifest)
+            print(stopped, file=sys.stderr)
+            if data.get("base") is not None:
+                skip_base(bundle, root, data, stopped)
+        else:
+            manifest["existing"] = {e["id"]: {"head": run_existing(bundle, where, e, served, "head")} for e in entries}
+            write(bundle / "run-manifest.json", manifest)
+            if data.get("base") is not None:
+                run_base(bundle, root, data, run_id)
         if data.get("regression") is not None:
             base_head = load(bundle / "base" / "run-manifest.json").get("gitHead")
             try:

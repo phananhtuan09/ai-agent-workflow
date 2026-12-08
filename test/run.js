@@ -796,12 +796,15 @@ The allocation persists after reload without changing totals.
   }
 });
 
-const FAKE_PLAYWRIGHT = `import base64, json, os, sys
+const FAKE_PLAYWRIGHT = `import base64, json, os, sys, time
 from pathlib import Path
 # Stand-in for Playwright Test: each declared test passes when the app text matches.
 app = Path("app.txt").read_text().strip()
 tests = json.loads(Path(sys.argv[1]).read_text())
 specs = []
+if any(item.get("hang") for item in tests):
+    # A run stuck before any report, e.g. a click waiting with no timeout.
+    time.sleep(120)
 for item in tests:
     passed = item["expect"] in ("*", app) and os.environ.get("WEB_PORT") != "dead"
     actual = item["expect"] if passed else app
@@ -828,8 +831,12 @@ for item in tests:
             shot = out / (page["screenshot"] + ".png")
             shot.write_bytes(base64.b64decode(item["png"][side]))
             attachments.append({"name": page["screenshot"], "contentType": "image/png", "path": str(shot)})
+    message = f"expected {item['expect']}, got {app}"
+    if item.get("timeout"):
+        # A script defect: the locator never matched, so the click waited out its timeout.
+        passed, message = False, "locator.click: Timeout 30000ms exceeded.\\nCall log:\\n  - waiting for getByRole('button', { name: 'Save' })"
     results = [{"status": "passed" if passed else "failed", "attachments": attachments,
-                **({} if passed else {"error": {"message": f"expected {item['expect']}, got {app}"}})}]
+                **({} if passed else {"error": {"message": message}})}]
     if item.get("flaky") and not passed:
         results.append({"status": "passed", "attachments": attachments})
     specs.append({"title": item["title"], "file": item.get("file", "case.spec.ts"),
@@ -996,14 +1003,14 @@ function createBaseHeadFixture({ unitCases = [] } = {}) {
     writeCases(cases) {
       fs.writeFileSync(path.join(root, "tests/cases.json"), JSON.stringify(cases));
     },
-    run(mutate, name) {
+    run(mutate, name, extra = []) {
       const data = JSON.parse(JSON.stringify(suite));
       if (mutate) mutate(data);
       fs.writeFileSync(suitePath, JSON.stringify(data, null, 2));
       const approved = run(["approve", suitePath, "--reviewer", "owner"]);
       assert.strictEqual(approved.status, 0, approved.stderr);
       const out = path.join(root, ".runtime-e2e", name);
-      const result = run(["run", suitePath, "--out", out]);
+      const result = run(["run", suitePath, "--out", out, ...extra]);
       const results = fs.existsSync(path.join(out, "results.json"))
         ? JSON.parse(fs.readFileSync(path.join(out, "results.json"), "utf8"))
         : null;
@@ -1076,6 +1083,79 @@ test("runtime E2E base run proves new-behavior cases can fail", () => {
     const audit = fixture.audit(run.out);
     assert.strictEqual(audit.status, 2, audit.stderr || audit.stdout);
     assert.ok(audit.stderr.includes("Generated report disagrees"));
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("runtime E2E bounds each run by its time budget and stops after head cases that waited out a timeout", () => {
+  const fixture = createBaseHeadFixture();
+  try {
+    const manifestOf = (out, file = "run-manifest.json") => JSON.parse(fs.readFileSync(path.join(out, file), "utf8"));
+    const clean = fixture.run(null, "budget-flags");
+    assert.ok(clean.results, clean.stderr || clean.stdout);
+    // Playwright's own limits come from the default budget unless the suite declares one.
+    assert.deepStrictEqual(manifestOf(clean.out).command.slice(3, 5), ["--timeout=60000", "--global-timeout=1800000"]);
+    assert.deepStrictEqual(manifestOf(clean.out, "base/run-manifest.json").command.slice(3, 5), ["--timeout=60000", "--global-timeout=1800000"]);
+    const declared = fixture.run((suite) => { suite.budget = { test: 90 }; suite.command.push("--global-timeout=600000"); }, "budget-declared");
+    assert.ok(declared.results, declared.stderr || declared.stdout);
+    assert.deepStrictEqual(manifestOf(declared.out).command.slice(3, 6), ["--global-timeout=600000", "--timeout=90000", "--reporter=json"]);
+    assert.strictEqual(fixture.audit(declared.out).status, 1);
+
+    for (const [budget, message] of [[{ idle: 30, test: 60 }, "idle must exceed"], [{ test: 0 }, "positive whole seconds"], [{ wait: 5 }, "only test, idle, and run"]]) {
+      const refused = fixture.validate((suite) => { suite.budget = budget; });
+      assert.strictEqual(refused.status, 2, JSON.stringify(budget));
+      assert.ok(refused.stderr.includes(message), refused.stderr);
+    }
+
+    // A case whose locator never matched would wait out the same timeout on base: base and existing suites are skipped.
+    fixture.writeCases([
+      { title: "[E2E-01] shows the new label", expect: "new", timeout: true },
+      { title: "[E2E-02] label endpoint responds", expect: "*" },
+      { title: "renders a label", file: "e2e/label.spec.ts", expect: "*", existing: true },
+    ]);
+    const unit = (suite) => { suite.existing = { suites: [{ id: "unit", command: ["python3", "unit.py", "{report}"] }] }; };
+    const stopped = fixture.run(unit, "stopped-early");
+    assert.strictEqual(stopped.status, 1, stopped.stderr || stopped.stdout);
+    assert.ok(stopped.stderr.includes("Stopped after the head run: case(s) E2E-01 waited out a timeout"), stopped.stderr);
+    assert.ok(stopped.results.base.degraded.startsWith("Not run: Stopped after the head run"), stopped.results.base.degraded);
+    assert.strictEqual(stopped.results.base.gitHead, fixture.base);
+    assert.ok(!fs.existsSync(path.join(stopped.out, "base/native.json")));
+    assert.deepStrictEqual(stopped.results.existing.suites.map((row) => [row.status, row.reason]),
+      [["NOT_COMPARABLE", "Not run: the run stopped after the head cases"]]);
+    assert.ok(stopped.stdout.includes("stopped after the head run: base and existing suites not run"), stopped.stdout);
+    assert.strictEqual(fixture.audit(stopped.out).status, 1);
+    assert.ok(fs.readFileSync(path.join(stopped.out, "report.html"), "utf8").includes("Stopped after the head run"));
+
+    // After reading the failure and finding it a real product failure, the run can go on to base.
+    const full = fixture.run(unit, "continued", ["--continue-after-timeouts"]);
+    assert.ok(full.results, full.stderr || full.stdout);
+    assert.strictEqual(full.results.stoppedEarly, undefined);
+    assert.strictEqual(full.results.base.degraded, null);
+    assert.ok(fs.existsSync(path.join(full.out, "base/native.json")));
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("runtime E2E watchdog stops a run that makes no progress and keeps the bundle auditable", () => {
+  const fixture = createBaseHeadFixture();
+  try {
+    fixture.writeCases([
+      { title: "[E2E-01] shows the new label", expect: "new", hang: true },
+      { title: "[E2E-02] label endpoint responds", expect: "*" },
+      { title: "renders a label", file: "e2e/label.spec.ts", expect: "*", existing: true },
+    ]);
+    const started = Date.now();
+    const run = fixture.run((suite) => { suite.budget = { test: 1, idle: 3 }; }, "watchdog");
+    assert.ok(Date.now() - started < 60000, "the watchdog stops the run long before the runner's own sleep ends");
+    assert.strictEqual(run.status, 1, run.stderr || run.stdout);
+    assert.ok(run.results.watchdog.reason.includes("no output and no new test artifact for 3s"), JSON.stringify(run.results.watchdog));
+    assert.ok(run.results.nativeErrors[0].message.includes("the watchdog stopped the run"), JSON.stringify(run.results.nativeErrors));
+    assert.ok(run.results.stoppedEarly.includes("the watchdog stopped the run"), run.results.stoppedEarly);
+    assert.strictEqual(run.results.cases[0].result, "NOT_RUN");
+    assert.ok(run.stdout.includes("Watchdog: stopped the head run after"), run.stdout);
+    assert.strictEqual(fixture.audit(run.out).status, 1);
   } finally {
     fixture.cleanup();
   }

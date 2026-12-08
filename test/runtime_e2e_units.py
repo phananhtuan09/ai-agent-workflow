@@ -331,6 +331,21 @@ class Measurements(unittest.TestCase):
         self.assertEqual(evidence.unmeasured_checks({"checks": "broken"}), [])
 
 
+class Budget(unittest.TestCase):
+    def test_recorded_command_is_the_approved_one_plus_only_runner_flags(self):
+        approved = ["npx", "playwright", "test", "--grep", "@E2E"]
+        tail = ["--reporter=json", "--output=/tmp/x"]
+        self.assertTrue(evidence.approved_command(approved + tail, approved))
+        self.assertTrue(evidence.approved_command(approved + ["--timeout=60000", "--global-timeout=1800000"] + tail, approved))
+        self.assertFalse(evidence.approved_command(approved + ["--retries=3"] + tail, approved))
+        self.assertFalse(evidence.approved_command(approved[:-1] + ["@other"] + tail, approved))
+
+    def test_flags_already_in_the_approved_command_are_not_added_twice(self):
+        budget = evidence.DEFAULT_BUDGET
+        self.assertEqual(evidence.budget_flags(["test", "--timeout=5000"], budget), ["--global-timeout=1800000"])
+        self.assertEqual(evidence.budget_flags(["test", "--global-timeout", "9"], budget), ["--timeout=60000"])
+
+
 class RecipeSetup(unittest.TestCase):
     def test_recipe_setup_runs_in_the_recipe_cwd_as_setup_prove_does(self):
         with tempfile.TemporaryDirectory() as folder:
