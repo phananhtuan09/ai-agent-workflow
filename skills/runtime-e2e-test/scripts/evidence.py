@@ -242,7 +242,11 @@ def expectations_contract(data, cases, root):
         return []
     if not isinstance(path, str) or not path.strip():
         raise ValueError("expectations names the expectation list file")
-    items = load(local(root, path)).get("items")
+    listed = load(local(root, path))
+    items = listed.get("items")
+    # A K that lost a conflict the human resolved is not intent: it needs neither a case nor a notCovered entry.
+    rejected = {k for c in listed.get("conflicts", []) if isinstance(c, dict) and c.get("resolution") not in (None, "unresolved")
+                for k in c.get("items", []) if k != c.get("resolution")}
     known = [i.get("id") for i in items] if isinstance(items, list) else []
     if not known or any(not isinstance(k, str) or not k for k in known):
         raise ValueError(f"{path}: the expectation list needs items with IDs")
@@ -259,7 +263,7 @@ def expectations_contract(data, cases, root):
     declared = [e["k"] for e in uncovered]
     if len(declared) != len(set(declared)) or set(declared) & named:
         raise ValueError("notCovered lists each K once, and never a K that a case names")
-    missing = [k for k in known if k not in named and k not in declared]
+    missing = [k for k in known if k not in named and k not in declared and k not in rejected]
     if missing:
         raise ValueError(f"{', '.join(missing)} without a case: name each K in a case's expects, "
                          "or declare it in notCovered with the reason")
@@ -858,6 +862,11 @@ def score(bundle):
         row["proof"], row["proofReason"] = proof(case, row, base, base_rows, rules)
         if base_rows:
             row["baseResult"] = base_rows[case["id"]]["result"]
+            if manifest.get("scoring", 1) >= 2 and base_rows[case["id"]]["result"] != "PASS":
+                # Why base did not pass, so a base-only failure is read here instead of in base/native.json.
+                row["baseReasons"] = base_rows[case["id"]].get("reasons", [])
+                if base_rows[case["id"]].get("error"):
+                    row["baseError"] = base_rows[case["id"]]["error"]
             if "observations" in row and "observations" in base_rows[case["id"]]:
                 row["baseDiff"] = base_diff(row, base_rows[case["id"]], rules)
         rows.append(row)
@@ -1201,18 +1210,6 @@ def served_env(recipe, tree, fixed):
     return {**served, **{k: instance.fill(v, names) for k, v in fixed.items() if k in recipe.get("env", {})}}
 
 
-def link_dependencies(root, tree, data):
-    """Link the checkout's installed node_modules into a worktree that has none after setup, so the approved command finds Playwright."""
-    names = dict.fromkeys([cwd_name(data), (data.get("instance") or {}).get("cwd", ".")])
-    linked = []
-    for name in names:
-        source, dest = local(root, name) / "node_modules", local(tree, name) / "node_modules"
-        if source.is_dir() and not dest.exists() and not dest.is_symlink() and dest.parent.is_dir():
-            os.symlink(source, dest, target_is_directory=True)
-            linked.append(str(Path(name) / "node_modules"))
-    return linked
-
-
 def skip_base(bundle, root, data, reason):
     """Record the base run as not run, so the bundle stays complete and every new-behavior case reads NOT_PROVEN."""
     run = bundle / "base"
@@ -1354,7 +1351,6 @@ def open_head(bundle, root, data, sha, manifest):
         failed = run_setup(recipe_steps(recipe, tree), tree, {**(data.get("determinism") or {}).get("env", {}), **served_env(recipe, tree, (data.get("determinism") or {}).get("env", {}))}, bundle / "head-setup.log", record["setup"])
         if failed:
             raise ValueError(f"Head setup {failed[0]} exited {failed[1]}; see head-setup.log")
-        record["linked"] = link_dependencies(root, tree, data)
     except Exception:
         record["worktreeCleanup"] = remove_worktree(root, tree)
         write(bundle / "run-manifest.json", manifest)
@@ -1384,7 +1380,7 @@ def hold_shared(root, recipe, what):
     return lock
 
 
-def run_base(bundle, root, data, run_id):
+def run_base(bundle, root, data, run_id, grep=None):
     """Run the approved tests against the base revision in a separate worktree."""
     run = bundle / "base"
     run.mkdir()
@@ -1414,12 +1410,11 @@ def run_base(bundle, root, data, run_id):
         if failed:
             manifest["degraded"] = f"Base setup {failed[0]} exited {failed[1]}; see base/setup.log"
             return
-        manifest["linked"] = link_dependencies(root, tree, data)
         served_instance = serve(run, tree, recipe, served, {**fixed, **base.get("env", {})}, manifest, "base") if recipe else None
         try:
             if served_instance is not False:
                 # The approved head snapshot above already created cwd when it holds a listed file.
-                execute(run, local(tree, data.get("cwd", ".")), data["command"], {**env, "RUNTIME_E2E_RUN_ID": run_id + "-base", "RUNTIME_E2E_REVISION": "base"}, manifest, budget_of(data))
+                execute(run, local(tree, data.get("cwd", ".")), data["command"], {**env, "RUNTIME_E2E_RUN_ID": run_id + "-base", "RUNTIME_E2E_REVISION": "base"}, manifest, budget_of(data), grep)
         except ValueError as error:
             manifest["degraded"] = f"Base native report unusable: {error}"[:300]
         finally:
@@ -1765,6 +1760,8 @@ def main():
     parser.add_argument("--confirm-environment", action="store_true", help="run: the human confirmed a light run despite strong environment signals")
     parser.add_argument("--case", action="append", default=[], metavar="ID",
                         help="run: a debug run of only these cases on head (repeatable); no base, no existing suites, never evidence for completion")
+    parser.add_argument("--with-base", action="store_true",
+                        help="run: with --case, run the named cases on base too, to debug a failure only base shows")
     parser.add_argument("--continue-after-timeouts", action="store_true",
                         help="run: run existing suites and base even when head cases waited out a timeout; only after reading those failures and finding them real product failures")
     parser.add_argument("--to", type=Path, default=Path("docs/testing/active"), help="promote: directory for the durable plan and suite")
@@ -1844,6 +1841,8 @@ def main():
     if recipe and recipe["resources"] == "shared" and (head_sha or data.get("base") is not None):
         shared_lock = hold_shared(root, recipe, f"evidence.py run {args.out}")  # noqa: F841
     grep = debug_grep(data, args.case) if args.case else None
+    if args.with_base and (not grep or data.get("base") is None):
+        raise ValueError("--with-base needs --case and a suite that declares a base")
     bundle = args.out.resolve()
     bundle.mkdir(parents=True, exist_ok=False)
     for name in hashes:
@@ -1858,8 +1857,10 @@ def main():
     dirty = subprocess.run(["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True)
     manifest = {"runId": run_id, "suite": str(suite.relative_to(root)), "projectRoot": str(root), "environment": data["environment"], "revision": data["revision"], "gitHead": git.stdout.strip(), "gitStatus": dirty.stdout,
                 "environmentCheck": {**checked, "confirmed": bool(args.confirm_environment and checked["strong"])}}
+    # Version of what score() reports; bundles written before a field existed keep their original report, so they still audit.
+    manifest["scoring"] = 2
     if grep:
-        manifest["debug"] = {"cases": args.case}
+        manifest["debug"] = {"cases": args.case, **({"withBase": True} if args.with_base else {})}
     fixed = (data.get("determinism") or {}).get("env", {})
     entries = (data.get("existing") or {}).get("suites", [])
     if head_sha:
@@ -1883,7 +1884,8 @@ def main():
         # A script that waits out its timeouts on head will do the same on base: stop before doubling the cost.
         if grep:
             # A debug run answers one question about the named cases; the comparison runs belong to a full run.
-            stopped = f"Debug run of {', '.join(args.case)} only: base, existing suites and other cases not run"
+            stopped = (f"Debug run of {', '.join(args.case)} only, on head and base: existing suites and other cases not run" if args.with_base
+                       else f"Debug run of {', '.join(args.case)} only: base, existing suites and other cases not run")
         else:
             stopped = None if args.continue_after_timeouts else waited_out(bundle, data)
         if stopped:
@@ -1891,7 +1893,9 @@ def main():
             manifest["existing"] = {}
             write(bundle / "run-manifest.json", manifest)
             print(stopped, file=sys.stderr)
-            if data.get("base") is not None:
+            if args.with_base:
+                run_base(bundle, root, data, run_id, grep)
+            elif data.get("base") is not None:
                 skip_base(bundle, root, data, stopped)
         else:
             manifest["existing"] = {e["id"]: {"head": run_existing(bundle, where, e, served, "head")} for e in entries}

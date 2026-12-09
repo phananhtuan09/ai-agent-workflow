@@ -18,6 +18,7 @@ SECRET_VALUES = re.compile(r"(sk_live_[0-9A-Za-z]{8,}|AKIA[0-9A-Z]{16}|gh[pousr]
 SECRET_NAMES = re.compile(r"(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|APP_?KEY|PRIVATE_KEY|ACCESS_KEY|CREDENTIAL|DSN|DATABASE_URL)", re.I)
 ENV_LINE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$")
 TEMPLATE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
+SERVER_ERROR_GRACE = 20
 STOP_TIMEOUT = 60
 IDENTITY_FILE = ".runtime-e2e-identity"
 CONTAINER_TOOLS = {"docker", "podman", "nerdctl", "docker-compose"}
@@ -229,17 +230,22 @@ def copy_local(root, tree, recipe):
     return {"copied": copied, "missing": missing}
 
 
-def is_ready(recipe, env, log_path):
+def probe(recipe, env, log_path):
+    """The ready signal's state: (ready, the server-error status a ready URL answered or None)."""
     kind, target = next(iter(recipe["ready"].items()))
     if kind == "log":
-        return log_path.is_file() and re.search(target, log_path.read_text(encoding="utf-8", errors="replace")) is not None
+        return log_path.is_file() and re.search(target, log_path.read_text(encoding="utf-8", errors="replace")) is not None, None
     try:
         with urllib.request.urlopen(fill(target, env), timeout=2) as response:  # nosec B310: local recipe URL
-            return response.status < 500
+            return response.status < 500, response.status if response.status >= 500 else None
     except urllib.error.HTTPError as error:
-        return error.code < 500
+        return error.code < 500, error.code if error.code >= 500 else None
     except (urllib.error.URLError, OSError, ValueError):
-        return False
+        return False, None
+
+
+def is_ready(recipe, env, log_path):
+    return probe(recipe, env, log_path)[0]
 
 
 def stack_up(recipe, env):
@@ -275,16 +281,23 @@ class Instance:
         log.close()
         deadline = time.monotonic() + self.recipe.get("timeout", 120)
         started = time.monotonic()
+        failing = None
         while time.monotonic() < deadline:
-            if is_ready(self.recipe, self.env, self.log_path):
+            ready, status = probe(self.recipe, self.env, self.log_path)
+            if ready:
                 self.record.update(ready=True, readySeconds=round(time.monotonic() - started, 1))
                 return None
             code = self.process.poll()
             # A detaching start (e.g. `compose up -d`) exits 0 and keeps waiting; any other exit is a failure.
             if code not in (None, 0):
-                return f"start exited {code} before the ready signal"
+                return f"start exited {code} before the ready signal; see {self.log_path.name}"
+            # The server is up but its ready URL keeps failing (a build error, missing dependencies): no use waiting out the timeout.
+            failing = (failing or time.monotonic()) if status else None
+            if failing and time.monotonic() - failing >= SERVER_ERROR_GRACE:
+                self.record["readyStatus"] = status
+                return f"ready URL answered {status} for {SERVER_ERROR_GRACE}s; the server runs but fails to serve; see {self.log_path.name}"
             time.sleep(0.5)
-        return f"no ready signal within {self.recipe.get('timeout', 120)}s"
+        return f"no ready signal within {self.recipe.get('timeout', 120)}s; see {self.log_path.name}"
 
     def stop(self):
         stop = self.recipe.get("stop")

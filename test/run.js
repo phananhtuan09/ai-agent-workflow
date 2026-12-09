@@ -1162,6 +1162,19 @@ test("runtime E2E debug runs only the named cases and stops after a head run whe
     const unknown = fixture.tool(null, ["run", "--out", path.join(fixture.root, ".runtime-e2e", "debug-unknown"), "--case", "E2E-99"]);
     assert.strictEqual(unknown.status, 2);
     assert.ok(unknown.stderr.includes("--case names no case of the suite: E2E-99"), unknown.stderr);
+    // A failure only base shows is debugged by running the named case on base too; results say why base did not pass.
+    const withBase = fixture.run(null, "debug-base", ["--case", "E2E-01", "--with-base"]);
+    assert.strictEqual(withBase.status, 1, withBase.stderr || withBase.stdout);
+    assert.ok(!String(withBase.results.base.degraded).startsWith("Not run"), withBase.results.base.degraded);
+    assert.ok(manifestOf(withBase.out, "base/run-manifest.json").command.includes("--grep=\\[E2E-01\\]"));
+    const baseRow = withBase.results.cases.find((row) => row.caseId === "E2E-01");
+    assert.strictEqual(baseRow.baseResult, "FAIL", JSON.stringify(baseRow));
+    assert.ok(baseRow.baseReasons.length > 0, JSON.stringify(baseRow));
+    assert.ok(withBase.results.stoppedEarly.includes("only, on head and base"), withBase.results.stoppedEarly);
+    assert.strictEqual(fixture.audit(withBase.out).status, 1);
+    const alone = fixture.tool(null, ["run", "--out", path.join(fixture.root, ".runtime-e2e", "debug-alone"), "--with-base"]);
+    assert.strictEqual(alone.status, 2);
+    assert.ok(alone.stderr.includes("--with-base needs --case"), alone.stderr);
 
     // A config that cannot load runs no case on head; base would fail the same way, so the run stops there.
     fixture.writeCases([
@@ -5168,6 +5181,11 @@ test("validate-change report checks the run files and computes one status from t
     const gap = fixture.tool(linked(), ["validate"]);
     assert.notStrictEqual(gap.status, 0, gap.stdout);
     assert.ok(gap.stderr.includes("K3 without a case"), gap.stderr);
+    // A K that lost a conflict the human resolved needs neither a case nor a notCovered entry.
+    writeJson(file("expectations.json"), { schema: "validate-change/expectations@1", items: third, conflicts: [{ id: "C1", items: ["K1", "K3"], resolution: "K1" }] });
+    const lost = fixture.tool(linked(), ["validate"]);
+    assert.strictEqual(lost.status, 0, lost.stderr);
+    writeJson(file("expectations.json"), { schema: "validate-change/expectations@1", items: third });
     const reason = [{ k: "K3", reason: "needs a data set the local stack cannot load" }];
     const listed = fixture.tool(linked(reason), ["validate"]);
     assert.strictEqual(listed.status, 0, listed.stderr);

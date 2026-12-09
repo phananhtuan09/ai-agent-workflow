@@ -725,6 +725,10 @@ def check_audit(data, known, bundles):
             raise Inconsistent(f"{where}: {verdict['verdict']} cites the evidence it rests on")
         for entry in verdict["evidence"]:
             bundle = bundles.get(entry.get("bundle"))
+            if bundle is None and text(entry.get("bundle")):
+                # The auditor sees bundle paths, not run.json: an absolute or differently spelled path to an extra bundle names it too.
+                named_path = Path(entry["bundle"]).resolve()
+                bundle = next((b for k, b in bundles.items() if k is not None and b.resolve() == named_path), None)
             target = (bundle / str(entry.get("file", ""))).resolve() if bundle else None
             if not bundle or not text(entry.get("file")) or not text(entry.get("locator")) or bundle.resolve() not in target.parents or not target.is_file():
                 raise Inconsistent(f"{where}: evidence names a file inside the runtime bundle (or the extra bundle its `bundle` names) and a locator")

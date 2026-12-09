@@ -124,7 +124,7 @@ When `quality-code-check/scripts/surface-scan.cjs` is installed, `report` reject
 
 ## 4. Review
 
-Load `review-pr` with the target, the base, and `expectations.json` as its intent basis, and ask for its composite handoff in `<run-dir>/review.json` (its section "Called from validate-change"). It still writes its normal review in the conversation.
+Load `review-pr` with the target, the base, and `expectations.json` as its intent basis, and ask for its composite handoff in `<run-dir>/review.json` (its section "Called From validate-change"). It still writes its normal review in the conversation.
 Each writing route W in `risk.json` belongs to a review flow that lists it in `writes` (for example `"writes": ["W2"]`).
 
 ## 5. Runtime
@@ -135,7 +135,7 @@ Load `runtime-e2e-test` in light mode with `expectations.json` and `review.json`
   The suite links `<run-dir>/expectations.json` in `expectations`; the report rejects a runtime bundle whose suite does not.
   A K no case can reach goes in `notCovered` with the reason. When `validate` lists any, send the human one message naming each K and its reason before the first run and wait for the answer: this is the one question step 5 may ask (step 2's "without stopping" does not cover it). Add a case for any K they ask for; the report lists every `notCovered` K under `Giới hạn`.
   A K that needs another server configuration than the suite's instance (a variable unset or set differently, another flag) is not one no case can reach: run it in an extra light suite whose `determinism.env` sets that configuration (it reaches the head and base instances), with the other K in its `notCovered` as "covered by the main suite", and list its bundle in the runtime step's `extraArtifacts`.
-- A K that lost a conflict the human resolved is not intent: give it no case, or report its case as information. The report leaves it out of the status and names it under `Giới hạn`.
+- A K that lost a conflict the human resolved is not intent: give it no case and leave it out of `notCovered` (the tool reads the resolution from `expectations.json`), or report its case as information. It is never a `notCovered` question for the human, who already chose. The report leaves it out of the status and names it under `Giới hạn`.
 - Regression: the impact map, `unchanged` items, and the review's flows, named in `flows`.
 - Edge cases: the blind-spot catalog and the review's suspicions that need runtime proof, named in `suspicions`. `report` refuses the run until each suspicion with `proof: runtime` has a PASS or FAIL case naming it, or a `run.json` limit starting with `H<n>:` that says why it cannot run.
 - Writing routes: each W needs a case of a flow that lists it, whose `actualPath` names the call it makes (for example `PUT /api/orders/4`), with a PASS or FAIL result. Call the route the way a user saves through it and read the stored result back; a case that only checks a rejection does not show the write works. `report` refuses the run until each W has such a case, or a `run.json` limit starting with `W<n>:` that says why it cannot run.
@@ -166,7 +166,8 @@ It reads each K and the evidence files and writes `audit.json`:
 - `UNSUPPORTED`: evidence exists but does not establish the behavior.
 - `MISSING`: no evidence covers it.
 
-Evidence files are paths inside the main bundle, or inside an extra bundle named by the entry's `bundle` (its `extraArtifacts` path); the tool rejects anything else. If the runtime offers no subagent, record the audit step as `MISSING` and say so.
+Evidence files are paths inside the main bundle, or inside an extra bundle named by the entry's `bundle` (its `extraArtifacts` path, or any path to the same directory); the tool rejects anything else.
+When you cannot start a subagent because you are one (a fork or delegated run), finish the other steps, record the audit step as `MISSING`, and say in your hand-back that the audit is pending, with the `audit-input.json` and bundle paths; the agent that delegated to you starts the auditor, then records the step as `RAN` and reruns `report`. Only when no agent in the chain can start a subagent does the audit stay `MISSING`, and you say so.
 
 ## 7. Report
 

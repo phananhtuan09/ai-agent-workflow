@@ -358,14 +358,20 @@ class ServedInstance(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot set a port"):
             evidence.served_env(self.RECIPE, Path("/w"), {"WEB_PORT": "1"})
 
-    def test_installed_node_modules_are_linked_only_where_a_worktree_has_none(self):
-        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as tree:
-            (Path(root) / "e2e/node_modules/@playwright/test").mkdir(parents=True)
-            (Path(tree) / "e2e").mkdir()
-            self.assertEqual(evidence.link_dependencies(Path(root), Path(tree), {"cwd": "e2e"}), ["e2e/node_modules"])
-            self.assertTrue((Path(tree) / "e2e/node_modules/@playwright/test").is_dir())
-            # A second call, or a worktree whose setup installed its own, keeps what is there.
-            self.assertEqual(evidence.link_dependencies(Path(root), Path(tree), {"cwd": "e2e"}), [])
+    def test_a_server_whose_ready_url_keeps_failing_is_blocked_before_the_timeout(self):
+        import instance
+        server = "import http.server,os\nclass H(http.server.BaseHTTPRequestHandler):\n def do_GET(s): s.send_response(500); s.end_headers()\n def log_message(s,*a): pass\nhttp.server.HTTPServer(('127.0.0.1', int(os.environ['PORT'])), H).serve_forever()"
+        recipe = {"start": [sys.executable, "-c", server], "ready": {"url": "http://127.0.0.1:{PORT}/"}, "ports": {"PORT": "{PORT}"}, "timeout": 60}
+        grace, instance.SERVER_ERROR_GRACE = instance.SERVER_ERROR_GRACE, 1
+        with tempfile.TemporaryDirectory() as tmp:
+            handle = instance.Instance(recipe, tmp, {"PORT": str(instance.free_port())}, Path(tmp) / "start.log")
+            try:
+                reason = handle.start()
+            finally:
+                handle.stop()
+                instance.SERVER_ERROR_GRACE = grace
+        self.assertRegex(reason, r"^ready URL answered 500 for 1s; .*see start.log$")
+        self.assertEqual(handle.record["readyStatus"], 500)
 
     def test_explore_targets_may_be_scoped_and_picked(self):
         self.assertTrue(evidence.explore_target({"role": "button", "name": "Add", "within": {"testId": "column-todo"}, "nth": 0}))

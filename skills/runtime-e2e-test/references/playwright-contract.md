@@ -428,7 +428,7 @@ Keep that wait short without weakening the proof:
 
 ### Debug runs
 
-`run --case <ID>` (repeatable) runs only the named cases on head: the tool adds `--grep` with each case's `[ID]` tag (a `pr-test`'s own title), records `debug` in the manifest, writes base as `Not run`, skips the existing suites and the impact map, and the audit always lists the bundle as unresolved. Use it for the single-case rerun of `SKILL.md`, "Failure debugging", never as the run a report cites.
+`run --case <ID>` (repeatable) runs only the named cases on head: the tool adds `--grep` with each case's `[ID]` tag (a `pr-test`'s own title), records `debug` in the manifest, writes base as `Not run` (with `--with-base`, runs the same cases on base instead), skips the existing suites and the impact map, and the audit always lists the bundle as unresolved. Use it for the single-case rerun of `SKILL.md`, "Failure debugging", never as the run a report cites.
 
 ## Commands
 
@@ -437,7 +437,7 @@ python3 <skill-root>/scripts/evidence.py explore <explore.json> --root <project>
 python3 <skill-root>/scripts/evidence.py validate <suite.json> --root <project>
 # Durable mode, only after explicit human approval, never as an agent's own decision:
 python3 <skill-root>/scripts/evidence.py approve <suite.json> --root <project> --reviewer <human-id>
-python3 <skill-root>/scripts/evidence.py run <suite.json> --root <project> --out <new-run-directory> [--confirm-environment] [--continue-after-timeouts] [--case <ID> ...]
+python3 <skill-root>/scripts/evidence.py run <suite.json> --root <project> --out <new-run-directory> [--confirm-environment] [--continue-after-timeouts] [--case <ID> ... [--with-base]]
 # Light mode: restore a light run's files and write a durable plan and suite for approval.
 python3 <skill-root>/scripts/evidence.py promote <run-directory> --root <project> [--to docs/testing/active]
 python3 <skill-root>/scripts/evidence.py audit <run-directory>
@@ -479,6 +479,7 @@ Each case also gets a `proof` value, computed from the head and base results:
 - `NOT_EVALUATED`: head did not PASS.
 
 When both runs recorded observations, `baseDiff` lists the checks whose actual values still differ between base and head after normalization.
+When a case does not pass on base, its row gives `baseReasons` and, for a native failure, `baseError`, so a base-only failure is read from `results.json` first.
 A base failure counts as proof only when the base run itself was not degraded; the reason names the base error or mismatched checks so an auditor can confirm the failure came from the behavior, not the environment.
 `promote` audits a light run first, then writes its plan and suite (as `durable`) to `--to` and restores each declared file at its path; it refuses to overwrite a file that changed since the run or an existing plan, and never approves.
 `run` and `audit` exit nonzero when any case is `NON_PROVING`, when a blind-spot question awaits the human, when an existing suite is `NEW_FAILURE`, `NEEDS_REVIEW`, or `NOT_COMPARABLE`, when a selected impact-map route has no case or the map could not be computed, and when a swept route differs from base or could not be compared.
