@@ -53,7 +53,8 @@ Paths below are relative to the project root; suite files live beside the Markdo
       "checks": [
         {"id": "ui_staff", "expected": "Staff B after reload", "source": "rendered DOM"},
         {"id": "saved_staff", "expected": "staff-b persisted", "source": "fresh API read"},
-        {"id": "total", "expected": "unchanged from captured baseline", "source": "fresh API read"}
+        {"id": "total", "expected": "unchanged from captured baseline", "source": "fresh API read"},
+        {"id": "no_overflow", "expected": false, "source": "measured scrollWidth > clientWidth"}
       ],
       "routes": ["/invoices/:id"]
     },
@@ -227,6 +228,7 @@ Write an exploration file outside `docs/testing`, for example next to the light 
 - A flow starts with `goto` and walks one user path to every state a case asserts on: each step is `goto` (a path), `click`, `fill` and `select` (with `value`), `check`, `press` (with `key`), `waitFor`, or `reload: true`.
   Flows run one after another on the same app data, so a flow after one that changes data starts with the reset the project's test fixtures use, as `{"request": {"method": "POST", "path": "/api/test/reset"}}` before its `goto`; with `writes: false` such a request is blocked and listed.
   A target is one of `{"role", "name"}`, `label`, `text`, `placeholder`, `testId`, `title`, or `altText`, with `exact` when the test will use it: the same locator the test will use.
+  When several elements share that locator, scope it with `within` (another target, as `column.getByRole(...)` does in the test) or pick one with `nth` (0-based, as `.nth(1)`), for example `{"role": "button", "name": "Add card", "within": {"testId": "column-todo"}}`. Prefer `within`: it names which one, where `nth` depends on order.
 - Explore each locale and viewport whose text or layout a case asserts.
 
 ```bash
@@ -261,6 +263,7 @@ Records are hashed with the suite, so approval pins them and the run bundle keep
 Copy its settings from the project runtime reference.
 
 - `env`: non-secret variables that freeze time, seed data, or stub randomness where the app supports it. Both the head and base runs, and base setup, receive them; `base.env` must not override them.
+  A variable the instance recipe also sets (such as `DATABASE_PATH`) takes the suite's value for this suite's instances, with `{tree}` and port variables filled in, so an extra suite can start the app on other data (for example `"DATABASE_PATH": "{tree}/fixtures/legacy.db"`). A port the recipe assigns cannot be set; the tool refuses it.
 - `normalize`: regular-expression rules applied to observed values before head and base are compared, for IDs, timestamps, and other values that differ between two correct instances. Normalize only noise; a rule that hides the behavior under test makes every case unprovable.
 - `limits`: what the app cannot make deterministic. They appear in the summary and belong in the report's limits.
 
@@ -410,10 +413,22 @@ Declared expectations are human-reviewed semantics; the tool cannot infer whethe
 
 A run the watchdog stopped is recorded in its manifest as `watchdog` (reason, seconds, last log lines) and in the summary and report. A base run the watchdog stopped is degraded and proves nothing.
 
-After the head run, the tool checks for cases that waited out a timeout or met an ambiguous locator (`Timeout …ms exceeded`, `Test timeout of`, `strict mode violation`, `Test was interrupted`), and for a watchdog stop. If it finds any, it stops there. Running base and the existing suites would only repeat the wait. The run records `stoppedEarly`, base reads `Not run: …` (so every new-behavior case is `NOT_PROVEN`), the existing suites read `NOT_COMPARABLE`, and the audit lists the stop as unresolved.
+After the head run, the tool checks for cases that waited out a timeout or met an ambiguous locator (`Timeout …ms exceeded`, `Test timeout of`, `strict mode violation`, `Test was interrupted`), for a watchdog stop, for a global error (a config or import that failed to load), and for a run where no case ran at all. If it finds any, it stops there. Running base and the existing suites would only repeat the wait. The run records `stoppedEarly`, base reads `Not run: …` (so every new-behavior case is `NOT_PROVEN`), the existing suites read `NOT_COMPARABLE`, and the audit lists the stop as unresolved.
 Debug those cases first (`SKILL.md`, "Failure debugging"). Pass `--continue-after-timeouts` only when each one is a real product failure.
 
 The budget is part of the approved suite: raising it needs reapproval.
+
+### Waiting on base
+
+Each run sets `RUNTIME_E2E_REVISION` to `head` or `base`. On base, a `new-behavior` case usually fails by waiting out an assertion for something base does not have, so base takes longer than head.
+Keep that wait short without weakening the proof:
+
+- Before asserting what the change adds, wait for something both revisions render (the list loaded, the form shown), so the wait that remains is only for the new element.
+- A project MAY shorten Playwright's `expect.timeout` on base in its config, for example `expect: { timeout: process.env.RUNTIME_E2E_REVISION === 'base' ? 3000 : 10000 }`. A shorter wait never turns a missing feature into a pass; it can make a slow base fail, which the invariant cases catch, because they run with the same timeout and a base where none passes is reported as degraded. Say so in the plan when you use it.
+
+### Debug runs
+
+`run --case <ID>` (repeatable) runs only the named cases on head: the tool adds `--grep` with each case's `[ID]` tag (a `pr-test`'s own title), records `debug` in the manifest, writes base as `Not run`, skips the existing suites and the impact map, and the audit always lists the bundle as unresolved. Use it for the single-case rerun of `SKILL.md`, "Failure debugging", never as the run a report cites.
 
 ## Commands
 
@@ -422,7 +437,7 @@ python3 <skill-root>/scripts/evidence.py explore <explore.json> --root <project>
 python3 <skill-root>/scripts/evidence.py validate <suite.json> --root <project>
 # Durable mode, only after explicit human approval, never as an agent's own decision:
 python3 <skill-root>/scripts/evidence.py approve <suite.json> --root <project> --reviewer <human-id>
-python3 <skill-root>/scripts/evidence.py run <suite.json> --root <project> --out <new-run-directory> [--confirm-environment] [--continue-after-timeouts]
+python3 <skill-root>/scripts/evidence.py run <suite.json> --root <project> --out <new-run-directory> [--confirm-environment] [--continue-after-timeouts] [--case <ID> ...]
 # Light mode: restore a light run's files and write a durable plan and suite for approval.
 python3 <skill-root>/scripts/evidence.py promote <run-directory> --root <project> [--to docs/testing/active]
 python3 <skill-root>/scripts/evidence.py audit <run-directory>

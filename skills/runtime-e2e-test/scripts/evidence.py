@@ -43,7 +43,9 @@ DEFAULT_BUDGET = {"test": 60, "idle": 300, "run": 1800}
 GLOBAL_GRACE = 60
 # A failure that waited out a timeout or met an ambiguous locator: usually a script defect, not the product's answer.
 WAITED_OUT = re.compile(r"Timeout \d+ms exceeded|Test timeout of \d+ms exceeded|strict mode violation|Test was interrupted")
-RUNNER_FLAG = re.compile(r"--(timeout|global-timeout)=\d+")
+RUNNER_FLAG = re.compile(r"--(timeout|global-timeout)=\d+|--grep=.+")
+# Characters a JavaScript regular expression reads as syntax; --grep takes one.
+JS_REGEX = re.compile(r"([\\^$.*+?()[\]{}|/])")
 SUITE_EXIT = "(suite exit code)"
 # Rendering jitter moves channels by a few units between two identical pages; real changes move them far more.
 PIXEL_TOLERANCE = 16
@@ -209,8 +211,9 @@ def contract(suite, root):
         if not checks or len({c["id"] for c in checks}) != len(checks):
             raise ValueError("Each case needs uniquely mapped checks")
         for check in checks:
-            if any(not check.get(k) for k in ("id", "expected", "source")):
-                raise ValueError("Checks need id, expected, source")
+            # expected may be false, 0, or an empty string: a measured boolean or count is a valid outcome.
+            if not check.get("id") or not check.get("source") or check.get("expected") is None:
+                raise ValueError("Checks need id, expected (any value but null), and source")
     blind_spots_contract(data.get("blindSpots"), ids, catalog())
     linked = expectations_contract(data, cases, root)
     files = data.get("files", [])
@@ -878,6 +881,8 @@ def score(bundle):
         result["watchdog"] = manifest["watchdog"]
     if "stoppedEarly" in manifest:
         result["stoppedEarly"] = manifest["stoppedEarly"]
+    if "debug" in manifest:
+        result["debug"] = manifest["debug"]
     if suite.get("blindSpots") is not None:
         result["blindSpots"] = blind_spots_status(suite, head)
     return result
@@ -1050,7 +1055,9 @@ def audit(bundle):
     questions = [r["item"] for r in (result.get("blindSpots") or {}).get("questions", [])]
     if questions:
         problems.append(f"blind-spot questions for the human: {', '.join(questions)}")
-    if "stoppedEarly" in result:
+    if "debug" in result:
+        problems.append(f"debug run of {', '.join(result['debug']['cases'])} only: never evidence for completion")
+    elif "stoppedEarly" in result:
         problems.append("stopped after the head run: base and existing suites not run")
     if result["exitCode"] != 0 or result["nativeErrors"]:
         problems.append(f"native run exit code {result['exitCode']}, {len(result['nativeErrors'])} global error(s)")
@@ -1159,11 +1166,51 @@ def waited_out(run, suite):
         if any(WAITED_OUT.search(m) for m in messages):
             cases.append(case_id)
     watchdog = (load(run / "run-manifest.json").get("watchdog") or {}).get("reason")
-    if not cases and not watchdog:
-        return None
     parts = ([f"case(s) {', '.join(sorted(cases))} waited out a timeout or met an ambiguous locator"] if cases else []) + \
             ([f"the watchdog stopped the run: {watchdog}"] if watchdog else [])
+    if not watchdog:
+        # A config or import error stops every case before it starts; base would fail the same way, or prove nothing.
+        tests = native_tests(native, suite)
+        ran = [c["id"] for c in suite["cases"] if any(a.get("status") != "skipped" for a in tests.get(c["id"], {}).get("results", []))]
+        if native.get("errors"):
+            parts.append("the head run reported a global error: " + str(native["errors"][0].get("message", native["errors"][0])).splitlines()[0][:200])
+        elif not ran:
+            parts.append("no case ran on head; inspect stdout.log and stderr.log for a config or import error")
+    if not parts:
+        return None
     return "Stopped after the head run: " + "; ".join(parts) + ". Debug them one at a time before a full run (see Failure debugging)"
+
+
+def debug_grep(suite, ids):
+    """A --grep pattern that selects exactly the named cases: their [ID] tag, or a pr-test's own title."""
+    known = {c["id"]: c for c in suite["cases"]}
+    unknown = [i for i in ids if i not in known]
+    if unknown:
+        raise ValueError(f"--case names no case of the suite: {', '.join(unknown)}")
+    parts = [JS_REGEX.sub(r"\\\1", known[i]["test"]["title"] if known[i]["kind"] == "pr-test" else f"[{i}]") for i in ids]
+    return "--grep=" + "|".join(parts)
+
+
+def served_env(recipe, tree, fixed):
+    """The instance's variables, where the suite's determinism env replaces a recipe variable (never a port), so a suite can point at other data."""
+    served = instance.instance_env(recipe, tree)
+    ports = set(recipe.get("ports", {}))
+    if set(fixed) & ports:
+        raise ValueError(f"determinism env cannot set a port the recipe assigns: {', '.join(sorted(set(fixed) & ports))}")
+    names = {**{k: served[k] for k in ports}, "tree": str(tree)}
+    return {**served, **{k: instance.fill(v, names) for k, v in fixed.items() if k in recipe.get("env", {})}}
+
+
+def link_dependencies(root, tree, data):
+    """Link the checkout's installed node_modules into a worktree that has none after setup, so the approved command finds Playwright."""
+    names = dict.fromkeys([cwd_name(data), (data.get("instance") or {}).get("cwd", ".")])
+    linked = []
+    for name in names:
+        source, dest = local(root, name) / "node_modules", local(tree, name) / "node_modules"
+        if source.is_dir() and not dest.exists() and not dest.is_symlink() and dest.parent.is_dir():
+            os.symlink(source, dest, target_is_directory=True)
+            linked.append(str(Path(name) / "node_modules"))
+    return linked
 
 
 def skip_base(bundle, root, data, reason):
@@ -1175,12 +1222,12 @@ def skip_base(bundle, root, data, reason):
                                       "setup": [], "degraded": "Not run: " + reason})
 
 
-def execute(run, cwd, command, extra_env, manifest, budget=None):
+def execute(run, cwd, command, extra_env, manifest, budget=None, grep=None):
     """Run the approved command once, within its time budget, and store its native report under run/."""
     budget = budget or DEFAULT_BUDGET
     env = os.environ.copy()
     env.update(extra_env, PLAYWRIGHT_JSON_OUTPUT_NAME=str(run / "native.json"))
-    command = command + budget_flags(command, budget) + ["--reporter=json", "--output=" + str(run / "artifacts")]
+    command = command + budget_flags(command, budget) + ([grep] if grep else []) + ["--reporter=json", "--output=" + str(run / "artifacts")]
     manifest.update(artifactRoot=str(run / "artifacts"), command=command, budget=budget, startedAt=datetime.now(timezone.utc).isoformat())
     write(run / "run-manifest.json", manifest)
     with (run / "stdout.log").open("wb") as stdout, (run / "stderr.log").open("wb") as stderr:
@@ -1304,9 +1351,10 @@ def open_head(bundle, root, data, sha, manifest):
         place_snapshot(bundle, tree, data["files"])
         recipe = data["instance"]
         record["copied"] = instance.copy_local(root, tree, recipe)
-        failed = run_setup(recipe_steps(recipe, tree), tree, {**(data.get("determinism") or {}).get("env", {}), **instance.instance_env(recipe, tree)}, bundle / "head-setup.log", record["setup"])
+        failed = run_setup(recipe_steps(recipe, tree), tree, {**(data.get("determinism") or {}).get("env", {}), **served_env(recipe, tree, (data.get("determinism") or {}).get("env", {}))}, bundle / "head-setup.log", record["setup"])
         if failed:
             raise ValueError(f"Head setup {failed[0]} exited {failed[1]}; see head-setup.log")
+        record["linked"] = link_dependencies(root, tree, data)
     except Exception:
         record["worktreeCleanup"] = remove_worktree(root, tree)
         write(bundle / "run-manifest.json", manifest)
@@ -1360,17 +1408,18 @@ def run_base(bundle, root, data, run_id):
         recipe = data.get("instance")
         if recipe:
             manifest["copied"] = instance.copy_local(root, tree, recipe)
-        served = instance.instance_env(recipe, tree) if recipe else {}
+        served = served_env(recipe, tree, fixed) if recipe else {}
         env = {**fixed, **base.get("env", {}), **served}
         failed = run_setup(base_setup_steps(base, recipe, tree), tree, env, run / "setup.log", manifest["setup"])
         if failed:
             manifest["degraded"] = f"Base setup {failed[0]} exited {failed[1]}; see base/setup.log"
             return
+        manifest["linked"] = link_dependencies(root, tree, data)
         served_instance = serve(run, tree, recipe, served, {**fixed, **base.get("env", {})}, manifest, "base") if recipe else None
         try:
             if served_instance is not False:
                 # The approved head snapshot above already created cwd when it holds a listed file.
-                execute(run, local(tree, data.get("cwd", ".")), data["command"], {**env, "RUNTIME_E2E_RUN_ID": run_id + "-base"}, manifest, budget_of(data))
+                execute(run, local(tree, data.get("cwd", ".")), data["command"], {**env, "RUNTIME_E2E_RUN_ID": run_id + "-base", "RUNTIME_E2E_REVISION": "base"}, manifest, budget_of(data))
         except ValueError as error:
             manifest["degraded"] = f"Base native report unusable: {error}"[:300]
         finally:
@@ -1401,6 +1450,19 @@ def literal(group):
 LOCATOR = re.compile(r"getBy(Role|Label|Text|Placeholder|TestId|Title|AltText)\(\s*" + literal(2) + r"(\s*,\s*\{(?:[^{}]|\$\{[^{}]*\})*\})?")
 ANY_LOCATOR = re.compile(r"getBy(Role|Label|Text|Placeholder|TestId|Title|AltText)\(")
 NAME_OPTION = re.compile(r"\bname\s*:\s*" + literal(1))
+
+
+def explore_target(target):
+    """One user-facing locator, optionally inside another (within) and picked among equal matches (nth)."""
+    if not isinstance(target, dict) or len(set(target) & EXPLORE_TARGETS) != 1 or set(target) - EXPLORE_TARGETS - {"name", "exact", "within", "nth"}:
+        return False
+    if "name" in target and "role" not in target:
+        return False
+    if "nth" in target and (not isinstance(target["nth"], int) or isinstance(target["nth"], bool) or target["nth"] < 0):
+        return False
+    if "within" in target and not explore_target(target["within"]):
+        return False
+    return all(isinstance(v, str) for k, v in target.items() if k not in ("exact", "within", "nth"))
 
 
 def explore_spec(data):
@@ -1453,9 +1515,9 @@ def explore_spec(data):
             elif action == "reload":
                 if target is not True:
                     raise ValueError(f"flow {flow['id']}: reload is true")
-            elif not isinstance(target, dict) or len(set(target) & EXPLORE_TARGETS) != 1 or set(target) - EXPLORE_TARGETS - {"name", "exact"} \
-                    or ("name" in target and "role" not in target) or any(not isinstance(v, str) for k, v in target.items() if k != "exact"):
-                raise ValueError(f"flow {flow['id']}: {action} targets one of {{role (with name), label, text, placeholder, testId, title, altText}}, as the test will")
+            elif not explore_target(target):
+                raise ValueError(f"flow {flow['id']}: {action} targets one of {{role (with name), label, text, placeholder, testId, title, altText}}, "
+                                 "optionally scoped by within (another target) and picked by nth (0 or more), as the test will")
     return data
 
 
@@ -1473,7 +1535,7 @@ def explore(path, root, out):
     tree = open_head(bundle, root, {"head": spec["head"], "files": [], "instance": recipe, "determinism": {"env": fixed}}, sha, manifest)
     driver = {}
     try:
-        served = instance.instance_env(recipe, tree)
+        served = served_env(recipe, tree, fixed)
         handle = serve(bundle, tree, recipe, served, fixed, manifest, "head")
         if handle is False:
             raise ValueError(f"Head instance not ready: {manifest['instance']['error']}; see {bundle / 'instance.log'}")
@@ -1701,6 +1763,8 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--notes", type=Path, help="report: JSON of agent inference by case ID or 'general', shown labeled as inference")
     parser.add_argument("--confirm-environment", action="store_true", help="run: the human confirmed a light run despite strong environment signals")
+    parser.add_argument("--case", action="append", default=[], metavar="ID",
+                        help="run: a debug run of only these cases on head (repeatable); no base, no existing suites, never evidence for completion")
     parser.add_argument("--continue-after-timeouts", action="store_true",
                         help="run: run existing suites and base even when head cases waited out a timeout; only after reading those failures and finding them real product failures")
     parser.add_argument("--to", type=Path, default=Path("docs/testing/active"), help="promote: directory for the durable plan and suite")
@@ -1779,6 +1843,7 @@ def main():
     head_sha = resolve_head(root, data["head"]) if data.get("head") is not None else None
     if recipe and recipe["resources"] == "shared" and (head_sha or data.get("base") is not None):
         shared_lock = hold_shared(root, recipe, f"evidence.py run {args.out}")  # noqa: F841
+    grep = debug_grep(data, args.case) if args.case else None
     bundle = args.out.resolve()
     bundle.mkdir(parents=True, exist_ok=False)
     for name in hashes:
@@ -1793,6 +1858,8 @@ def main():
     dirty = subprocess.run(["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True)
     manifest = {"runId": run_id, "suite": str(suite.relative_to(root)), "projectRoot": str(root), "environment": data["environment"], "revision": data["revision"], "gitHead": git.stdout.strip(), "gitStatus": dirty.stdout,
                 "environmentCheck": {**checked, "confirmed": bool(args.confirm_environment and checked["strong"])}}
+    if grep:
+        manifest["debug"] = {"cases": args.case}
     fixed = (data.get("determinism") or {}).get("env", {})
     entries = (data.get("existing") or {}).get("suites", [])
     if head_sha:
@@ -1802,18 +1869,23 @@ def main():
     tree = open_head(bundle, root, data, head_sha, manifest) if head_sha else None
     where = tree or root
     try:
-        served = instance.instance_env(recipe, tree) if tree else {}
+        served = served_env(recipe, tree, fixed) if tree else {}
         handle = serve(bundle, tree, recipe, served, fixed, manifest, "head") if tree else None
         if handle is False:
             raise ValueError(f"Head instance not ready: {manifest['instance']['error']}; see {bundle / 'instance.log'}")
         try:
-            execute(bundle, command_dir(where, data), data["command"], {**fixed, **served, "RUNTIME_E2E_RUN_ID": run_id}, manifest, budget_of(data))
+            execute(bundle, command_dir(where, data), data["command"], {**fixed, **served, "RUNTIME_E2E_RUN_ID": run_id, "RUNTIME_E2E_REVISION": "head"},
+                    manifest, budget_of(data), grep)
         finally:
             if handle:
                 manifest["instance"].update(handle.stop())
                 write(bundle / "run-manifest.json", manifest)
         # A script that waits out its timeouts on head will do the same on base: stop before doubling the cost.
-        stopped = None if args.continue_after_timeouts else waited_out(bundle, data)
+        if grep:
+            # A debug run answers one question about the named cases; the comparison runs belong to a full run.
+            stopped = f"Debug run of {', '.join(args.case)} only: base, existing suites and other cases not run"
+        else:
+            stopped = None if args.continue_after_timeouts else waited_out(bundle, data)
         if stopped:
             manifest["stoppedEarly"] = stopped
             manifest["existing"] = {}
@@ -1826,7 +1898,9 @@ def main():
             write(bundle / "run-manifest.json", manifest)
             if data.get("base") is not None:
                 run_base(bundle, root, data, run_id)
-        if data.get("regression") is not None:
+        if data.get("regression") is not None and grep:
+            write(bundle / "impact-map.json", {"error": "not built in a debug run"})
+        elif data.get("regression") is not None:
             base_head = load(bundle / "base" / "run-manifest.json").get("gitHead")
             try:
                 if not base_head:

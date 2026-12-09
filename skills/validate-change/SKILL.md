@@ -75,6 +75,7 @@ Build exactly one expectation list in `expectations.json`; every later step cons
   - `contradicts`: it goes against a K; record the `agent-intent` item and a conflict with that K, and name the item.
   - `none`: no behavior (notes); never allowed on a line that speaks for the human.
   - A claim under a testing heading (`test-headings` in `references/risk-rules.md`; `claims` prints `[testing]`) is checked against the tests: `matches` with `testRefs`, the `path:line` of each test step that does what the claim says, or `unbacked` when no test does one of the things it claims. `unbacked` claims are review findings.
+    Label `none` a line under such a heading that claims no automated test: a manual step for a reviewer ("open /tasks, click Add") or a static check ("lint, typecheck and build pass"), which step 3 runs itself; never use `none` for a claim that a test exists or covers something.
 - An `agent-intent` item with `change: modified` or `removed` alters behavior users already have without a human asking. Record the `unchanged` item that keeps the current behavior and a conflict between the two, so the gate asks; `validate_change.py` refuses it otherwise.
 - Ask nothing yet; the gate asks once.
 
@@ -88,7 +89,7 @@ A content hint on a changed line decides it (a Django `redirect(request.GET["nex
 A path hint alone counts only for a file with no changed text (binary or mode-only) or a row with no content hints, because directory globs such as `**/app/**` match every file of some frameworks.
 Those signal files stay the single source of truth: this skill does not copy their rows.
 When the skill is not installed, `separateTests` in `risk.json` is empty and detection is skipped.
-The risk step writes each command without the target label; the report step appends that label when copying into `run.json`.
+The risk step writes each command without the target label; you append the label when you copy the command into `run.json` (see `separateTests` below).
 The risk step also lists in `writeRoutes` (W1..Wn) each route declaration that writes data and whose handler the change touches, found by the `Write routes` patterns in `references/risk-rules.md`; add your framework's declaration style there when it is missing.
 A `risk.json` written before this signal detection existed has no `separateTests` key: with the skill installed, `report`/`evaluate` treats that as stale and requires re-running `risk`.
 
@@ -132,8 +133,9 @@ Load `runtime-e2e-test` in light mode with `expectations.json` and `review.json`
 
 - Intent: at least one case per K, naming it in the case's `expects`. Derive cases from K, never from review findings or the implementer's summary.
   The suite links `<run-dir>/expectations.json` in `expectations`; the report rejects a runtime bundle whose suite does not.
-  A K no case can reach goes in `notCovered` with the reason. When `validate` lists any, send the human one message naming each K and its reason before the first run, and add a case for any K they ask for; the report lists every `notCovered` K under `Giới hạn`.
+  A K no case can reach goes in `notCovered` with the reason. When `validate` lists any, send the human one message naming each K and its reason before the first run and wait for the answer: this is the one question step 5 may ask (step 2's "without stopping" does not cover it). Add a case for any K they ask for; the report lists every `notCovered` K under `Giới hạn`.
   A K that needs another server configuration than the suite's instance (a variable unset or set differently, another flag) is not one no case can reach: run it in an extra light suite whose `determinism.env` sets that configuration (it reaches the head and base instances), with the other K in its `notCovered` as "covered by the main suite", and list its bundle in the runtime step's `extraArtifacts`.
+- A K that lost a conflict the human resolved is not intent: give it no case, or report its case as information. The report leaves it out of the status and names it under `Giới hạn`.
 - Regression: the impact map, `unchanged` items, and the review's flows, named in `flows`.
 - Edge cases: the blind-spot catalog and the review's suspicions that need runtime proof, named in `suspicions`. `report` refuses the run until each suspicion with `proof: runtime` has a PASS or FAIL case naming it, or a `run.json` limit starting with `H<n>:` that says why it cannot run.
 - Writing routes: each W needs a case of a flow that lists it, whose `actualPath` names the call it makes (for example `PUT /api/orders/4`), with a PASS or FAIL result. Call the route the way a user saves through it and read the stored result back; a case that only checks a rejection does not show the write works. `report` refuses the run until each W has such a case, or a `run.json` limit starting with `W<n>:` that says why it cannot run.

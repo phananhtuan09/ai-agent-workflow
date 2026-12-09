@@ -116,8 +116,8 @@ def load_rules(path=RULES):
                     pattern = re.compile(found.group(1))
                 except re.error as error:
                     raise Inconsistent(f"{path}: write route {found.group(1)}: {error}") from None
-                if not {"method", "path"} <= set(pattern.groupindex):
-                    raise Inconsistent(f"{path}: write route {found.group(1)} needs the named groups method and path")
+                if "method" not in pattern.groupindex:
+                    raise Inconsistent(f"{path}: write route {found.group(1)} needs the named group method, and path unless the file path is the route")
                 routes.append(pattern)
         elif section == "settings":
             found = re.match(r"^- ([a-z-]+):\s*(.*)$", line)
@@ -292,6 +292,16 @@ def diff_signals(files, settings, rules, versions):
     return signals, {"files": len(kept), "lines": lines}
 
 
+def file_route(name):
+    """The URL path a file-routed handler serves, such as Next.js app/**/route.ts or pages/api/**; None for other files."""
+    found = re.search(r"(?:^|/)app((?:/[^/]+)*)/route\.[cm]?[jt]sx?$", name) or re.search(r"(?:^|/)pages(/api(?:/[^/]+)*?)(?:/index)?\.[cm]?[jt]sx?$", name)
+    if not found:
+        return None
+    segments = [seg for seg in found.group(1).split("/") if seg and not re.fullmatch(r"\(.*\)|@.*", seg)]
+    # [id] and [...slug] are parameters; route groups (x) and parallel slots @x are not in the URL.
+    return "/" + "/".join(re.sub(r"^\[+\.{0,3}(\w+)\]+$", r":\1", seg) for seg in segments)
+
+
 def write_routes(files, settings, versions):
     """Writing route declarations whose handler the change touches: from a declaration to the next one in its file."""
     ignored, tests = matcher(settings["ignore"]), matcher(settings["tests"])
@@ -303,8 +313,9 @@ def write_routes(files, settings, versions):
         declared = [(n, m) for n, line in enumerate(lines, 1) for m in [next((r.search(line) for r in settings["write-routes"] if r.search(line)), None)] if m]
         for index, (line_no, match) in enumerate(declared):
             end = declared[index + 1][0] - 1 if index + 1 < len(declared) else len(lines)
-            if any(line_no <= t <= end for t in change["touched"]):
-                found.append({"method": match.group("method").upper(), "path": match.group("path"), "file": name, "line": line_no})
+            path = match.group("path") if "path" in match.re.groupindex else file_route(name)
+            if path and any(line_no <= t <= end for t in change["touched"]):
+                found.append({"method": match.group("method").upper(), "path": path, "file": name, "line": line_no})
     return [{"id": f"W{n}", **route} for n, route in enumerate(found, 1)]
 
 
@@ -573,8 +584,9 @@ def check_claims(root, run_dir, expectations, settings):
         relation = claim["relation"]
         if fresh["test"]:
             # A testing claim is checked against the tests themselves, not left to be believed.
-            if relation not in ("matches", "unbacked"):
-                raise Inconsistent(f"{where}: a claim under a testing heading is matches (with testRefs) or unbacked (no test does what it says), never {relation}")
+            # none: manual steps for a reviewer, or a static check the quality-code-check step already ran; neither claims a test in the change.
+            if relation not in ("matches", "unbacked", "none"):
+                raise Inconsistent(f"{where}: a claim under a testing heading is matches (with testRefs), unbacked (no test does what it says), or none (manual steps, a static check), never {relation}")
             if relation == "matches":
                 check_test_refs(root, claim.get("testRefs"), where)
             continue
@@ -876,6 +888,10 @@ def evaluate(root, run_dir, rules_path):
     if not human:
         sections.append(("NEEDS_REVIEW", "ý định chưa được human xác nhận"))
     open_conflicts = [c["id"] for c in expectations.get("conflicts", []) if c["resolution"] == "unresolved"]
+    # An item that lost a conflict the human resolved is not intent: its evidence is reported, never scored.
+    rejected = {k for c in expectations.get("conflicts", []) if c["resolution"] != "unresolved" for k in c["items"] if k != c["resolution"]}
+    if rejected:
+        limits.append(f"{', '.join(sorted(rejected))}: human chọn mục khác khi giải quyết xung đột; không tính vào trạng thái.")
     if open_conflicts:
         sections.append(("NEEDS_REVIEW", f"xung đột chưa giải quyết: {', '.join(open_conflicts)}"))
 
@@ -940,10 +956,10 @@ def evaluate(root, run_dir, rules_path):
                 raise Inconsistent(f"{suspicion['id']} ({suspicion['location']}) needs runtime proof, but no PASS or FAIL case names it in `suspicions`; "
                                    f"add the case, or a run.json limit starting with \"{suspicion['id']}:\" saying why it cannot run")
     covered = {i["id"]: coverage(i["id"], runtime["cases"]) if runtime else ("NOT_RUN", []) for i in items}
-    thin = [k for k, (level, _) in covered.items() if level in ("NONE", "PARTIAL")]
+    thin = [k for k, (level, _) in covered.items() if level in ("NONE", "PARTIAL") and k not in rejected]
     if runtime:
         # FULL counts passing cases; for an added or modified behavior it does not say a case could fail without the change.
-        unproven = [i["id"] for i in items if i["change"] in ("added", "modified") and covered[i["id"]][0] == "FULL"
+        unproven = [i["id"] for i in items if i["id"] not in rejected and i["change"] in ("added", "modified") and covered[i["id"]][0] == "FULL"
                     and not any(c["proof"] == "PROVEN" for c in runtime["cases"] if i["id"] in c["expects"])]
         for entry in runtime["notCovered"]:
             limits.append(f"{entry['k']}: không có case runtime; lý do: {entry['reason']}")
@@ -956,8 +972,8 @@ def evaluate(root, run_dir, rules_path):
     verdicts = {}
     if audit_step and audit_step["status"] == "RAN":
         verdicts = check_audit(load(root / audit_step["artifact"]), known, bundles)
-        contradicted = [k for k, v in verdicts.items() if v["verdict"] == "CONTRADICTED"]
-        weak = [k for k, v in verdicts.items() if v["verdict"] in ("UNSUPPORTED", "MISSING")]
+        contradicted = [k for k, v in verdicts.items() if v["verdict"] == "CONTRADICTED" and k not in rejected]
+        weak = [k for k, v in verdicts.items() if v["verdict"] in ("UNSUPPORTED", "MISSING") and k not in rejected]
         if contradicted:
             sections.append(("FAILED", f"audit: evidence ngược với kỳ vọng {', '.join(contradicted)}"))
         if weak:
@@ -1096,7 +1112,7 @@ def main(argv=None):
             write(run_dir / "claims.json", {"schema": "validate-change/claims@1", "claims": listed})
             for claim in listed:
                 print(f"{claim['id']}{' [speaks for the human]' if claim['delegated'] else ''}{' [testing: testRefs or unbacked]' if claim['test'] else ''}: {claim['text']}")
-            print(f"Label each claim in claims.json: relation {'|'.join(RELATIONS)} and kRefs; a testing claim is matches with testRefs (path:line) or unbacked." if listed else "No description: nothing to label.")
+            print(f"Label each claim in claims.json: relation {'|'.join(RELATIONS)} and kRefs; a testing claim is matches with testRefs (path:line), unbacked, or none for manual steps and static checks." if listed else "No description: nothing to label.")
             return 0
         if args.command == "gate":
             risk_data = load(run_dir / "risk.json")

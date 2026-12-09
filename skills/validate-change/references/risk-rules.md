@@ -37,13 +37,14 @@ Files under `tests` are left out of `added`, `removed`, and `changed` rules whos
 
 ## Write routes
 
-Each pattern finds a route declaration that writes data, on one line of application code, with the named groups `method` and `path`; `risk` lists in `writeRoutes` every declaration whose handler the change touches (from that line to the next declaration in the file), and `report` refuses the run until a case calls each one or a limit says why it cannot.
+Each pattern finds a route declaration that writes data, on one line of application code, with the named groups `method` and `path`; a pattern without `path` takes the path from a file-routed handler's file (Next.js `app/**/route.ts`, where `[id]` becomes `:id` and route groups drop out, or `pages/api/**`), and matches nothing elsewhere; `risk` lists in `writeRoutes` every declaration whose handler the change touches (from that line to the next declaration in the file), and `report` refuses the run until a case calls each one or a limit says why it cannot.
 Add the declaration style your framework uses; a path must start with `/`, so calls such as `map.delete(key)` do not match.
 
 - `\b\w+\.(?P<method>post|put|patch|delete)\(\s*['"\x60](?P<path>/[^'"\x60]*)`
 - `@(?P<method>Post|Put|Patch|Delete)Mapping\(\s*(?:(?:value|path)\s*=\s*)?"(?P<path>/[^"]*)"`
 - `\bRoute::(?P<method>post|put|patch|delete)\(\s*['"](?P<path>/[^'"]*)`
 - `^\s*(?P<method>post|put|patch|delete)\s+['"](?P<path>/[^'"]*)`
+- `^\s*export\s+(?:async\s+)?(?:function\s+|const\s+)(?P<method>POST|PUT|PATCH|DELETE)\b`
 
 ## Rules
 
@@ -53,7 +54,7 @@ Add the declaration style your framework uses; a path must start with `/`, so ca
 | `data-path` | high | path | `(?i)(^\|/)(migrations?\|migrate\|prisma)/\|\.sql$\|(^\|/)(schema\.prisma\|models?\.py)$` | A migration, SQL file, or ORM schema. |
 | `permission-path` | high | path | `(?i)(^\|[/_.-])(auth\|authz\|permissions?\|roles?\|polic(y\|ies)\|acl\|rbac\|guards?)([/_.A-Z-]\|$)` | A file about authentication, roles, or access policy. |
 | `ci-path` | high | path | `(^\|/)\.github/workflows/\|(^\|/)CODEOWNERS$` | A CI workflow or code-owner rule. |
-| `destructive-sql` | high | added | `(?i)\b(drop\s+(table\|column\|database\|index)\|truncate\|alter\s+table\|delete\s+from)\b` | A statement that drops, truncates, alters, or deletes stored data. |
+| `destructive-sql` | high | added | `(?i)\b(drop\s+(table\|column\|database\|index)\b\|truncate\s+table\b\|truncate\s+[\w"\x60.]+\s*;\|alter\s+table\b\|delete\s+from\b)` | A statement that drops, truncates, alters, or deletes stored data; a CSS class such as Tailwind `truncate` does not match. |
 | `access-check` | high | changed | `\b(isAdmin\|authorize\|requireRole\|hasRole\|hasPermission\|canAccess\|checkPermission\|verifyToken\|jwt\|bcrypt\|csrf)\b` | An access check or credential handling added or removed. |
 | `money-math` | high | changed | `(?i)^(?!\s*case\b).*?(amount\|currency\|refund\|charge\|discount\|subtotal\|price)\w*\s*(=(?![=>])(?!\s*['"])\|[*+/-]\s*[\w(]\|[<>]=?\s*\d)` | Arithmetic, assignment, or a limit on a money value; an enum `case` or a string-literal assignment is a name, not money. |
 | `tests-skipped` | high | added | `\b(it\|test\|describe)\.(skip\|only\|todo)\(\|\bx(it\|describe)\(\|@pytest\.mark\.skip` | A test skipped, focused, or left as a todo. |

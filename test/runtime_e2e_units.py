@@ -19,6 +19,9 @@ import report  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/runtime-e2e-test"))
 import validate_test_plan  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/validate-change/scripts"))
+import validate_change  # noqa: E402
+
 ROUTES = [
     {"route": "/invoices", "file": "src/pages/Invoices.tsx"},
     {"route": "/invoices/:id", "file": "src/pages/Invoice.tsx"},
@@ -344,6 +347,46 @@ class Budget(unittest.TestCase):
         budget = evidence.DEFAULT_BUDGET
         self.assertEqual(evidence.budget_flags(["test", "--timeout=5000"], budget), ["--global-timeout=1800000"])
         self.assertEqual(evidence.budget_flags(["test", "--global-timeout", "9"], budget), ["--timeout=60000"])
+
+
+class ServedInstance(unittest.TestCase):
+    RECIPE = {"resources": "shared", "ports": {"WEB_PORT": "5000"}, "env": {"DATABASE_PATH": "{tree}/data.db", "MODE": "dev"}}
+
+    def test_determinism_env_replaces_a_recipe_variable_but_never_a_port(self):
+        served = evidence.served_env(self.RECIPE, Path("/w"), {"DATABASE_PATH": "{tree}/legacy.db", "FIXED_NOW": "2026-01-01"})
+        self.assertEqual(served, {"WEB_PORT": "5000", "DATABASE_PATH": "/w/legacy.db", "MODE": "dev"})
+        with self.assertRaisesRegex(ValueError, "cannot set a port"):
+            evidence.served_env(self.RECIPE, Path("/w"), {"WEB_PORT": "1"})
+
+    def test_installed_node_modules_are_linked_only_where_a_worktree_has_none(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as tree:
+            (Path(root) / "e2e/node_modules/@playwright/test").mkdir(parents=True)
+            (Path(tree) / "e2e").mkdir()
+            self.assertEqual(evidence.link_dependencies(Path(root), Path(tree), {"cwd": "e2e"}), ["e2e/node_modules"])
+            self.assertTrue((Path(tree) / "e2e/node_modules/@playwright/test").is_dir())
+            # A second call, or a worktree whose setup installed its own, keeps what is there.
+            self.assertEqual(evidence.link_dependencies(Path(root), Path(tree), {"cwd": "e2e"}), [])
+
+    def test_explore_targets_may_be_scoped_and_picked(self):
+        self.assertTrue(evidence.explore_target({"role": "button", "name": "Add", "within": {"testId": "column-todo"}, "nth": 0}))
+        self.assertFalse(evidence.explore_target({"role": "button", "nth": -1}))
+        self.assertFalse(evidence.explore_target({"role": "button", "within": {"css": ".x"}}))
+
+
+class WriteRoutes(unittest.TestCase):
+    def test_file_routed_handlers_take_their_path_from_the_file(self):
+        self.assertEqual(validate_change.file_route("src/app/api/projects/[id]/archive/route.ts"), "/api/projects/:id/archive")
+        self.assertEqual(validate_change.file_route("app/(admin)/api/x/[...slug]/route.js"), "/api/x/:slug")
+        self.assertEqual(validate_change.file_route("src/pages/api/tasks/index.ts"), "/api/tasks")
+        self.assertIsNone(validate_change.file_route("src/app/tasks/page.tsx"))
+
+    def test_shipped_rules_find_next_handlers_and_skip_tailwind_truncate(self):
+        settings, rules = validate_change.load_rules()
+        sql = next(r for r in rules if r["id"] == "destructive-sql")["check"]
+        self.assertIsNone(sql.search('<p className="truncate text-sm">'))
+        self.assertIsNotNone(sql.search('db.exec("TRUNCATE TABLE tasks")'))
+        self.assertTrue(any(r.search("export async function POST(request: Request) {") for r in settings["write-routes"]))
+        self.assertFalse(any(r.search("export async function GET() {") for r in settings["write-routes"]))
 
 
 class RecipeSetup(unittest.TestCase):

@@ -796,12 +796,19 @@ The allocation persists after reload without changing totals.
   }
 });
 
-const FAKE_PLAYWRIGHT = `import base64, json, os, sys, time
+const FAKE_PLAYWRIGHT = `import base64, json, os, re, sys, time
 from pathlib import Path
 # Stand-in for Playwright Test: each declared test passes when the app text matches.
 app = Path("app.txt").read_text().strip()
 tests = json.loads(Path(sys.argv[1]).read_text())
+grep = next((a[len("--grep="):] for a in sys.argv if a.startswith("--grep=")), None)
+if grep:
+    tests = [item for item in tests if re.search(grep, item["title"])]
 specs = []
+if any(item.get("configError") for item in tests) and not os.environ.get("WEB_PORT"):
+    # A config that cannot load: Playwright reports one global error and runs nothing.
+    Path(os.environ["PLAYWRIGHT_JSON_OUTPUT_NAME"]).write_text(json.dumps({"suites": [], "errors": [{"message": "Error: Cannot find module '@playwright/test'\\nRequire stack: playwright.config.ts"}]}))
+    sys.exit(1)
 if any(item.get("hang") for item in tests):
     # A run stuck before any report, e.g. a click waiting with no timeout.
     time.sleep(120)
@@ -1133,6 +1140,40 @@ test("runtime E2E bounds each run by its time budget and stops after head cases 
     assert.strictEqual(full.results.stoppedEarly, undefined);
     assert.strictEqual(full.results.base.degraded, null);
     assert.ok(fs.existsSync(path.join(full.out, "base/native.json")));
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("runtime E2E debug runs only the named cases and stops after a head run where no case ran", () => {
+  const fixture = createBaseHeadFixture();
+  try {
+    const manifestOf = (out, file = "run-manifest.json") => JSON.parse(fs.readFileSync(path.join(out, file), "utf8"));
+    const debug = fixture.run(null, "debug", ["--case", "E2E-01"]);
+    assert.strictEqual(debug.status, 1, debug.stderr || debug.stdout);
+    assert.ok(manifestOf(debug.out).command.includes("--grep=\\[E2E-01\\]"), JSON.stringify(manifestOf(debug.out).command));
+    const results = Object.fromEntries(debug.results.cases.map((row) => [row.caseId, row.result]));
+    assert.deepStrictEqual(results, { "E2E-01": "PASS", "E2E-02": "NOT_RUN", "PR-01": "NOT_RUN" });
+    assert.ok(debug.results.base.degraded.startsWith("Not run: Debug run of E2E-01 only"), debug.results.base.degraded);
+    assert.ok(debug.stdout.includes("debug run of E2E-01 only: never evidence for completion"), debug.stdout);
+    assert.strictEqual(fixture.audit(debug.out).status, 1);
+    const pr = fixture.run(null, "debug-pr", ["--case", "PR-01"]);
+    assert.ok(manifestOf(pr.out).command.includes("--grep=renders a label"), JSON.stringify(manifestOf(pr.out).command));
+    const unknown = fixture.tool(null, ["run", "--out", path.join(fixture.root, ".runtime-e2e", "debug-unknown"), "--case", "E2E-99"]);
+    assert.strictEqual(unknown.status, 2);
+    assert.ok(unknown.stderr.includes("--case names no case of the suite: E2E-99"), unknown.stderr);
+
+    // A config that cannot load runs no case on head; base would fail the same way, so the run stops there.
+    fixture.writeCases([
+      { title: "[E2E-01] shows the new label", expect: "new", configError: true },
+      { title: "[E2E-02] label endpoint responds", expect: "*" },
+      { title: "renders a label", file: "e2e/label.spec.ts", expect: "*", existing: true },
+    ]);
+    const broken = fixture.run(null, "config-error");
+    assert.strictEqual(broken.status, 1, broken.stderr || broken.stdout);
+    assert.ok(broken.stderr.includes("the head run reported a global error: Error: Cannot find module '@playwright/test'"), broken.stderr);
+    assert.ok(broken.results.base.degraded.startsWith("Not run: Stopped after the head run"), broken.results.base.degraded);
+    assert.strictEqual(fixture.audit(broken.out).status, 1);
   } finally {
     fixture.cleanup();
   }
@@ -2310,6 +2351,8 @@ test("runtime E2E explore records what each step of a flow shows on the served h
         { id: "twice", steps: [{ goto: "/" }, { click: { role: "button", name: "Save" } }, { waitFor: { text: "saved" } }] },
         // A flow after one that changed data starts with the project's reset request, sent with the flow's cookies.
         { id: "reset", steps: [{ request: { method: "POST", path: "/save" } }, { goto: "/" }] },
+        // Two elements match "saved"; nth picks the second, scoped within the body, as the test's .nth(1) would.
+        { id: "picked", steps: [{ goto: "/" }, { click: { role: "button", name: "Save" } }, { waitFor: { text: "saved", nth: 1, within: { role: "document" } } }] },
       ],
     });
     const evidence = path.join(SOURCE_ROOT, "skills/runtime-e2e-test/scripts/evidence.py");
@@ -2331,6 +2374,7 @@ test("runtime E2E explore records what each step of a flow shows on the served h
     assert.ok(run.stdout.includes('hidden: FAILED at step 1') && run.stdout.includes('text="earlier" matches 1 element, none visible'), run.stdout);
     assert.ok(run.stdout.includes('twice: FAILED at step 2') && run.stdout.includes('text="saved" matches 2 elements (1 visible); a test locator must match one'), run.stdout);
     assert.ok(run.stdout.includes("reset: OK, 2 steps"), run.stdout);
+    assert.ok(run.stdout.includes("picked: OK, 3 steps"), run.stdout);
     assert.deepStrictEqual(run.record.flows[4].steps[0].requests.map((r) => [r.method, r.status]), [["POST", 200]]);
     assert.strictEqual(run.record.headSha, head);
     const last = run.record.flows[0].steps[4];
@@ -4808,9 +4852,11 @@ test("validate-change claims every PR description line and gate records what the
     result = validateChange(root, ["claims", run, "--description", description]);
     assert.strictEqual(result.status, 0, result.stderr);
     assert.ok(result.stdout.includes("D2 [testing: testRefs or unbacked]: e2e covers create and edit lines."), result.stdout);
-    result = label([{ relation: "contradicts", kRefs: ["K2"] }, { relation: "none" }]);
+    result = label([{ relation: "contradicts", kRefs: ["K2"] }, { relation: "beyond", kRefs: ["K1"] }]);
     assert.strictEqual(result.status, 2);
-    assert.ok(result.stderr.includes("D2: a claim under a testing heading is matches (with testRefs) or unbacked"), result.stderr);
+    assert.ok(result.stderr.includes("D2: a claim under a testing heading is matches (with testRefs), unbacked (no test does what it says), or none"), result.stderr);
+    // Manual steps and static checks claim no test: none is allowed under a testing heading.
+    assert.strictEqual(label([{ relation: "contradicts", kRefs: ["K2"] }, { relation: "none" }]).status, 0);
     result = label([{ relation: "contradicts", kRefs: ["K2"] }, { relation: "matches", kRefs: ["K1"] }]);
     assert.strictEqual(result.status, 2);
     assert.ok(result.stderr.includes("names testRefs"), result.stderr);

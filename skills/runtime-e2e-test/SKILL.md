@@ -69,6 +69,7 @@ Only local targets are in scope: the tool refuses a ready or sibling URL on any 
    - `isolated`: fresh ports and its own data (database, data directories) through `env` and `setup`, beside the running local stack.
    Never choose for the human; without an answer, stop setup and report the question.
 3. Write one recipe JSON outside the reference (for example `.runtime-e2e/setup/recipe.json`) from those candidates: `resources`, `copy`, `start`, `ready`, optional `stop`, `ports` (each port variable with the main stack's value), `env`, `setup` (steps a fresh worktree needs, such as a dependency install or copying a non-secret config), `timeout`, `shares`, the one `sample` test or smoke request, `requires` (`env` variable names, `writable` directories, `siblings` with a URL each, such as the other apps a cross-app cookie needs), and `sources` naming where each field came from.
+   Write the ready URL, the sample and every later `baseURL` with the host the app's dev server trusts, normally `localhost`: Next.js dev, for one, blocks its `/_next/*` dev resources for `127.0.0.1` unless `allowedDevOrigins` lists it, so the page never hydrates and every locator reports no match.
    Show the commands to the human before running them; the tool refuses a destructive-looking command (drop, truncate, reset, `down -v`).
    When the app runs in a container, never reuse a running container or one that mounts the main checkout: `start` creates the app container from the same image with the worktree mounted (for example a compose override listed in `copy` that mounts the project directory relatively and drops a fixed `container_name`, and a run-unique `COMPOSE_PROJECT_NAME` in `env`), while the database and other services stay as `resources` says.
    Add `identity`, a command run in the instance's cwd that prints `.runtime-e2e-identity` as the running app sees it (for example `["docker", "compose", "exec", "-T", "app", "cat", ".runtime-e2e-identity"]`); the tool refuses a container start without it.
@@ -114,7 +115,8 @@ Coverage means the declared cases, not a claim that the application has no bugs.
 
 Read `references/playwright-contract.md` before writing tests or running a suite.
 Reuse existing Playwright config, fixtures, and helpers.
-If setup is absent, propose minimal dependencies/config for approval before installing or changing them.
+If setup is absent, propose minimal dependencies/config for approval before installing or changing them. In light mode, which has no approval step, say in one chat line what you install and where before you do it, install it untracked into the suite's `cwd` (for example `npm install --no-save @playwright/test` there, never into a separate directory), and record it in the suite's `limits`.
+The tool links the checkout's `node_modules` of the suite's `cwd` (and of the recipe's `cwd`) into a head or base worktree that has none after setup, so the approved command finds the same Playwright there; it never links over a directory setup installed.
 Do not build a custom browser runner or JSON action DSL.
 
 Use this capability when verification has multiple cases, crosses runtime boundaries, must survive sessions, needs fixtures or cleanup, includes release blockers, or needs later audit. Use light mode for proving a change now; create a durable plan only when a durable signal above holds.
@@ -137,7 +139,8 @@ In light mode, follow these steps except the approval in the last one, then cont
 2. Derive cases from observable behavior, boundaries, failures, and material negative paths. Classify each case as `new-behavior` (must fail on base) or `invariant` (expected to pass on base too); keep at least one `invariant` case as a base health probe.
    Then walk `references/blind-spots.md` for the affected flows: apply its generators (input, state, interruption, viewport) and invariants, and declare every catalog item in the suite's `blindSpots` as applied by named cases, skipped with the reason, or a question for the human when the right answer is undecidable (for example truncate or wrap). Never turn an undecidable item into a defect.
 3. When validating a change, list the tests the change adds or modifies and declare each as a `pr-test` case so the run shows whether it can fail on base. A PR test never replaces a runtime case; it only proves or disproves its own ability to fail.
-   When the reference has a `## Regression` section, declare `regression` from it and run `scripts/impact.py <suite.json>`. Add an `invariant` case for each selected route that no case covers yet, listing it in the case's `routes`; derive it from what the route already did before the change, and state the map's reason for it in the case's notes. Keep the map's `notTested` routes and warnings as they are; never trim them. Add one `sweep` case over the reference's key routes.
+   When the reference's `## Regression` section still holds placeholders, skip the impact map, add `regression: not configured in project-runtime.md` to the suite's limits, and still add the `sweep` case when the reference names key routes; never fill the section yourself from code.
+   When the reference has a filled `## Regression` section, declare `regression` from it and run `scripts/impact.py <suite.json>`. Add an `invariant` case for each selected route that no case covers yet, listing it in the case's `routes`; derive it from what the route already did before the change, and state the map's reason for it in the case's notes. Keep the map's `notTested` routes and warnings as they are; never trim them. Add one `sweep` case over the reference's key routes.
 4. Trace each release-blocking case far enough to name the real production path: user action or operational trigger, runtime entrypoint, boundary request, and persisted or visible outcome.
 5. Separate agent-verifiable behavior from subjective human judgment.
 6. Define isolated fixtures, authentication, cleanup, environment restrictions, and concurrency safety.
@@ -214,6 +217,7 @@ Each invocation is a separate run; partial suites require an explicitly narrowed
 - Tell the human when a run starts, in one line: what runs, where its log is, and how long it is expected to take (its budget). While you wait or debug, send one status line every few minutes; never stay silent until it ends.
 - Only one runner touches shared state (database, bucket, local ports) at a time. Before you start another step on that state, check whether the earlier run is still alive (its process, its lock, the state's counts). An empty log from a background run means it is still running, not that it failed.
 - Wait with a background loop on a condition (the process exits, a file appears), not with a fixed `sleep`.
+- A subagent cannot reach the human while it works: the agent that delegated a run sends the status lines, and asks each subagent for its start time and expected duration when it starts the run.
 
 ## Failure debugging
 
@@ -221,7 +225,8 @@ The first unexplained failure of a case starts this loop. A full suite rerun is 
 
 1. Read the full evidence of that case before you change anything: the whole error message and call log in `native.json` (the summary keeps only 300 characters), the trace, the failure screenshot, and the app's log around that time. A script of your own outside Playwright Test (a probe, a helper) must keep the same: the whole error with its call log, a screenshot, and the first 500 characters of the page text at the point of failure; never truncate an error.
 2. When the evidence names the cause, fix the test or report the product failure.
-3. Otherwise rerun only that case (`--grep` with its tag), without the suite's snapshot and cleanup wrapper when the case does not need them, and at most once.
+3. Otherwise rerun only that case, at most once: `scripts/evidence.py run <suite.json> --out <new-directory> --case <ID>` (repeat `--case` for a few). It serves head as a full run does, runs only those cases, skips base and the existing suites, and its bundle is marked a debug run that never counts as evidence for completion. Leave out the suite's snapshot and cleanup wrapper when the case does not need them.
+   When no case ran at all (a config or import error), the run already stopped after head with the global error: fix that first; there is no single case to rerun.
 4. Still unexplained: reproduce the same steps interactively with Chrome DevTools MCP, or another browser tool the session has, in its own browser, never one a run is using. Read what the page shows at each step (title, error page, disabled or hidden fields, dialogs). On large forms, query the elements you need with a small script instead of taking a full accessibility snapshot. Values needed from another page are read before the target form opens, because opening a page of the same app can rotate its form token.
 5. Fix the test from what you saw, rerun that case once, then run the suite.
 

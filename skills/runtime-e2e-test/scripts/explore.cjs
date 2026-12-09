@@ -27,15 +27,23 @@ function playwright(dirs) {
 }
 
 function describe(target) {
-  if (target.role) return `role=${target.role}` + (target.name === undefined ? "" : ` name=${JSON.stringify(target.name)}`);
+  const scope = target.within ? `${describe(target.within)} >> ` : "";
+  const nth = target.nth === undefined ? "" : ` nth=${target.nth}`;
+  if (target.role) return scope + `role=${target.role}` + (target.name === undefined ? "" : ` name=${JSON.stringify(target.name)}`) + nth;
   const kind = Object.keys(TARGETS).find((k) => k in target);
-  return `${kind}=${JSON.stringify(target[kind])}`;
+  return scope + `${kind}=${JSON.stringify(target[kind])}` + nth;
 }
 
+// within scopes the search to one element, as locator.getBy... chains do in a test; nth picks one of several equal matches.
 function locate(page, target) {
-  if (target.role) return page.getByRole(target.role, target.name === undefined ? {} : { name: target.name, exact: Boolean(target.exact) });
-  const kind = Object.keys(TARGETS).find((k) => k in target);
-  return page[TARGETS[kind]](target[kind], kind === "testId" ? undefined : { exact: Boolean(target.exact) });
+  const root = target.within ? locate(page, target.within) : page;
+  let found;
+  if (target.role) found = root.getByRole(target.role, target.name === undefined ? {} : { name: target.name, exact: Boolean(target.exact) });
+  else {
+    const kind = Object.keys(TARGETS).find((k) => k in target);
+    found = root[TARGETS[kind]](target[kind], kind === "testId" ? undefined : { exact: Boolean(target.exact) });
+  }
+  return target.nth === undefined ? found : found.nth(target.nth);
 }
 
 // Nearby elements to name when a target does not match: same role first, then any line sharing a word.

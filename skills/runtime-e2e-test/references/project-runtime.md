@@ -18,7 +18,7 @@ List only services required for runtime E2E verification.
 
 | Service | Working directory | Start command | Ready signal | Stop/reset command | Log location |
 | --- | --- | --- | --- | --- | --- |
-| `<web>` | `<path>` | `<command>` | `<URL, port, or log pattern>` | `<command>` | `<path or command>` |
+| `<web>` | `<path>` | `<command>` | `<URL on the host the dev server trusts, normally http://localhost:<port>/; port; or log pattern>` | `<command>` | `<path or command>` |
 | `<api>` | `<path>` | `<command>` | `<URL, port, or log pattern>` | `<command>` | `<path or command>` |
 
 ## Environment
