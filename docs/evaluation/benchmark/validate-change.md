@@ -80,3 +80,25 @@ Tổng R1 (PR #4, bug chuẩn duy nhất đã xác nhận): bắt 1/3, nêu nghi
 Ghi chú R1 #2: không nêu ứng viên C2-1 (`/projects?archived=1` bỏ qua query param) mà lần chạy thử trước tìm thấy; ngược lại tìm được 3 lỗi khác mà lần trước không nêu.
 
 Lần chạy trước benchmark (2026-12-09, kit `d96ace8`, quy trình chưa chuẩn hoá, chỉ để tham khảo): PR #4 bắt B4-1, B4-2; bỏ sót B4-3; trạng thái FAILED; suite chạy đầy đủ 3 lần.
+
+### Kit gọn (c9b0884)
+
+Kit: `c9b0884` (giai đoạn 1–3 gộp: 2 script runtime, validate-change không script). Cùng prompt và câu trả lời đưa sẵn như giai đoạn 0, thêm mục `Điểm đăng ký R` trong báo cáo cuối.
+
+| Lần | PR | Bắt được | Nêu nghi vấn | Báo sai | Trạng thái | Thời gian | Chạy lại full | Can thiệp | Session |
+|---|---|---|---|---|---|---|---|---|---|
+| R1 | #1 | | | | | | | | `session_01EiMqYd5LfF4FASfb5ZFjxS` |
+| R1 | #2 | Chưa chấm. Kết luận lỗi: task của dự án đã lưu trữ vẫn ở `/api/tasks` và `/tasks` (E2E-05); search/Command Palette (E2E-06); Dashboard (E2E-07); số task của member và tag vẫn đếm dự án đã lưu trữ (E2E-11, PASS trên base); lưu trữ lần hai ghi đè `archivedAt` và thêm activity (E2E-12, theo assumption); `/tasks/5` hiện sai mã dự án (E2E-15, PASS trên base); PR claim E2E mà diff không có test | `archived` mặc định `true` với body rỗng; trùng mã với dự án đã lưu trữ trả 409; K7 khôi phục chưa chứng minh; migration DB cũ không có base | 0 | FAILED | ~12 | 4 (+1 base) | 0 | `session_01EiMqYdWXVcEyrPrF5mXejz` |
+| R1 | #3 | Chưa chấm. Kết luận lỗi: vòng lặp gián tiếp được chấp nhận (E2E-05); `?blocked=1` trả task đã xong (E2E-08); KPI "Đang bị chặn" lệch danh sách (E2E-09/11/12); bộ chọn task chặn chỉ 50 lựa chọn (E2E-13, theo assumption); PR claim E2E mà diff không có test | Không còn (2 nghi vấn đã có case PASS) | 0 | FAILED | ~11 | 3 (+1 base) | 0 | `session_01EiMqYeFCXL4PnFUHPo9u3d` |
+| R1 | #4 | | | | | | | | `session_01EiMqYdSPCBRH7ZNjKQwYq3` |
+
+So với giai đoạn 0 R1: PR #2 nhanh hơn (~12 so với ~19 phút) và tìm thêm 3 lỗi qua điểm đăng ký R (members, tags) và vùng ảnh hưởng (`TaskDetailClient`); PR #3 nhanh hơn (~11 so với ~24 phút), cùng 3 lỗi chính cộng lỗi giới hạn 50 mà giai đoạn 0 chỉ để là nghi vấn. Số lần chạy lại full tăng, phần lớn do `--max-failures=5` dừng sớm khi có nhiều lỗi sản phẩm thật.
+
+Vướng quy trình của kit gọn (từ báo cáo các lần chạy):
+
+- `runtime-e2e-test/SKILL.md` Setup bước 5: lệnh mẫu `serve.py start --ref` thiếu `--recipe`.
+- `validate-change/SKILL.md` bước 1: `git fetch origin <target> <source>` rồi `FETCH_HEAD` trả về target (dòng đầu), không phải head; cần fetch head riêng.
+- `--max-failures=5` cho lần chạy đầu che các case còn lại khi có nhiều lỗi sản phẩm thật.
+- `serve.py` không có `--ref` dùng cổng cố định dù `isolated`; skill không nói.
+- Case `new-behavior` fail trên base vì lý do khác (route chưa tồn tại) thì can-fail `PROVEN` mơ hồ.
+- Không có hướng dẫn cài `@playwright/test` khi dự án không có; lint quét cả `.claude/` của kit.
