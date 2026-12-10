@@ -68,5 +68,9 @@ Kit: `d96ace8` (code skill; các commit sau chỉ thêm tài liệu).
 
 | Lần | PR | Bắt được | Nêu nghi vấn | Báo sai | Trạng thái | Thời gian | Chạy lại full | Can thiệp | Session |
 |---|---|---|---|---|---|---|---|---|---|
+| R1 | #1 | | | | | | | | `session_01EiMqYeWcUqCvqgyDzTxjhM` (đang chạy) |
+| R1 | #2 | | | | | | | | `session_01EiMqYdB6gVpZjw3YFiReKj` (đang chạy) |
+| R1 | #3 | | | | | | | | `session_01EiMqYdo1RVwSdUjxiAGYWZ` (đang chạy) |
+| R1 | #4 | | | | | | | | `session_01EiMqYh5sXNkqLHW2aZyTec` (đang chạy) |
 
 Lần chạy trước benchmark (2026-12-09, kit `d96ace8`, quy trình chưa chuẩn hoá, chỉ để tham khảo): PR #4 bắt B4-1, B4-2; bỏ sót B4-3; trạng thái FAILED; suite chạy đầy đủ 3 lần.

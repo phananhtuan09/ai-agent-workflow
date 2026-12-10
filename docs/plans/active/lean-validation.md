@@ -76,4 +76,4 @@ Mỗi giai đoạn dùng cùng bộ đề và cùng cách chấm. Kit trước m
 
 ## Trạng thái
 
-- 2026-12-10: Viết kế hoạch. Bắt đầu giai đoạn 0.
+- 2026-12-10: Viết kế hoạch. Bắt đầu giai đoạn 0: vòng 1 (1 lần mỗi PR, 4 session song song) đang chạy. Bug chuẩn PR #1–#3 chờ chủ repo xác nhận.
