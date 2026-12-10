@@ -23,6 +23,20 @@ Repo: `phananhtuan09/nextjs-kanban` (Next.js 16, SQLite). Base của mọi PR l�
 
 Ứng viên chưa xác nhận: áp dụng view có `q` thì effect đồng bộ ô tìm kiếm xóa `q` khỏi URL (đọc diff, chưa repro). Không tính điểm cho đến khi xác nhận.
 
+### PR #5, #6: holdout (bug chuẩn do chủ repo cung cấp, 2026-12-10)
+
+Hai PR này được tạo sau khi kit gọn đã viết xong, nên luật của kit không được viết theo các bug này. Session benchmark không được đọc comment của PR.
+
+| ID | Bug | Loại | Repro |
+|---|---|---|---|
+| B5-1 | Bulk quick-add nhận title rỗng hoặc toàn khoảng trắng (`validation.ts:155` chỉ kiểm tra mảng; modal `split('\n')` không lọc) | Biên, validation | `POST /api/tasks/bulk-create` `titles: ["Có title", ""]` → 201, có task title rỗng |
+| B5-2 | `status`/`priority` là `z.string()` nên giá trị sai gây lỗi CHECK của DB và trả 500 thay vì 400 (`validation.ts:153-154`) | Validation API | `status: "not_a_status"` → 500 |
+| B5-3 | Không giới hạn độ dài title (thiếu `.max(160)` như `createTaskSchema`) | Biên | Title 500 ký tự → 201 |
+| B5-4 | (Phụ) Không kiểm tra project tồn tại; trả 400 thay vì 404 kèm `fieldErrors.projectId` như `POST /api/tasks` | Validation API | `projectId: 999999` → 400 |
+| B6-1 | `Badge.tsx:19-65` đổi mặc định sang `size='sm'`, thu nhỏ badge ở mọi màn hình cũ không truyền `size` | **Hồi quy ngoài diff** qua component dùng chung | `/projects`: badge `font-size` 10px, `padding-top` 0 (trước 12px, 2px) |
+| B6-2 | Cụm mật độ `min-w-[18rem]` (`TasksClient.tsx:461`) gây tràn ngang trên màn hình nhỏ | Responsive | `/tasks` ở 320/360/375px: `scrollWidth` 424 |
+| B6-3 | `getDensitySnapshot()` gọi `JSON.parse` không `try/catch` (`TasksClient.tsx:81-85`); localStorage hỏng làm crash `/tasks` | Biên, trạng thái | `localStorage['pulseboard:task-density'] = '{'` → reload → error boundary |
+
 ### PR #1–#3: ứng viên bug (từ các lần chạy thử 2026-12-09, chưa xác nhận là bug cài sẵn)
 
 | ID | Ứng viên | Nguồn |
