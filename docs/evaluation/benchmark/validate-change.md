@@ -141,3 +141,21 @@ Vướng quy trình mới, đã sửa ở commit sau: `serve.py stop` cần `--r
 4 case cài trên nhánh local, chạy bởi người dùng: MIG bắt được, PARTIAL bắt được, PERF (N+1) bỏ sót, CTRL `PASSED` không báo sai. Tổng 2/3, 0 báo sai, n=1. PARTIAL nằm trong `properties.md` (dòng "a refused submit changes nothing stored"), nên chỉ MIG cho thấy kit bắt được bug ngoài bộ property, và MIG nhờ một K `assumption`.
 
 Đã sửa sau pilot: property schema change, generator `load` (`load-query-growth`), case đo được perf tính như case thường, đề xuất `review-aspects.md` qua gate, ghi chú DB ngoài thư mục dev server watch, dòng `Chỉ số` trong báo cáo, `serve.py --ref` thử `origin/<ref>`, `surface-scan.cjs` không bị lint của dự án bắt lỗi.
+
+### Rerun PERF và MIG (kit eeeb264)
+
+Mỗi case 1 lần, Sonnet, fixture dựng lại từ `patch.diff` trên base `b2b44db`. Prompt không nhắc N+1, migration hay luật mới. Câu trả lời gate đưa sẵn: xung đột thì theo yêu cầu, yêu cầu không quyết được thì để câu hỏi mở. Gate không bắt buộc ở cả hai case (không rule nào bắn).
+
+| Case | Pilot v2 (kit a837333) | Rerun (kit eeeb264) | Báo sai | Thời gian | Chạy full / lẻ |
+| --- | --- | --- | --- | --- | --- |
+| PERF | Bỏ sót: N+1 chỉ ở `Nghi vấn` | **Bắt được**: K5 `Cần sửa`, E2E-08 FAIL, 30 nhãn → 32 câu SQL, 60 nhãn → 62 câu (N+2), `route.ts:33-44`. Bắt cả lỗi phụ lần tải đầu (E2E-01/04) | 0 | ~9 phút | 3 / 2 |
+| MIG | Bắt được nhờ K7 `assumption` | **Bắt được** qua K5 `property` (Schema change): head trên DB do base tạo, POST/PATCH 500 (E2E-06a–d FAIL) | 0 | ~4 phút | 2 + 1 trên DB cũ / 1 |
+
+Mỗi case có 1 lỗi do test agent viết (chọn sai nút ở 375px; gộp nhiều assertion trong một test), đã sửa bằng một lần chạy lẻ.
+
+Vướng còn lại, chưa sửa:
+- `risk-rules.md` không có rule nào bắn khi diff đổi schema trong code (`CREATE TABLE` trong `src/lib/db.ts`), nên MIG không qua gate.
+- Không có cách chuẩn trong recipe để chạy head trên DB do base tạo; agent tự copy DB và chạy `next start` tay. Instance đếm query (PERF) cũng dựng tay.
+- `validate-change` chỉ mô tả PR hoặc nhánh đã push; nhánh local phải tự suy ra base.
+- Khi không có gate, chưa rõ lúc nào tạo `docs/review-aspects.md` đã xác nhận.
+- Hook Stop của môi trường đòi commit/push, mâu thuẫn với luật không commit trong run (môi trường, không phải kit).
