@@ -69,8 +69,10 @@ Kit: `d96ace8` (code skill; các commit sau chỉ thêm tài liệu).
 | Lần | PR | Bắt được | Nêu nghi vấn | Báo sai | Trạng thái | Thời gian | Chạy lại full | Can thiệp | Session |
 |---|---|---|---|---|---|---|---|---|---|
 | R1 | #1 | | | | | | | | `session_01EiMqYeWcUqCvqgyDzTxjhM` (đang chạy) |
-| R1 | #2 | | | | | | | | `session_01EiMqYdB6gVpZjw3YFiReKj` (đang chạy) |
+| R1 | #2 | Chưa chấm (chưa có bug chuẩn). Kết luận lỗi: task của dự án đã lưu trữ vẫn hiện ở `/tasks` và `GET /api/tasks` (E2E-04); search/Command Palette vẫn hiện dự án và task đã lưu trữ (E2E-05); Dashboard không loại dự án đã lưu trữ (E2E-06); mô tả PR claim có E2E nhưng diff không có test | `archived` mặc định `true` khi body rỗng (`validation.ts:47`); migration DB cũ chưa test; link trực tiếp tới dự án đã lưu trữ vẫn mở được | 0 | FAILED | ~19 | 1 (+1 debug) | 1 (cài kit bị auto mode chặn) | `session_01EiMqYdB6gVpZjw3YFiReKj` |
 | R1 | #3 | | | | | | | | `session_01EiMqYdo1RVwSdUjxiAGYWZ` (đang chạy) |
 | R1 | #4 | | | | | | | | `session_01EiMqYh5sXNkqLHW2aZyTec` (đang chạy) |
+
+Ghi chú R1 #2: không nêu ứng viên C2-1 (`/projects?archived=1` bỏ qua query param) mà lần chạy thử trước tìm thấy; ngược lại tìm được 3 lỗi khác mà lần trước không nêu.
 
 Lần chạy trước benchmark (2026-12-09, kit `d96ace8`, quy trình chưa chuẩn hoá, chỉ để tham khảo): PR #4 bắt B4-1, B4-2; bỏ sót B4-3; trạng thái FAILED; suite chạy đầy đủ 3 lần.
