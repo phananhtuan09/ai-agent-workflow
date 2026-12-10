@@ -1,0 +1,562 @@
+{
+  "config": {
+    "argv": [
+      "/home/user/.nvm/versions/node/v24.18.0/bin/node",
+      "/tmp/opencode/bench-v2/runs/ctrl/node_modules/.bin/playwright",
+      "test",
+      "label.spec.ts",
+      "--reporter=list,json,html",
+      "--trace=retain-on-failure",
+      "--output=/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head/test-results"
+    ],
+    "configFile": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/playwright.config.ts",
+    "rootDir": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests",
+        "snapshotDir": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:3205",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ],
+      [
+        "html"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 6,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "label.spec.ts",
+      "file": "label.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "E2E-01 board shows Mới column, no Cần làm (K1, K9)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 426,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:12.977Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-49af15d6f74bc1aa3610",
+          "file": "label.spec.ts",
+          "line": 10,
+          "column": 1
+        },
+        {
+          "title": "E2E-02 tasks filter offers Mới and filters todo (K2, K11)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 513,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:13.501Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-df772d260e16b63061f6",
+          "file": "label.spec.ts",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "title": "E2E-03 task detail select shows Mới (K3)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 313,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:14.030Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-a541af905d98638aa692",
+          "file": "label.spec.ts",
+          "line": 33,
+          "column": 1
+        },
+        {
+          "title": "E2E-04 drawer select shows Mới (K4, K9)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 435,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:14.359Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-0487b9d547d386cbc347",
+          "file": "label.spec.ts",
+          "line": 42,
+          "column": 1
+        },
+        {
+          "title": "E2E-05 quick create select shows Mới (K5)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 5434,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('dialog').locator('select').first().locator('option').first()\nExpected: \u001b[32m\"Mới\"\u001b[39m\nReceived: \u001b[31m\"-- Chọn dự án --\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('dialog').locator('select').first().locator('option').first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog').locator('select').first().locator('option').first()\u001b[22m\n\u001b[2m    14 × locator resolved to <option value=\"\">-- Chọn dự án --</option>\u001b[22m\n\u001b[2m       - unexpected value \"-- Chọn dự án --\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('dialog').locator('select').first().locator('option').first()\nExpected: \u001b[32m\"Mới\"\u001b[39m\nReceived: \u001b[31m\"-- Chọn dự án --\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('dialog').locator('select').first().locator('option').first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog').locator('select').first().locator('option').first()\u001b[22m\n\u001b[2m    14 × locator resolved to <option value=\"\">-- Chọn dự án --</option>\u001b[22m\n\u001b[2m       - unexpected value \"-- Chọn dự án --\"\u001b[22m\n\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:57:50",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                      "column": 50,
+                      "line": 57
+                    },
+                    "snippet": "  55 |   await dialog.waitFor();\n  56 |   const status = dialog.locator('select').first();\n> 57 |   await expect(status.locator('option').first()).toHaveText(NEW);\n     |                                                  ^\n  58 |   await expect(dialog.getByText(OLD)).toHaveCount(0);\n  59 | });\n  60 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                        "column": 50,
+                        "line": 57
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('dialog').locator('select').first().locator('option').first()\nExpected: \u001b[32m\"Mới\"\u001b[39m\nReceived: \u001b[31m\"-- Chọn dự án --\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('dialog').locator('select').first().locator('option').first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog').locator('select').first().locator('option').first()\u001b[22m\n\u001b[2m    14 × locator resolved to <option value=\"\">-- Chọn dự án --</option>\u001b[22m\n\u001b[2m       - unexpected value \"-- Chọn dự án --\"\u001b[22m\n\n\n  55 |   await dialog.waitFor();\n  56 |   const status = dialog.locator('select').first();\n> 57 |   await expect(status.locator('option').first()).toHaveText(NEW);\n     |                                                  ^\n  58 |   await expect(dialog.getByText(OLD)).toHaveCount(0);\n  59 | });\n  60 |\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:57:50"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:14.809Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head/test-results/label-E2E-05-quick-create-select-shows-Mới-K5-/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head/test-results/label-E2E-05-quick-create-select-shows-Mới-K5-/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head/test-results/label-E2E-05-quick-create-select-shows-Mới-K5-/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                    "column": 50,
+                    "line": 57
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-1fbd48aa8d50aff0a0ae",
+          "file": "label.spec.ts",
+          "line": 51,
+          "column": 1
+        },
+        {
+          "title": "E2E-06 dashboard chart labels Mới (K6, K9)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 345,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:20.724Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-dcd5a58d5b39eacd2458",
+          "file": "label.spec.ts",
+          "line": 61,
+          "column": 1
+        },
+        {
+          "title": "E2E-07 command palette badges show Mới (K7)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1606,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:21.162Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-8309cca0e6d310758229",
+          "file": "label.spec.ts",
+          "line": 69,
+          "column": 1
+        },
+        {
+          "title": "E2E-08 status change writes Mới to toast and activity log (K8, W1)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 511,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:22.782Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-b78dee9a53d702dffe32",
+          "file": "label.spec.ts",
+          "line": 80,
+          "column": 1
+        },
+        {
+          "title": "E2E-09 other status labels unchanged (K10)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 295,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:23.309Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-cce48f8308a026390a30",
+          "file": "label.spec.ts",
+          "line": 94,
+          "column": 1
+        },
+        {
+          "title": "E2E-10 API still stores todo key (K12)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 29,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:23.619Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-b9dd8687f7fca987dec4",
+          "file": "label.spec.ts",
+          "line": 101,
+          "column": 1
+        },
+        {
+          "title": "E2E-11 bulk route writes Mới activity label (W2)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:23.665Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-eb51a699dca7add19c43",
+          "file": "label.spec.ts",
+          "line": 109,
+          "column": 1
+        },
+        {
+          "title": "E2E-12 board has no horizontal overflow at 375px (responsive)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 324,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:23.691Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-cfc3c4eaf556705e95d7",
+          "file": "label.spec.ts",
+          "line": 118,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T09:27:12.559Z",
+    "duration": 11536.711,
+    "expected": 11,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

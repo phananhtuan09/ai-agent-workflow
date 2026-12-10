@@ -1,0 +1,64 @@
+{
+  "command": [
+    "npx",
+    "playwright",
+    "test",
+    "--grep-invert",
+    "E2E-09",
+    "--timeout=15000",
+    "--reporter=list,json,html",
+    "--trace=retain-on-failure",
+    "--output=/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/base/test-results"
+  ],
+  "exit": 1,
+  "stopped": null,
+  "seconds": 10.0,
+  "report": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/base/report.json",
+  "html": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/base/html",
+  "log": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/base/stdout.log",
+  "stats": {
+    "startTime": "2026-12-10T09:16:32.515Z",
+    "duration": 7658.92,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 7,
+    "flaky": 0
+  },
+  "failed": [
+    {
+      "title": "task-note.spec.ts \u203a task note API \u203a E2E-01 create accepts and returns note with unicode and markup",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m"
+    },
+    {
+      "title": "task-note.spec.ts \u203a task note API \u203a E2E-02 update accepts note and returns it",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m"
+    },
+    {
+      "title": "task-note.spec.ts \u203a task note API \u203a E2E-03 list response carries note for every task",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m"
+    },
+    {
+      "title": "task-note.spec.ts \u203a task note API \u203a E2E-04 other task responses carry note",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m"
+    },
+    {
+      "title": "task-note.spec.ts \u203a task note API \u203a E2E-06 note longer than 280 is refused, 280 is accepted",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m"
+    },
+    {
+      "title": "task-note.spec.ts \u203a task note API \u203a E2E-07 note is trimmed before it is stored",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m"
+    },
+    {
+      "title": "task-note.spec.ts \u203a task note API \u203a E2E-08 reset and seed still yields tasks carrying note",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "command": [
+    "npx",
+    "playwright",
+    "test",
+    "--grep-invert",
+    "E2E-09",
+    "--reporter=list,json,html",
+    "--trace=retain-on-failure",
+    "--output=/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/head/test-results"
+  ],
+  "exit": 0,
+  "stopped": null,
+  "seconds": 5.0,
+  "report": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/head/report.json",
+  "html": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/head/html",
+  "log": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/head/stdout.log",
+  "stats": {
+    "startTime": "2026-12-10T09:16:11.073Z",
+    "duration": 3584.067,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "failed": []
+}

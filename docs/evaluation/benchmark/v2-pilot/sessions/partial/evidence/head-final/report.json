@@ -1,0 +1,457 @@
+{
+  "config": {
+    "argv": [
+      "/home/user/.nvm/versions/node/v24.18.0/bin/node",
+      "/tmp/opencode/bench-v2/runs/partial/node_modules/.bin/playwright",
+      "test",
+      "--reporter=list,json,html",
+      "--trace=retain-on-failure",
+      "--output=/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-final/test-results"
+    ],
+    "configFile": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/playwright.config.ts",
+    "rootDir": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-final/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-final/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests",
+        "snapshotDir": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:3203",
+          "actionTimeout": 10000,
+          "navigationTimeout": 30000,
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ],
+      [
+        "html"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "tasks-tags.spec.ts",
+      "file": "tasks-tags.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "E2E-01 invalid tag is refused with a clear error — covers K1",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 716,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at /tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts:70:24",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts",
+                      "column": 24,
+                      "line": 70
+                    },
+                    "snippet": "  68 |   });\n  69 |\n> 70 |   expect(res.status()).toBe(400);\n     |                        ^\n  71 |   const body = (await res.json()) as {\n  72 |     error?: string;\n  73 |     fieldErrors?: Record<string, string>;"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts",
+                        "column": 24,
+                        "line": 70
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  68 |   });\n  69 |\n> 70 |   expect(res.status()).toBe(400);\n     |                        ^\n  71 |   const body = (await res.json()) as {\n  72 |     error?: string;\n  73 |     fieldErrors?: Record<string, string>;\n    at /tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts:70:24"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:18:49.103Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-final/test-results/tasks-tags-E2E-01-invalid--aec81-h-a-clear-error-—-covers-K1/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-final/test-results/tasks-tags-E2E-01-invalid--aec81-h-a-clear-error-—-covers-K1/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts",
+                    "column": 24,
+                    "line": 70
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "4c2a82057b15445f7388-516d48e8ecd17bee19d4",
+          "file": "tasks-tags.spec.ts",
+          "line": 59,
+          "column": 1
+        },
+        {
+          "title": "E2E-02 refused create stores no task, tag link or activity — covers K2, W1",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1053,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at /tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts:90:29",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts",
+                      "column": 29,
+                      "line": 90
+                    },
+                    "snippet": "  88 |     tagIds: [MISSING_TAG],\n  89 |   });\n> 90 |   expect.soft(res.status()).toBe(400);\n     |                             ^\n  91 |\n  92 |   const list = await taskByTitle(request, title);\n  93 |   expect.soft(list.pagination.total).toBe(0);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts",
+                        "column": 29,
+                        "line": 90
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m400\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  88 |     tagIds: [MISSING_TAG],\n  89 |   });\n> 90 |   expect.soft(res.status()).toBe(400);\n     |                             ^\n  91 |\n  92 |   const list = await taskByTitle(request, title);\n  93 |   expect.soft(list.pagination.total).toBe(0);\n    at /tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts:90:29"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:18:50.313Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-final/test-results/tasks-tags-E2E-02-refused--837f2--or-activity-—-covers-K2-W1/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-final/test-results/tasks-tags-E2E-02-refused--837f2--or-activity-—-covers-K2-W1/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts",
+                    "column": 29,
+                    "line": 90
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "4c2a82057b15445f7388-f59382c49cd68f4f0bdc",
+          "file": "tasks-tags.spec.ts",
+          "line": 80,
+          "column": 1
+        },
+        {
+          "title": "E2E-03 valid tags are still attached and persisted — covers K3, W1",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 790,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:18:52.164Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4c2a82057b15445f7388-8e7964a511ba024d7cf9",
+          "file": "tasks-tags.spec.ts",
+          "line": 108,
+          "column": 1
+        },
+        {
+          "title": "E2E-04 duplicate valid tag ids are deduplicated — covers K4",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 167,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:18:52.995Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4c2a82057b15445f7388-d59e565b738d5292ac63",
+          "file": "tasks-tags.spec.ts",
+          "line": 128,
+          "column": 1
+        },
+        {
+          "title": "E2E-05 valid plus invalid tag ids are refused as a whole — covers K6, K2",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 159,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\n    at /tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts:166:33",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts",
+                      "column": 33,
+                      "line": 166
+                    },
+                    "snippet": "  164 |\n  165 |   const list = await taskByTitle(request, title);\n> 166 |   expect(list.pagination.total).toBe(0);\n      |                                 ^\n  167 | });\n  168 |\n  169 | test('E2E-06 create without tags is unchanged — covers K5', async ({"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts",
+                        "column": 33,
+                        "line": 166
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\n\n  164 |\n  165 |   const list = await taskByTitle(request, title);\n> 166 |   expect(list.pagination.total).toBe(0);\n      |                                 ^\n  167 | });\n  168 |\n  169 | test('E2E-06 create without tags is unchanged — covers K5', async ({\n    at /tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts:166:33"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:18:53.181Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-final/test-results/tasks-tags-E2E-05-valid-pl-96967-d-as-a-whole-—-covers-K6-K2/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-final/test-results/tasks-tags-E2E-05-valid-pl-96967-d-as-a-whole-—-covers-K6-K2/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts",
+                    "column": 33,
+                    "line": 166
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "4c2a82057b15445f7388-5cf0c8c260d432e18d99",
+          "file": "tasks-tags.spec.ts",
+          "line": 147,
+          "column": 1
+        },
+        {
+          "title": "E2E-06 create without tags is unchanged — covers K5",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 166,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:18:53.852Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4c2a82057b15445f7388-35ae8539cd7a7771bf62",
+          "file": "tasks-tags.spec.ts",
+          "line": 169,
+          "column": 1
+        },
+        {
+          "title": "E2E-07 non-positive tag id is refused before any write — covers K2",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 149,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:18:54.071Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4c2a82057b15445f7388-17bf0653a3b6f33374c4",
+          "file": "tasks-tags.spec.ts",
+          "line": 181,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T09:18:48.503Z",
+    "duration": 5752.719,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "command": [
+    "npx",
+    "playwright",
+    "test",
+    "label.spec.ts",
+    "--grep",
+    "E2E-05",
+    "--reporter=list,json,html",
+    "--trace=retain-on-failure",
+    "--output=/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head-e05/test-results"
+  ],
+  "exit": 0,
+  "stopped": null,
+  "seconds": 2.0,
+  "report": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head-e05/report.json",
+  "html": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head-e05/html",
+  "log": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head-e05/stdout.log",
+  "stats": {
+    "startTime": "2026-12-10T09:27:36.518Z",
+    "duration": 1236.295,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "failed": []
+}

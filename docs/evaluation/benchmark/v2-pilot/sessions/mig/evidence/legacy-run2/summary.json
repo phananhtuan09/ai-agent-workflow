@@ -1,0 +1,33 @@
+{
+  "command": [
+    "npx",
+    "playwright",
+    "test",
+    "--grep",
+    "E2E-09",
+    "--reporter=list,json,html",
+    "--trace=retain-on-failure",
+    "--output=/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/legacy-run2/test-results"
+  ],
+  "exit": 1,
+  "stopped": null,
+  "seconds": 3.0,
+  "report": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/legacy-run2/report.json",
+  "html": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/legacy-run2/html",
+  "log": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/legacy-run2/stdout.log",
+  "stats": {
+    "startTime": "2026-12-10T09:17:23.849Z",
+    "duration": 1467.1599999999999,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "failed": [
+    {
+      "title": "task-note.spec.ts \u203a task note API \u203a E2E-09 upgrade from base database keeps task create and read working",
+      "status": "unexpected",
+      "error": "Error: read: existing task carries note"
+    }
+  ]
+}

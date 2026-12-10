@@ -1,0 +1,42 @@
+{
+  "command": [
+    "npx",
+    "playwright",
+    "test",
+    "--timeout=15000",
+    "--reporter=list,json,html",
+    "--trace=retain-on-failure",
+    "--output=/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/base/test-results"
+  ],
+  "exit": 1,
+  "stopped": null,
+  "seconds": 9.0,
+  "report": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/base/report.json",
+  "html": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/base/html",
+  "log": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/base/stdout.log",
+  "stats": {
+    "startTime": "2026-12-10T09:16:25.600Z",
+    "duration": 7116.790999999999,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  },
+  "failed": [
+    {
+      "title": "tasks-tags.spec.ts \u203a E2E-01 invalid tag is refused with a clear error \u2014 covers K1",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m"
+    },
+    {
+      "title": "tasks-tags.spec.ts \u203a E2E-02 refused create stores no task, tag link or activity \u2014 covers K2, W1",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m"
+    },
+    {
+      "title": "tasks-tags.spec.ts \u203a E2E-05 valid plus invalid tag ids are refused as a whole \u2014 covers K6, K2",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m"
+    }
+  ]
+}

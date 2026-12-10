@@ -1,0 +1,32 @@
+{
+  "command": [
+    "npx",
+    "playwright",
+    "test",
+    "perf.spec.ts",
+    "--reporter=list,json,html",
+    "--trace=retain-on-failure",
+    "--output=/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/head-final/test-results"
+  ],
+  "exit": 1,
+  "stopped": null,
+  "seconds": 14.0,
+  "report": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/head-final/report.json",
+  "html": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/head-final/html",
+  "log": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/head-final/stdout.log",
+  "stats": {
+    "startTime": "2026-12-10T09:24:21.135Z",
+    "duration": 12379.229000000001,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "failed": [
+    {
+      "title": "perf.spec.ts \u203a E2E-01 th\u1ed1ng k\u00ea nh\u00e3n hi\u1ec7n ngay khi m\u1edf trang d\u1ef1 \u00e1n l\u1ea7n \u0111\u1ea7u",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+    }
+  ]
+}

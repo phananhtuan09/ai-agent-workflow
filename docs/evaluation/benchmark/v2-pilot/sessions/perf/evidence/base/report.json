@@ -1,0 +1,391 @@
+{
+  "config": {
+    "argv": [
+      "/home/user/.nvm/versions/node/v24.18.0/bin/node",
+      "/tmp/opencode/bench-v2/runs/perf/node_modules/.bin/playwright",
+      "test",
+      "perf.spec.ts",
+      "--timeout=15000",
+      "--reporter=list,json,html",
+      "--trace=retain-on-failure",
+      "--output=/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/base/test-results"
+    ],
+    "configFile": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/playwright.config.ts",
+    "rootDir": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/base/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.spec\\.ts/"
+        ],
+        "timeout": 15000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/base/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light",
+        "snapshotDir": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 15000,
+        "use": {
+          "baseURL": "http://localhost:53645",
+          "actionTimeout": 15000,
+          "navigationTimeout": 60000,
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ],
+      [
+        "html"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "perf.spec.ts",
+      "file": "perf.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "E2E-01 thống kê nhãn hiện ngay khi mở trang dự án lần đầu",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 8475,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('div[class*=\"mt-3 flex flex-wrap items-center gap-1.5\"]').locator(':scope > span')\nExpected: \u001b[32m6\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('div[class*=\"mt-3 flex flex-wrap items-center gap-1.5\"]').locator(':scope > span') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('div[class*=\"mt-3 flex flex-wrap items-center gap-1.5\"]').locator(':scope > span')\u001b[22m\n\u001b[2m    20 × locator resolved to 0 elements\u001b[22m\n\u001b[2m       - unexpected value \"0\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('div[class*=\"mt-3 flex flex-wrap items-center gap-1.5\"]').locator(':scope > span')\nExpected: \u001b[32m6\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('div[class*=\"mt-3 flex flex-wrap items-center gap-1.5\"]').locator(':scope > span') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('div[class*=\"mt-3 flex flex-wrap items-center gap-1.5\"]').locator(':scope > span')\u001b[22m\n\u001b[2m    20 × locator resolved to 0 elements\u001b[22m\n\u001b[2m       - unexpected value \"0\"\u001b[22m\n\n    at /tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/perf.spec.ts:20:48",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/perf.spec.ts",
+                      "column": 48,
+                      "line": 20
+                    },
+                    "snippet": "  18 |   // Vùng chip mới: div ngay dưới banner tiến độ, mỗi chip là một span trực tiếp.\n  19 |   const stats = statsBlock(page);\n> 20 |   await expect(stats.locator(':scope > span')).toHaveCount(6);\n     |                                                ^\n  21 |\n  22 |   const uiux = stats.locator(':scope > span').filter({ hasText: 'UI/UX' });\n  23 |   await expect(uiux).toHaveCount(1);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/perf.spec.ts",
+                        "column": 48,
+                        "line": 20
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('div[class*=\"mt-3 flex flex-wrap items-center gap-1.5\"]').locator(':scope > span')\nExpected: \u001b[32m6\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nTimeout:  8000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('div[class*=\"mt-3 flex flex-wrap items-center gap-1.5\"]').locator(':scope > span') with timeout 8000ms\u001b[22m\n\u001b[2m  - waiting for locator('div[class*=\"mt-3 flex flex-wrap items-center gap-1.5\"]').locator(':scope > span')\u001b[22m\n\u001b[2m    20 × locator resolved to 0 elements\u001b[22m\n\u001b[2m       - unexpected value \"0\"\u001b[22m\n\n\n  18 |   // Vùng chip mới: div ngay dưới banner tiến độ, mỗi chip là một span trực tiếp.\n  19 |   const stats = statsBlock(page);\n> 20 |   await expect(stats.locator(':scope > span')).toHaveCount(6);\n     |                                                ^\n  21 |\n  22 |   const uiux = stats.locator(':scope > span').filter({ hasText: 'UI/UX' });\n  23 |   await expect(uiux).toHaveCount(1);\n    at /tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/perf.spec.ts:20:48"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:25:34.659Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/base/test-results/perf-E2E-01-thống-kê-nhãn--13aa3--khi-mở-trang-dự-án-lần-đầu/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/base/test-results/perf-E2E-01-thống-kê-nhãn--13aa3--khi-mở-trang-dự-án-lần-đầu/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/base/test-results/perf-E2E-01-thống-kê-nhãn--13aa3--khi-mở-trang-dự-án-lần-đầu/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/perf.spec.ts",
+                    "column": 48,
+                    "line": 20
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "73ed389be8d3d6a89cdb-9cb8bb002ed2e386bee4",
+          "file": "perf.spec.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "E2E-02 số theo nhãn đúng và tăng sau khi tạo task có nhãn",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 15187,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 15000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 15000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 15000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/perf.spec.ts",
+                        "column": 34,
+                        "line": 41
+                      },
+                      "message": "Error: page.waitForResponse: Test timeout of 15000ms exceeded.\n\n  39 |\n  40 |   const title = `e2e-${Date.now()}-bug-task`;\n> 41 |   const breakdownResponse = page.waitForResponse(\n     |                                  ^\n  42 |     (response) =>\n  43 |       response.url().includes('/tag-breakdown') && response.status() === 200\n  44 |   );\n    at /tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/perf.spec.ts:41:34"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:25:43.730Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/base/test-results/perf-E2E-02-số-theo-nhãn-đ-18512-ng-sau-khi-tạo-task-có-nhãn/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/base/test-results/perf-E2E-02-số-theo-nhãn-đ-18512-ng-sau-khi-tạo-task-có-nhãn/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/base/test-results/perf-E2E-02-số-theo-nhãn-đ-18512-ng-sau-khi-tạo-task-có-nhãn/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "73ed389be8d3d6a89cdb-05b81be52b7829135dde",
+          "file": "perf.spec.ts",
+          "line": 30,
+          "column": 1
+        },
+        {
+          "title": "E2E-03 hồi quy: bảng dự án, 4 cột, lọc ưu tiên và tìm nhanh vẫn chạy",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 715,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:25:59.607Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "73ed389be8d3d6a89cdb-282f61723228ad07ab9c",
+          "file": "perf.spec.ts",
+          "line": 79,
+          "column": 1
+        },
+        {
+          "title": "E2E-04 hồi quy: dự án không tồn tại vẫn báo không tìm thấy",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 290,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:26:00.437Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "73ed389be8d3d6a89cdb-9a013fb43e192ca156d0",
+          "file": "perf.spec.ts",
+          "line": 124,
+          "column": 1
+        },
+        {
+          "title": "E2E-05 vùng nhãn không tràn ngang ở mobile 375px",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 15169,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 15000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 15000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 15000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/perf.spec.ts",
+                        "column": 34,
+                        "line": 139
+                      },
+                      "message": "Error: page.waitForResponse: Test timeout of 15000ms exceeded.\n\n  137 |\n  138 |   // Chỉ hiện sau một lần loadBoard (data-changed), đúng như hành vi hiện tại.\n> 139 |   const breakdownResponse = page.waitForResponse(\n      |                                  ^\n  140 |     (response) =>\n  141 |       response.url().includes('/tag-breakdown') && response.status() === 200\n  142 |   );\n    at /tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/perf.spec.ts:139:34"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:26:00.738Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/base/test-results/perf-E2E-05-vùng-nhãn-không-tràn-ngang-ở-mobile-375px/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/base/test-results/perf-E2E-05-vùng-nhãn-không-tràn-ngang-ở-mobile-375px/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/base/test-results/perf-E2E-05-vùng-nhãn-không-tràn-ngang-ở-mobile-375px/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "73ed389be8d3d6a89cdb-d2342d928a7c2e0a5bcf",
+          "file": "perf.spec.ts",
+          "line": 132,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T09:25:34.270Z",
+    "duration": 41790.205,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

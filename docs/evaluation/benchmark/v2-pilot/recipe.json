@@ -1,0 +1,9 @@
+{
+  "resources": "isolated",
+  "ports": { "PORT": "3200" },
+  "env": { "DATABASE_PATH": "../runtime.db", "NEXT_TELEMETRY_DISABLED": "1" },
+  "start": ["sh", "-c", "exec npx next dev --webpack --port \"$PORT\""],
+  "ready": { "url": "http://localhost:{PORT}/api/projects" },
+  "timeout": 180,
+  "setup": []
+}

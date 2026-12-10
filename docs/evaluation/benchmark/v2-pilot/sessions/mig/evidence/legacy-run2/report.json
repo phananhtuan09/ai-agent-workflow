@@ -1,0 +1,220 @@
+{
+  "config": {
+    "argv": [
+      "/home/user/.nvm/versions/node/v24.18.0/bin/node",
+      "/tmp/opencode/bench-v2/runs/mig/node_modules/.bin/playwright",
+      "test",
+      "--grep",
+      "E2E-09",
+      "--reporter=list,json,html",
+      "--trace=retain-on-failure",
+      "--output=/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/legacy-run2/test-results"
+    ],
+    "configFile": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/playwright.config.ts",
+    "rootDir": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/legacy-run2/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light",
+        "testIgnore": [],
+        "testMatch": [
+          "*.spec.ts"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/legacy-run2/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light",
+        "snapshotDir": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light",
+        "testIgnore": [],
+        "testMatch": "*.spec.ts",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:46511",
+          "actionTimeout": 10000,
+          "navigationTimeout": 30000,
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ],
+      [
+        "html"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "task-note.spec.ts",
+      "file": "task-note.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "task note API",
+          "file": "task-note.spec.ts",
+          "line": 20,
+          "column": 6,
+          "specs": [
+            {
+              "title": "E2E-09 upgrade from base database keeps task create and read working",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 385,
+                      "error": {
+                        "message": "Error: read: existing task carries note\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"string\"\u001b[39m\nReceived: \u001b[31m\"undefined\"\u001b[39m",
+                        "stack": "Error: read: existing task carries note\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"string\"\u001b[39m\nReceived: \u001b[31m\"undefined\"\u001b[39m\n    at /tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/task-note.spec.ts:212:79",
+                        "location": {
+                          "file": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/task-note.spec.ts",
+                          "column": 79,
+                          "line": 212
+                        },
+                        "snippet": "  210 |     expect(listRes.status()).toBe(200);\n  211 |     expect(list.data.length).toBeGreaterThan(0);\n> 212 |     expect.soft(typeof list.data[0].note, 'read: existing task carries note').toBe('string');\n      |                                                                               ^\n  213 |\n  214 |     const projectId = list.data[0].projectId as number;\n  215 |     const title = `${RUN} sau nâng cấp`;"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/task-note.spec.ts",
+                            "column": 79,
+                            "line": 212
+                          },
+                          "message": "Error: read: existing task carries note\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"string\"\u001b[39m\nReceived: \u001b[31m\"undefined\"\u001b[39m\n\n  210 |     expect(listRes.status()).toBe(200);\n  211 |     expect(list.data.length).toBeGreaterThan(0);\n> 212 |     expect.soft(typeof list.data[0].note, 'read: existing task carries note').toBe('string');\n      |                                                                               ^\n  213 |\n  214 |     const projectId = list.data[0].projectId as number;\n  215 |     const title = `${RUN} sau nâng cấp`;\n    at /tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/task-note.spec.ts:212:79"
+                        },
+                        {
+                          "location": {
+                            "file": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/task-note.spec.ts",
+                            "column": 62,
+                            "line": 224
+                          },
+                          "message": "Error: write: create after upgrade\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m201\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  222 |       contentType: 'application/json',\n  223 |     });\n> 224 |     expect.soft(res.status(), 'write: create after upgrade').toBe(201);\n      |                                                              ^\n  225 |     expect.soft(created.note, 'write: created task carries note').toBe(\n  226 |       'ghi chú sau nâng cấp'\n  227 |     );\n    at /tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/task-note.spec.ts:224:62"
+                        },
+                        {
+                          "location": {
+                            "file": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/task-note.spec.ts",
+                            "column": 67,
+                            "line": 225
+                          },
+                          "message": "Error: write: created task carries note\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"ghi chú sau nâng cấp\"\u001b[39m\nReceived: \u001b[31mundefined\u001b[39m\n\n  223 |     });\n  224 |     expect.soft(res.status(), 'write: create after upgrade').toBe(201);\n> 225 |     expect.soft(created.note, 'write: created task carries note').toBe(\n      |                                                                   ^\n  226 |       'ghi chú sau nâng cấp'\n  227 |     );\n  228 |\n    at /tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/task-note.spec.ts:225:67"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T09:17:24.764Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "list",
+                          "contentType": "application/json",
+                          "body": "W3siaWQiOjE0LCJwcm9qZWN0SWQiOjQsImFzc2lnbmVlSWQiOjIsInRpdGxlIjoiVmnhur90IHTDoGkgbGnhu4d1IMO0biB04bqtcCBGcm9udGVuZCBn4bqvbiB24bubaSB04burbmcgZmlsZSB0cm9uZyByZXBvIiwiZGVzY3JpcHRpb24iOiJU4buVbmcgaOG7o3AgY2hlY2tsaXN0IEFwcCBSb3V0ZXIsIFNRTGl0ZSBDUlVELCBVUkwgU2VhcmNoUGFyYW1zIFN5bmMsIERlYm91bmNlLCB2w6AgT3B0aW1pc3RpYyBVSSB2w6BvIFJFQURNRS5tZC4iLCJzdGF0dXMiOiJ0b2RvIiwicHJpb3JpdHkiOiJoaWdoIiwicG9zaXRpb24iOjMsImR1ZURhdGUiOiIyMDI2LTEyLTE1IiwiY3JlYXRlZEF0IjoiMjAyNi0xMi0xMCAwOToxNjo0MCIsInVwZGF0ZWRBdCI6IjIwMjYtMTItMTAgMDk6MTY6NDAiLCJwcm9qZWN0Ijp7ImlkIjo0LCJjb2RlIjoiRE9DUyIsIm5hbWUiOiJUw6BpIGxp4buHdSAmIFRlc3RpbmciLCJjb2xvciI6IiM4YjVjZjYifSwiYXNzaWduZWUiOnsiaWQiOjIsIm5hbWUiOiJMYW4gQW5oIiwiZW1haWwiOiJsYW5hbmhAcHVsc2Vib2FyZC5kZXYiLCJyb2xlIjoiVUkvVVggRW5naW5lZXIiLCJhdmF0YXJDb2xvciI6IiNlYzQ4OTkiLCJjcmVhdGVkQXQiOiIyMDI2LTEyLTEwIDA5OjE2OjQwIn0sInRhZ3MiOlt7ImlkIjo2LCJuYW1lIjoiVGVzdGluZyIsImNvbG9yIjoiI2Y1OWUwYiJ9XSwic3VidGFza1RvdGFsIjoyLCJzdWJ0YXNrRG9uZSI6MCwiY29tbWVudENvdW50IjoxfSx7ImlkIjoxMywicHJvamVjdElkIjo0LCJhc3NpZ25lZUlkIjo0LCJ0aXRsZSI6Iktp4buDbSB0cmEgxJHhu5kgdMawxqFuZyBwaOG6o24gbcOgdSBXQ0FHIEFBIGNobyB0cuG6oW5nIHRow6FpIEJhZGdlIiwiZGVzY3JpcHRpb24iOiJSw6Agc2/DoXQgdOG7iSBs4buHIGNvbnRyYXN0ID49IDQuNToxIGNobyB0b8OgbiBi4buZIGJhZGdlIHRy4bqhbmcgdGjDoWkgdsOgIMSR4buZIMawdSB0acOqbiDhu58gY+G6oyBMaWdodCAmIERhcmsgbW9kZS4iLCJzdGF0dXMiOiJkb25lIiwicHJpb3JpdHkiOiJtZWRpdW0iLCJwb3NpdGlvbiI6MywiZHVlRGF0ZSI6IjIwMjYtMTItMDkiLCJjcmVhdGVkQXQiOiIyMDI2LTEyLTEwIDA5OjE2OjQwIiwidXBkYXRlZEF0IjoiMjAyNi0xMi0xMCAwOToxNjo0MCIsInByb2plY3QiOnsiaWQiOjQsImNvZGUiOiJET0NTIiwibmFtZSI6IlTDoGkgbGnhu4d1ICYgVGVzdGluZyIsImNvbG9yIjoiIzhiNWNmNiJ9LCJhc3NpZ25lZSI6eyJpZCI6NCwibmFtZSI6IkjDoCBNeSIsImVtYWlsIjoiaGFteUBwdWxzZWJvYXJkLmRldiIsInJvbGUiOiJRQSAmIEFjY2Vzc2liaWxpdHkiLCJhdmF0YXJDb2xvciI6IiNmNTllMGIiLCJjcmVhdGVkQXQiOiIyMDI2LTEyLTEwIDA5OjE2OjQwIn0sInRhZ3MiOlt7ImlkIjo1LCJuYW1lIjoiQWNjZXNzaWJpbGl0eSIsImNvbG9yIjoiIzhiNWNmNiJ9LHsiaWQiOjYsIm5hbWUiOiJUZXN0aW5nIiwiY29sb3IiOiIjZjU5ZTBiIn1dLCJzdWJ0YXNrVG90YWwiOjAsInN1YnRhc2tEb25lIjowLCJjb21tZW50Q291bnQiOjB9XQ=="
+                        },
+                        {
+                          "name": "create-response",
+                          "contentType": "application/json",
+                          "body": "eyJzdGF0dXMiOjUwMCwiYm9keSI6eyJlcnJvciI6Ikzhu5dpIG3DoXkgY2jhu6cgbuG7mWkgYuG7mSJ9fQ=="
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/legacy-run2/test-results/task-note-task-note-API-E2-4f2e4-ask-create-and-read-working/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/legacy-run2/test-results/task-note-task-note-API-E2-4f2e4-ask-create-and-read-working/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/tmp/opencode/bench-v2/runs/mig/.runtime-e2e/tasks-note/light/task-note.spec.ts",
+                        "column": 79,
+                        "line": 212
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1929440047f0aeb5f61a-7c7e9b387ee72edb60ac",
+              "file": "task-note.spec.ts",
+              "line": 203,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T09:17:23.849Z",
+    "duration": 1467.1599999999999,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

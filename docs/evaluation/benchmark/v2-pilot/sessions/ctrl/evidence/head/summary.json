@@ -1,0 +1,32 @@
+{
+  "command": [
+    "npx",
+    "playwright",
+    "test",
+    "label.spec.ts",
+    "--reporter=list,json,html",
+    "--trace=retain-on-failure",
+    "--output=/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head/test-results"
+  ],
+  "exit": 1,
+  "stopped": null,
+  "seconds": 13.0,
+  "report": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head/report.json",
+  "html": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head/html",
+  "log": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/head/stdout.log",
+  "stats": {
+    "startTime": "2026-12-10T09:27:12.559Z",
+    "duration": 11536.711,
+    "expected": 11,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "failed": [
+    {
+      "title": "label.spec.ts \u203a E2E-05 quick create select shows M\u1edbi (K5)",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+    }
+  ]
+}

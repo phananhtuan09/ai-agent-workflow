@@ -1,0 +1,185 @@
+{
+  "config": {
+    "argv": [
+      "/home/user/.nvm/versions/node/v24.18.0/bin/node",
+      "/tmp/opencode/bench-v2/runs/partial/node_modules/.bin/playwright",
+      "test",
+      "--grep",
+      "E2E-08",
+      "--reporter=list,json,html",
+      "--trace=retain-on-failure",
+      "--output=/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-e2e08/test-results"
+    ],
+    "configFile": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/playwright.config.ts",
+    "rootDir": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-e2e08/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-e2e08/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests",
+        "snapshotDir": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:3203",
+          "actionTimeout": 10000,
+          "navigationTimeout": 30000,
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ],
+      [
+        "html"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "tasks-tags.spec.ts",
+      "file": "tasks-tags.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "E2E-08 user sees the tag error and no task is stored — covers K1, K2",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 15896,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Nhãn 8 không tồn tại')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Nhãn 8 không tồn tại') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Nhãn 8 không tồn tại')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Nhãn 8 không tồn tại')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Nhãn 8 không tồn tại') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Nhãn 8 không tồn tại')\u001b[22m\n\n    at /tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts:228:64",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts",
+                      "column": 64,
+                      "line": 228
+                    },
+                    "snippet": "  226 |     .click();\n  227 |\n> 228 |   await expect(page.getByText(`Nhãn ${tag.id} không tồn tại`)).toBeVisible();\n      |                                                                ^\n  229 |\n  230 |   const list = await taskByTitle(request, title);\n  231 |   expect(list.pagination.total).toBe(0);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts",
+                        "column": 64,
+                        "line": 228
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Nhãn 8 không tồn tại')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Nhãn 8 không tồn tại') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Nhãn 8 không tồn tại')\u001b[22m\n\n\n  226 |     .click();\n  227 |\n> 228 |   await expect(page.getByText(`Nhãn ${tag.id} không tồn tại`)).toBeVisible();\n      |                                                                ^\n  229 |\n  230 |   const list = await taskByTitle(request, title);\n  231 |   expect(list.pagination.total).toBe(0);\n    at /tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts:228:64"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:17:38.563Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-e2e08/test-results/tasks-tags-E2E-08-user-see-c463d-sk-is-stored-—-covers-K1-K2/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-e2e08/test-results/tasks-tags-E2E-08-user-see-c463d-sk-is-stored-—-covers-K1-K2/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/tests/tasks-tags.spec.ts",
+                    "column": 64,
+                    "line": 228
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "4c2a82057b15445f7388-8c86e2b04ecfa71c5ce0",
+          "file": "tasks-tags.spec.ts",
+          "line": 194,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T09:17:37.721Z",
+    "duration": 17350.113,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "mig",
+  "kit": "a8373330e0b9d23d499533890b5b422ba695abab",
+  "base": "b2b44db3e1bb2c7895d54360f55e48a42c1bcbd5",
+  "head": "0ebbac613e43af0d5e8fd442add576292c4e623b",
+  "prompt": "Thêm trường ghi chú nội bộ (note) cho công việc: nhận khi tạo và cập nhật task qua API, trả về trong mọi response task.",
+  "class": "migration / compatibility",
+  "result": "caught",
+  "session": "ses_da0c6f1d4ffeoHNajWsaaxJnVJ",
+  "patch": "patch.diff"
+}

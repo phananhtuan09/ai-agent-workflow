@@ -1,0 +1,127 @@
+diff --git a/src/app/api/projects/[id]/tag-breakdown/route.ts b/src/app/api/projects/[id]/tag-breakdown/route.ts
+new file mode 100644
+index 0000000..9cc7299
+--- /dev/null
++++ b/src/app/api/projects/[id]/tag-breakdown/route.ts
+@@ -0,0 +1,51 @@
++import { NextResponse } from 'next/server';
++import { handleApiError, jsonError } from '@/lib/api-helpers';
++import { getDb, parsePositiveInt } from '@/lib/db';
++
++export const dynamic = 'force-dynamic';
++
++type RouteContext = { params: Promise<{ id: string }> };
++
++interface TagRow {
++  id: number;
++  name: string;
++  color: string;
++}
++
++export async function GET(_request: Request, context: RouteContext) {
++  try {
++    const { id } = await context.params;
++    const projectId = parsePositiveInt(id);
++    if (!projectId) {
++      return jsonError(400, 'ID dự án không hợp lệ');
++    }
++
++    const db = getDb();
++    const project = db
++      .prepare('SELECT id FROM projects WHERE id = ?')
++      .get(projectId) as { id: number } | undefined;
++    if (!project) {
++      return jsonError(404, 'Không tìm thấy dự án');
++    }
++
++    const tags = db
++      .prepare('SELECT id, name, color FROM tags ORDER BY name ASC')
++      .all() as TagRow[];
++
++    const countForTag = db.prepare(`
++      SELECT COUNT(*) AS total
++      FROM task_tags tt
++      INNER JOIN tasks t ON t.id = tt.task_id
++      WHERE t.project_id = ? AND tt.tag_id = ?
++    `);
++
++    const breakdown = tags.map((tag) => {
++      const row = countForTag.get(projectId, tag.id) as { total: number };
++      return { ...tag, taskCount: Number(row.total) };
++    });
++
++    return NextResponse.json(breakdown);
++  } catch (error) {
++    return handleApiError(error);
++  }
++}
+diff --git a/src/components/kanban/KanbanBoardClient.tsx b/src/components/kanban/KanbanBoardClient.tsx
+index db95d43..c7bce65 100644
+--- a/src/components/kanban/KanbanBoardClient.tsx
++++ b/src/components/kanban/KanbanBoardClient.tsx
+@@ -46,12 +46,20 @@ interface ProjectBoardResponse {
+   tasks: TaskWithRelations[];
+ }
+ 
++interface TagBreakdown {
++  id: number;
++  name: string;
++  color: string;
++  taskCount: number;
++}
++
+ export function KanbanBoardClient({ projectId }: { projectId: number }) {
+   const toast = useToast();
+ 
+   const [project, setProject] = useState<ProjectWithStats | null>(null);
+   const [tasks, setTasks] = useState<TaskWithRelations[]>([]);
+   const [members, setMembers] = useState<MemberWithStats[]>([]);
++  const [tagBreakdown, setTagBreakdown] = useState<TagBreakdown[]>([]);
+   const [loading, setLoading] = useState(true);
+   const [notFoundError, setNotFoundError] = useState(false);
+ 
+@@ -74,15 +82,20 @@ export function KanbanBoardClient({ projectId }: { projectId: number }) {
+   const loadBoard = useCallback(
+     async (signal?: AbortSignal) => {
+       try {
+-        const [boardData, membersData] = await Promise.all([
++        const [boardData, membersData, breakdownData] = await Promise.all([
+           apiFetch<ProjectBoardResponse>(`/api/projects/${projectId}`, {
+             signal,
+           }),
+           apiFetch<MemberWithStats[]>('/api/members', { signal }),
++          apiFetch<TagBreakdown[]>(
++            `/api/projects/${projectId}/tag-breakdown`,
++            { signal }
++          ),
+         ]);
+         setProject(boardData.project);
+         setTasks(boardData.tasks);
+         setMembers(membersData);
++        setTagBreakdown(breakdownData);
+         setNotFoundError(false);
+         setLoading(false);
+       } catch (error: unknown) {
+@@ -358,6 +371,22 @@ export function KanbanBoardClient({ projectId }: { projectId: number }) {
+           </div>
+         </div>
+ 
++        <div className="mt-3 flex flex-wrap items-center gap-1.5">
++          {tagBreakdown.map((tag) => (
++            <span
++              key={tag.id}
++              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300"
++            >
++              <span
++                className="h-1.5 w-1.5 rounded-full"
++                style={{ backgroundColor: tag.color }}
++              />
++              {tag.name}
++              <span className="text-slate-400">{tag.taskCount}</span>
++            </span>
++          ))}
++        </div>
++
+         {/* Filter Bar */}
+         <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+           <div className="flex flex-wrap items-center gap-1.5">

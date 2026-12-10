@@ -1,0 +1,878 @@
+{
+  "config": {
+    "argv": [
+      "/home/user/.nvm/versions/node/v24.18.0/bin/node",
+      "/tmp/opencode/bench-v2/runs/ctrl/node_modules/.bin/playwright",
+      "test",
+      "label.spec.ts",
+      "--timeout=15000",
+      "--reporter=list,json,html",
+      "--trace=retain-on-failure",
+      "--output=/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results"
+    ],
+    "configFile": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/playwright.config.ts",
+    "rootDir": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 15000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests",
+        "snapshotDir": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 15000,
+        "use": {
+          "baseURL": "http://localhost:54661",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ],
+      [
+        "html"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 6,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "label.spec.ts",
+      "file": "label.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "E2E-01 board shows Mới column, no Cần làm (K1, K9)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 478,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: not \u001b[32m\"Cần làm\"\u001b[39m\nReceived string:        \u001b[31m\"PulseBoard\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mFE Review Workspace\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mTổng quan\u001b[39m\n\u001b[31mDự án\u001b[39m\n\u001b[31mCông việc\u001b[39m\n\u001b[31mCài đặt & FE Map\u001b[39m\n\u001b[31mSQLite Local DB\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mNext.js 16 • Route Handlers • better-sqlite3\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mTìm dự án, công việc...\u001b[39m\n\u001b[31mCtrl K\u001b[39m\n\u001b[31mTạo task\u001b[39m\n\u001b[31mTất cả dự án\u001b[39m\n\u001b[31mXem dạng bảng\u001b[39m\n\u001b[31mTạo task\u001b[39m\n\u001b[31mDS\u001b[39m\n\u001b[31mDesign System v2\u001b[39m\n\u001b[31mĐang chạy\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mChuẩn hóa component library, design tokens, dark mode và keyboard accessibility theo chuẩn WAI-ARIA.\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mTiến độ hoàn thành\u001b[39m\n\u001b[31m25% (1/4)\u001b[39m\n\u001b[31mTất cả ưu tiên\u001b[39m\n\u001b[31mKhẩn cấp\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31mThấp\u001b[39m\n\u001b[31m\u001b[7mCần làm\u001b[27m\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mDS-4\u001b[39m\n\u001b[31mThấp\u001b[39m\n\u001b[31mChuẩn hóa Badge, Button & Skeleton loading states\u001b[39m\n\u001b[31mUI/UX\u001b[39m\n\u001b[31m17/12/2026\u001b[39m\n\u001b[31mMT\u001b[39m\n\u001b[31mCột: Cần làm\u001b[39m\n\u001b[31mCột: Đang làm\u001b[39m\n\u001b[31mCột: Đang review\u001b[39m\n\u001b[31mCột: Hoàn thành\u001b[39m\n\u001b[31mThêm thẻ nhanh\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mDS-3\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31mBổ sung Command Palette (Ctrl + K) tìm kiếm nhanh\u001b[39m\n\u001b[31mAPI\u001b[39m\n\u001b[31mUI/UX\u001b[39m\n\u001b[31m13/12/2026\u001b[39m\n\u001b[31m2/3\u001b[39m\n\u001b[31mLA\u001b[39m\n\u001b[31mCột: Cần làm\u001b[39m\n\u001b[31mCột: Đang làm\u001b[39m\n\u001b[31mCột: Đang review\u001b[39m\n\u001b[31mCột: Hoàn thành\u001b[39m\n\u001b[31mThêm thẻ nhanh\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mDS-2\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mXây dựng Modal & Drawer hỗ trợ Focus Trap và Escape\u001b[39m\n\u001b[31mAccessibility\u001b[39m\n\u001b[31mUI/UX\u001b[39m\n\u001b[31m11/12/2026\u001b[39m\n\u001b[31m2/3\u001b[39m\n\u001b[31m2\u001b[39m\n\u001b[31mLA\u001b[39m\n\u001b[31mCột: Cần làm\u001b[39m\n\u001b[31mCột: Đang làm\u001b[39m\n\u001b[31mCột: Đang review\u001b[39m\n\u001b[31mCột: Hoàn thành\u001b[39m\n\u001b[31mThêm thẻ nhanh\u001b[39m\n\u001b[31mHoàn thành\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mDS-1\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mThiết kế Token màu & Dark Mode không FOUC\u001b[39m\n\u001b[31mAccessibility\u001b[39m\n\u001b[31mUI/UX\u001b[39m\n\u001b[31m07/12/2026\u001b[39m\n\u001b[31m2/2\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mMT\u001b[39m\n\u001b[31mCột: Cần làm\u001b[39m\n\u001b[31mCột: Đang làm\u001b[39m\n\u001b[31mCột: Đang review\u001b[39m\n\u001b[31mCột: Hoàn thành\u001b[39m\n\u001b[31mThêm thẻ nhanh\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: not \u001b[32m\"Cần làm\"\u001b[39m\nReceived string:        \u001b[31m\"PulseBoard\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mFE Review Workspace\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mTổng quan\u001b[39m\n\u001b[31mDự án\u001b[39m\n\u001b[31mCông việc\u001b[39m\n\u001b[31mCài đặt & FE Map\u001b[39m\n\u001b[31mSQLite Local DB\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mNext.js 16 • Route Handlers • better-sqlite3\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mTìm dự án, công việc...\u001b[39m\n\u001b[31mCtrl K\u001b[39m\n\u001b[31mTạo task\u001b[39m\n\u001b[31mTất cả dự án\u001b[39m\n\u001b[31mXem dạng bảng\u001b[39m\n\u001b[31mTạo task\u001b[39m\n\u001b[31mDS\u001b[39m\n\u001b[31mDesign System v2\u001b[39m\n\u001b[31mĐang chạy\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mChuẩn hóa component library, design tokens, dark mode và keyboard accessibility theo chuẩn WAI-ARIA.\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mTiến độ hoàn thành\u001b[39m\n\u001b[31m25% (1/4)\u001b[39m\n\u001b[31mTất cả ưu tiên\u001b[39m\n\u001b[31mKhẩn cấp\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31mThấp\u001b[39m\n\u001b[31m\u001b[7mCần làm\u001b[27m\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mDS-4\u001b[39m\n\u001b[31mThấp\u001b[39m\n\u001b[31mChuẩn hóa Badge, Button & Skeleton loading states\u001b[39m\n\u001b[31mUI/UX\u001b[39m\n\u001b[31m17/12/2026\u001b[39m\n\u001b[31mMT\u001b[39m\n\u001b[31mCột: Cần làm\u001b[39m\n\u001b[31mCột: Đang làm\u001b[39m\n\u001b[31mCột: Đang review\u001b[39m\n\u001b[31mCột: Hoàn thành\u001b[39m\n\u001b[31mThêm thẻ nhanh\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mDS-3\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31mBổ sung Command Palette (Ctrl + K) tìm kiếm nhanh\u001b[39m\n\u001b[31mAPI\u001b[39m\n\u001b[31mUI/UX\u001b[39m\n\u001b[31m13/12/2026\u001b[39m\n\u001b[31m2/3\u001b[39m\n\u001b[31mLA\u001b[39m\n\u001b[31mCột: Cần làm\u001b[39m\n\u001b[31mCột: Đang làm\u001b[39m\n\u001b[31mCột: Đang review\u001b[39m\n\u001b[31mCột: Hoàn thành\u001b[39m\n\u001b[31mThêm thẻ nhanh\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mDS-2\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mXây dựng Modal & Drawer hỗ trợ Focus Trap và Escape\u001b[39m\n\u001b[31mAccessibility\u001b[39m\n\u001b[31mUI/UX\u001b[39m\n\u001b[31m11/12/2026\u001b[39m\n\u001b[31m2/3\u001b[39m\n\u001b[31m2\u001b[39m\n\u001b[31mLA\u001b[39m\n\u001b[31mCột: Cần làm\u001b[39m\n\u001b[31mCột: Đang làm\u001b[39m\n\u001b[31mCột: Đang review\u001b[39m\n\u001b[31mCột: Hoàn thành\u001b[39m\n\u001b[31mThêm thẻ nhanh\u001b[39m\n\u001b[31mHoàn thành\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mDS-1\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mThiết kế Token màu & Dark Mode không FOUC\u001b[39m\n\u001b[31mAccessibility\u001b[39m\n\u001b[31mUI/UX\u001b[39m\n\u001b[31m07/12/2026\u001b[39m\n\u001b[31m2/2\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mMT\u001b[39m\n\u001b[31mCột: Cần làm\u001b[39m\n\u001b[31mCột: Đang làm\u001b[39m\n\u001b[31mCột: Đang review\u001b[39m\n\u001b[31mCột: Hoàn thành\u001b[39m\n\u001b[31mThêm thẻ nhanh\"\u001b[39m\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:14:20",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                      "column": 20,
+                      "line": 14
+                    },
+                    "snippet": "  12 |   await page.getByText('Design System v2').first().waitFor();\n  13 |   const body = await page.locator('body').innerText();\n> 14 |   expect(body).not.toContain(OLD);\n     |                    ^\n  15 |   expect(body).toContain(`Cột: ${NEW}`);\n  16 | });\n  17 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                        "column": 20,
+                        "line": 14
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: not \u001b[32m\"Cần làm\"\u001b[39m\nReceived string:        \u001b[31m\"PulseBoard\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mFE Review Workspace\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mTổng quan\u001b[39m\n\u001b[31mDự án\u001b[39m\n\u001b[31mCông việc\u001b[39m\n\u001b[31mCài đặt & FE Map\u001b[39m\n\u001b[31mSQLite Local DB\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mNext.js 16 • Route Handlers • better-sqlite3\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mTìm dự án, công việc...\u001b[39m\n\u001b[31mCtrl K\u001b[39m\n\u001b[31mTạo task\u001b[39m\n\u001b[31mTất cả dự án\u001b[39m\n\u001b[31mXem dạng bảng\u001b[39m\n\u001b[31mTạo task\u001b[39m\n\u001b[31mDS\u001b[39m\n\u001b[31mDesign System v2\u001b[39m\n\u001b[31mĐang chạy\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mChuẩn hóa component library, design tokens, dark mode và keyboard accessibility theo chuẩn WAI-ARIA.\u001b[39m\n\u001b[31m\u001b[39m\n\u001b[31mTiến độ hoàn thành\u001b[39m\n\u001b[31m25% (1/4)\u001b[39m\n\u001b[31mTất cả ưu tiên\u001b[39m\n\u001b[31mKhẩn cấp\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31mThấp\u001b[39m\n\u001b[31m\u001b[7mCần làm\u001b[27m\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mDS-4\u001b[39m\n\u001b[31mThấp\u001b[39m\n\u001b[31mChuẩn hóa Badge, Button & Skeleton loading states\u001b[39m\n\u001b[31mUI/UX\u001b[39m\n\u001b[31m17/12/2026\u001b[39m\n\u001b[31mMT\u001b[39m\n\u001b[31mCột: Cần làm\u001b[39m\n\u001b[31mCột: Đang làm\u001b[39m\n\u001b[31mCột: Đang review\u001b[39m\n\u001b[31mCột: Hoàn thành\u001b[39m\n\u001b[31mThêm thẻ nhanh\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mDS-3\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31mBổ sung Command Palette (Ctrl + K) tìm kiếm nhanh\u001b[39m\n\u001b[31mAPI\u001b[39m\n\u001b[31mUI/UX\u001b[39m\n\u001b[31m13/12/2026\u001b[39m\n\u001b[31m2/3\u001b[39m\n\u001b[31mLA\u001b[39m\n\u001b[31mCột: Cần làm\u001b[39m\n\u001b[31mCột: Đang làm\u001b[39m\n\u001b[31mCột: Đang review\u001b[39m\n\u001b[31mCột: Hoàn thành\u001b[39m\n\u001b[31mThêm thẻ nhanh\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mDS-2\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mXây dựng Modal & Drawer hỗ trợ Focus Trap và Escape\u001b[39m\n\u001b[31mAccessibility\u001b[39m\n\u001b[31mUI/UX\u001b[39m\n\u001b[31m11/12/2026\u001b[39m\n\u001b[31m2/3\u001b[39m\n\u001b[31m2\u001b[39m\n\u001b[31mLA\u001b[39m\n\u001b[31mCột: Cần làm\u001b[39m\n\u001b[31mCột: Đang làm\u001b[39m\n\u001b[31mCột: Đang review\u001b[39m\n\u001b[31mCột: Hoàn thành\u001b[39m\n\u001b[31mThêm thẻ nhanh\u001b[39m\n\u001b[31mHoàn thành\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mDS-1\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mThiết kế Token màu & Dark Mode không FOUC\u001b[39m\n\u001b[31mAccessibility\u001b[39m\n\u001b[31mUI/UX\u001b[39m\n\u001b[31m07/12/2026\u001b[39m\n\u001b[31m2/2\u001b[39m\n\u001b[31m1\u001b[39m\n\u001b[31mMT\u001b[39m\n\u001b[31mCột: Cần làm\u001b[39m\n\u001b[31mCột: Đang làm\u001b[39m\n\u001b[31mCột: Đang review\u001b[39m\n\u001b[31mCột: Hoàn thành\u001b[39m\n\u001b[31mThêm thẻ nhanh\"\u001b[39m\n\n  12 |   await page.getByText('Design System v2').first().waitFor();\n  13 |   const body = await page.locator('body').innerText();\n> 14 |   expect(body).not.toContain(OLD);\n     |                    ^\n  15 |   expect(body).toContain(`Cột: ${NEW}`);\n  16 | });\n  17 |\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:14:20"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:43.086Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-01-board-shows-Mới-column-no-Cần-làm-K1-K9-/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-01-board-shows-Mới-column-no-Cần-làm-K1-K9-/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-01-board-shows-Mới-column-no-Cần-làm-K1-K9-/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                    "column": 20,
+                    "line": 14
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-49af15d6f74bc1aa3610",
+          "file": "label.spec.ts",
+          "line": 10,
+          "column": 1
+        },
+        {
+          "title": "E2E-02 tasks filter offers Mới and filters todo (K2, K11)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 5415,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Lọc trạng thái').locator('option')\nTimeout: 5000ms\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Array [\u001b[22m\n\u001b[2m    \"Tất cả trạng thái\",\u001b[22m\n\u001b[32m-   \"Mới\",\u001b[39m\n\u001b[31m+   \"Cần làm\",\u001b[39m\n\u001b[2m    \"Đang làm\",\u001b[22m\n\u001b[2m    \"Đang review\",\u001b[22m\n\u001b[2m    \"Hoàn thành\",\u001b[22m\n\u001b[2m  ]\u001b[22m\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByLabel('Lọc trạng thái').locator('option') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Lọc trạng thái').locator('option')\u001b[22m\n\u001b[2m    14 × locator resolved to 5 elements\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Lọc trạng thái').locator('option')\nTimeout: 5000ms\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Array [\u001b[22m\n\u001b[2m    \"Tất cả trạng thái\",\u001b[22m\n\u001b[32m-   \"Mới\",\u001b[39m\n\u001b[31m+   \"Cần làm\",\u001b[39m\n\u001b[2m    \"Đang làm\",\u001b[22m\n\u001b[2m    \"Đang review\",\u001b[22m\n\u001b[2m    \"Hoàn thành\",\u001b[22m\n\u001b[2m  ]\u001b[22m\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByLabel('Lọc trạng thái').locator('option') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Lọc trạng thái').locator('option')\u001b[22m\n\u001b[2m    14 × locator resolved to 5 elements\u001b[22m\n\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:22:42",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                      "column": 42,
+                      "line": 22
+                    },
+                    "snippet": "  20 |   await page.getByText(/Tìm thấy \\d+ công việc/).waitFor();\n  21 |   const filter = page.getByLabel('Lọc trạng thái');\n> 22 |   await expect(filter.locator('option')).toHaveText(['Tất cả trạng thái', NEW, 'Đang làm', 'Đang review', 'Hoàn thành']);\n     |                                          ^\n  23 |   expect(await bodyHas(page, OLD)).toBe(false);\n  24 |   await filter.selectOption({ label: NEW });\n  25 |   await expect(page).toHaveURL(/status=todo/);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                        "column": 42,
+                        "line": 22
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Lọc trạng thái').locator('option')\nTimeout: 5000ms\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Array [\u001b[22m\n\u001b[2m    \"Tất cả trạng thái\",\u001b[22m\n\u001b[32m-   \"Mới\",\u001b[39m\n\u001b[31m+   \"Cần làm\",\u001b[39m\n\u001b[2m    \"Đang làm\",\u001b[22m\n\u001b[2m    \"Đang review\",\u001b[22m\n\u001b[2m    \"Hoàn thành\",\u001b[22m\n\u001b[2m  ]\u001b[22m\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByLabel('Lọc trạng thái').locator('option') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Lọc trạng thái').locator('option')\u001b[22m\n\u001b[2m    14 × locator resolved to 5 elements\u001b[22m\n\n\n  20 |   await page.getByText(/Tìm thấy \\d+ công việc/).waitFor();\n  21 |   const filter = page.getByLabel('Lọc trạng thái');\n> 22 |   await expect(filter.locator('option')).toHaveText(['Tất cả trạng thái', NEW, 'Đang làm', 'Đang review', 'Hoàn thành']);\n     |                                          ^\n  23 |   expect(await bodyHas(page, OLD)).toBe(false);\n  24 |   await filter.selectOption({ label: NEW });\n  25 |   await expect(page).toHaveURL(/status=todo/);\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:22:42"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:44.085Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-02-tasks-filter--ebcaa-ới-and-filters-todo-K2-K11-/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-02-tasks-filter--ebcaa-ới-and-filters-todo-K2-K11-/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-02-tasks-filter--ebcaa-ới-and-filters-todo-K2-K11-/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                    "column": 42,
+                    "line": 22
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-df772d260e16b63061f6",
+          "file": "label.spec.ts",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "title": "E2E-03 task detail select shows Mới (K3)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 5417,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('form').first().locator('select').nth(2).locator('option')\nTimeout: 5000ms\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Array [\u001b[22m\n\u001b[32m-   \"Mới\",\u001b[39m\n\u001b[31m+   \"Cần làm\",\u001b[39m\n\u001b[2m    \"Đang làm\",\u001b[22m\n\u001b[2m    \"Đang review\",\u001b[22m\n\u001b[2m    \"Hoàn thành\",\u001b[22m\n\u001b[2m  ]\u001b[22m\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('form').first().locator('select').nth(2).locator('option') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('form').first().locator('select').nth(2).locator('option')\u001b[22m\n\u001b[2m    14 × locator resolved to 4 elements\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('form').first().locator('select').nth(2).locator('option')\nTimeout: 5000ms\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Array [\u001b[22m\n\u001b[32m-   \"Mới\",\u001b[39m\n\u001b[31m+   \"Cần làm\",\u001b[39m\n\u001b[2m    \"Đang làm\",\u001b[22m\n\u001b[2m    \"Đang review\",\u001b[22m\n\u001b[2m    \"Hoàn thành\",\u001b[22m\n\u001b[2m  ]\u001b[22m\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('form').first().locator('select').nth(2).locator('option') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('form').first().locator('select').nth(2).locator('option')\u001b[22m\n\u001b[2m    14 × locator resolved to 4 elements\u001b[22m\n\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:38:42",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                      "column": 42,
+                      "line": 38
+                    },
+                    "snippet": "  36 |   const form = page.locator('form').first();\n  37 |   const status = form.locator('select').nth(2);\n> 38 |   await expect(status.locator('option')).toHaveText([NEW, 'Đang làm', 'Đang review', 'Hoàn thành']);\n     |                                          ^\n  39 |   expect(await bodyHas(page, OLD)).toBe(false);\n  40 | });\n  41 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                        "column": 42,
+                        "line": 38
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('form').first().locator('select').nth(2).locator('option')\nTimeout: 5000ms\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Array [\u001b[22m\n\u001b[32m-   \"Mới\",\u001b[39m\n\u001b[31m+   \"Cần làm\",\u001b[39m\n\u001b[2m    \"Đang làm\",\u001b[22m\n\u001b[2m    \"Đang review\",\u001b[22m\n\u001b[2m    \"Hoàn thành\",\u001b[22m\n\u001b[2m  ]\u001b[22m\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('form').first().locator('select').nth(2).locator('option') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('form').first().locator('select').nth(2).locator('option')\u001b[22m\n\u001b[2m    14 × locator resolved to 4 elements\u001b[22m\n\n\n  36 |   const form = page.locator('form').first();\n  37 |   const status = form.locator('select').nth(2);\n> 38 |   await expect(status.locator('option')).toHaveText([NEW, 'Đang làm', 'Đang review', 'Hoàn thành']);\n     |                                          ^\n  39 |   expect(await bodyHas(page, OLD)).toBe(false);\n  40 | });\n  41 |\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:38:42"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:50.044Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-03-task-detail-select-shows-Mới-K3-/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-03-task-detail-select-shows-Mới-K3-/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-03-task-detail-select-shows-Mới-K3-/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                    "column": 42,
+                    "line": 38
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-a541af905d98638aa692",
+          "file": "label.spec.ts",
+          "line": 33,
+          "column": 1
+        },
+        {
+          "title": "E2E-04 drawer select shows Mới (K4, K9)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 5717,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('dialog').getByText('Cần làm')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('dialog').getByText('Cần làm') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog').getByText('Cần làm')\u001b[22m\n\u001b[2m    14 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('dialog').getByText('Cần làm')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('dialog').getByText('Cần làm') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog').getByText('Cần làm')\u001b[22m\n\u001b[2m    14 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:47:39",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                      "column": 39,
+                      "line": 47
+                    },
+                    "snippet": "  45 |   const drawer = page.getByRole('dialog');\n  46 |   await drawer.waitFor();\n> 47 |   await expect(drawer.getByText(OLD)).toHaveCount(0);\n     |                                       ^\n  48 |   await expect(drawer.locator('select').first().locator('option').first()).toHaveText(NEW);\n  49 | });\n  50 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                        "column": 39,
+                        "line": 47
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('dialog').getByText('Cần làm')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('dialog').getByText('Cần làm') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog').getByText('Cần làm')\u001b[22m\n\u001b[2m    14 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n\n  45 |   const drawer = page.getByRole('dialog');\n  46 |   await drawer.waitFor();\n> 47 |   await expect(drawer.getByText(OLD)).toHaveCount(0);\n     |                                       ^\n  48 |   await expect(drawer.locator('select').first().locator('option').first()).toHaveText(NEW);\n  49 | });\n  50 |\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:47:39"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:27:55.997Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-04-drawer-select-shows-Mới-K4-K9-/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-04-drawer-select-shows-Mới-K4-K9-/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-04-drawer-select-shows-Mới-K4-K9-/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                    "column": 39,
+                    "line": 47
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-0487b9d547d386cbc347",
+          "file": "label.spec.ts",
+          "line": 42,
+          "column": 1
+        },
+        {
+          "title": "E2E-05 quick create select shows Mới (K5)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 5528,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('dialog').locator('select').nth(2).locator('option').first()\nExpected: \u001b[32m\"Mới\"\u001b[39m\nReceived: \u001b[31m\"Cần làm\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('dialog').locator('select').nth(2).locator('option').first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog').locator('select').nth(2).locator('option').first()\u001b[22m\n\u001b[2m    14 × locator resolved to <option value=\"todo\">Cần làm</option>\u001b[22m\n\u001b[2m       - unexpected value \"Cần làm\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('dialog').locator('select').nth(2).locator('option').first()\nExpected: \u001b[32m\"Mới\"\u001b[39m\nReceived: \u001b[31m\"Cần làm\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('dialog').locator('select').nth(2).locator('option').first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog').locator('select').nth(2).locator('option').first()\u001b[22m\n\u001b[2m    14 × locator resolved to <option value=\"todo\">Cần làm</option>\u001b[22m\n\u001b[2m       - unexpected value \"Cần làm\"\u001b[22m\n\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:57:50",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                      "column": 50,
+                      "line": 57
+                    },
+                    "snippet": "  55 |   await dialog.waitFor();\n  56 |   const status = dialog.locator('select').nth(2);\n> 57 |   await expect(status.locator('option').first()).toHaveText(NEW);\n     |                                                  ^\n  58 |   await expect(dialog.getByText(OLD)).toHaveCount(0);\n  59 | });\n  60 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                        "column": 50,
+                        "line": 57
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('dialog').locator('select').nth(2).locator('option').first()\nExpected: \u001b[32m\"Mới\"\u001b[39m\nReceived: \u001b[31m\"Cần làm\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('dialog').locator('select').nth(2).locator('option').first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog').locator('select').nth(2).locator('option').first()\u001b[22m\n\u001b[2m    14 × locator resolved to <option value=\"todo\">Cần làm</option>\u001b[22m\n\u001b[2m       - unexpected value \"Cần làm\"\u001b[22m\n\n\n  55 |   await dialog.waitFor();\n  56 |   const status = dialog.locator('select').nth(2);\n> 57 |   await expect(status.locator('option').first()).toHaveText(NEW);\n     |                                                  ^\n  58 |   await expect(dialog.getByText(OLD)).toHaveCount(0);\n  59 | });\n  60 |\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:57:50"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:28:02.299Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-05-quick-create-select-shows-Mới-K5-/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-05-quick-create-select-shows-Mới-K5-/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-05-quick-create-select-shows-Mới-K5-/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                    "column": 50,
+                    "line": 57
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-1fbd48aa8d50aff0a0ae",
+          "file": "label.spec.ts",
+          "line": 51,
+          "column": 1
+        },
+        {
+          "title": "E2E-06 dashboard chart labels Mới (K6, K9)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 443,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"Mới\"\u001b[39m\nReceived string:    \u001b[31m\"PulseBoard·\u001b[39m\n\u001b[31mFE Review Workspace·\u001b[39m\n\u001b[31mTổng quan\u001b[39m\n\u001b[31mDự án\u001b[39m\n\u001b[31mCông việc\u001b[39m\n\u001b[31mCài đặt & FE Map\u001b[39m\n\u001b[31mSQLite Local DB·\u001b[39m\n\u001b[31mNext.js 16 • Route Handlers • better-sqlite3·\u001b[39m\n\u001b[31mTìm dự án, công việc...\u001b[39m\n\u001b[31mCtrl K\u001b[39m\n\u001b[31mTạo task\u001b[39m\n\u001b[31mTổng quan Workspace·\u001b[39m\n\u001b[31mTheo dõi tiến độ dự án, phân bổ công việc và lịch sử thay đổi trực tiếp từ SQLite.·\u001b[39m\n\u001b[31mLàm mới\u001b[39m\n\u001b[31mTổng công việc·\u001b[39m\n\u001b[31m14·\u001b[39m\n\u001b[31mTrên 4 dự án (3 đang chạy)·\u001b[39m\n\u001b[31mĐang thực hiện·\u001b[39m\n\u001b[31m3·\u001b[39m\n\u001b[31mXem danh sách đang làm →·\u001b[39m\n\u001b[31mTỉ lệ hoàn thành·\u001b[39m\n\u001b[31m29%·\u001b[39m\n\u001b[31m4/14 công việc đã xong·\u001b[39m\n\u001b[31mQuá hạn·\u001b[39m\n\u001b[31m1·\u001b[39m\n\u001b[31mCần ưu tiên xử lý ngay·\u001b[39m\n\u001b[31mPhân bổ theo trạng thái·\u001b[39m\n\u001b[31mNhấn vào từng trạng thái để lọc danh sách công việc·\u001b[39m\n\u001b[31m14\u001b[39m\n\u001b[31mTổng task\u001b[39m\n\u001b[31mCần làm\u001b[39m\n\u001b[31m4 (29%)\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31m3 (21%)\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31m3 (21%)\u001b[39m\n\u001b[31mHoàn thành\u001b[39m\n\u001b[31m4 (29%)\u001b[39m\n\u001b[31mMức độ ưu tiên·\u001b[39m\n\u001b[31mPhân loại khối lượng công việc theo độ khẩn cấp·\u001b[39m\n\u001b[31mKhẩn cấp\u001b[39m\n\u001b[31m3 task (21%)\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31m5 task (36%)\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31m5 task (36%)\u001b[39m\n\u001b[31mThấp\u001b[39m\n\u001b[31m1 task (7%)\u001b[39m\n\u001b[31mTiến độ theo dự án\u001b[39m\n\u001b[31mXem tất cả\u001b[39m\n\u001b[31mDS\u001b[39m\n\u001b[31mDesign System v2\u001b[39m\n\u001b[31mĐang chạy\u001b[39m\n\u001b[31m1/4 hoàn thành\u001b[39m\n\u001b[31m25%\u001b[39m\n\u001b[31mPERF\u001b[39m\n\u001b[31mTối ưu Core Web Vitals\u001b[39m\n\u001b[31mĐang chạy\u001b[39m\n\u001b[31m1/4 hoàn thành\u001b[39m\n\u001b[31m25%\u001b[39m\n\u001b[31mAUTH\u001b[39m\n\u001b[31mLuồng Auth & Security\u001b[39m\n\u001b[31mĐang chạy\u001b[39m\n\u001b[31m1/4 hoàn thành\u001b[39m\n\u001b[31m25%\u001b[39m\n\u001b[31mDOCS\u001b[39m\n\u001b[31mTài liệu & Testing\u001b[39m\n\u001b[31mTạm dừng\u001b[39m\n\u001b[31m1/2 hoàn thành\u001b[39m\n\u001b[31m50%\u001b[39m\n\u001b[31mSắp đến hạn & Quá hạn\u001b[39m\n\u001b[31mXem tất cả →\u001b[39m\n\u001b[31mPERF\u001b[39m\n\u001b[31mSửa lỗi CLS nhảy layout khi load bảng công việc\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31mKhẩn cấp\u001b[39m\n\u001b[31mQuá hạn: 09/12/2026\u001b[39m\n\u001b[31mAUTH\u001b[39m\n\u001b[31mKhắc phục lỗi race condition khi gõ search nhanh\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31mKhẩn cấp\u001b[39m\n\u001b[31mHạn: 10/12/2026\u001b[39m\n\u001b[31mDS\u001b[39m\n\u001b[31mXây dựng Modal & Drawer hỗ trợ Focus Trap và Escape\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mHạn: 11/12/2026\u001b[39m\n\u001b[31mPERF\u001b[39m\n\u001b[31mTách Client Islands để giữ Server Components nhẹ\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31mHạn: 12/12/2026\u001b[39m\n\u001b[31mDS\u001b[39m\n\u001b[31mBổ sung Command Palette (Ctrl + K) tìm kiếm nhanh\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31mHạn: 13/12/2026\u001b[39m\n\u001b[31mAUTH\u001b[39m\n\u001b[31mTriển khai Optimistic UI & Rollback trên Kanban\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mHạn: 14/12/2026\u001b[39m\n\u001b[31mHoạt động gần đây·\u001b[39m\n\u001b[31mChuyển \\\"Triển khai Optimistic UI & Rollback trên Kanban\\\" sang Đang review·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mQuốc Bảo bình luận về task \\\"Sửa lỗi CLS nhảy layout khi load bảng công việc\\\"·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mHoàn thành task \\\"Tối ưu Query SQLite tránh N+1 khi hydrate tasks\\\"·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mHoàn thành task \\\"Thiết kế Token màu & Dark Mode không FOUC\\\"·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mKhởi tạo dự án Tối ưu Core Web Vitals (PERF)·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mKhởi tạo dự án Design System v2 (DS)·\u001b[39m\n\u001b[31m10/12 09:26\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"Mới\"\u001b[39m\nReceived string:    \u001b[31m\"PulseBoard·\u001b[39m\n\u001b[31mFE Review Workspace·\u001b[39m\n\u001b[31mTổng quan\u001b[39m\n\u001b[31mDự án\u001b[39m\n\u001b[31mCông việc\u001b[39m\n\u001b[31mCài đặt & FE Map\u001b[39m\n\u001b[31mSQLite Local DB·\u001b[39m\n\u001b[31mNext.js 16 • Route Handlers • better-sqlite3·\u001b[39m\n\u001b[31mTìm dự án, công việc...\u001b[39m\n\u001b[31mCtrl K\u001b[39m\n\u001b[31mTạo task\u001b[39m\n\u001b[31mTổng quan Workspace·\u001b[39m\n\u001b[31mTheo dõi tiến độ dự án, phân bổ công việc và lịch sử thay đổi trực tiếp từ SQLite.·\u001b[39m\n\u001b[31mLàm mới\u001b[39m\n\u001b[31mTổng công việc·\u001b[39m\n\u001b[31m14·\u001b[39m\n\u001b[31mTrên 4 dự án (3 đang chạy)·\u001b[39m\n\u001b[31mĐang thực hiện·\u001b[39m\n\u001b[31m3·\u001b[39m\n\u001b[31mXem danh sách đang làm →·\u001b[39m\n\u001b[31mTỉ lệ hoàn thành·\u001b[39m\n\u001b[31m29%·\u001b[39m\n\u001b[31m4/14 công việc đã xong·\u001b[39m\n\u001b[31mQuá hạn·\u001b[39m\n\u001b[31m1·\u001b[39m\n\u001b[31mCần ưu tiên xử lý ngay·\u001b[39m\n\u001b[31mPhân bổ theo trạng thái·\u001b[39m\n\u001b[31mNhấn vào từng trạng thái để lọc danh sách công việc·\u001b[39m\n\u001b[31m14\u001b[39m\n\u001b[31mTổng task\u001b[39m\n\u001b[31mCần làm\u001b[39m\n\u001b[31m4 (29%)\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31m3 (21%)\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31m3 (21%)\u001b[39m\n\u001b[31mHoàn thành\u001b[39m\n\u001b[31m4 (29%)\u001b[39m\n\u001b[31mMức độ ưu tiên·\u001b[39m\n\u001b[31mPhân loại khối lượng công việc theo độ khẩn cấp·\u001b[39m\n\u001b[31mKhẩn cấp\u001b[39m\n\u001b[31m3 task (21%)\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31m5 task (36%)\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31m5 task (36%)\u001b[39m\n\u001b[31mThấp\u001b[39m\n\u001b[31m1 task (7%)\u001b[39m\n\u001b[31mTiến độ theo dự án\u001b[39m\n\u001b[31mXem tất cả\u001b[39m\n\u001b[31mDS\u001b[39m\n\u001b[31mDesign System v2\u001b[39m\n\u001b[31mĐang chạy\u001b[39m\n\u001b[31m1/4 hoàn thành\u001b[39m\n\u001b[31m25%\u001b[39m\n\u001b[31mPERF\u001b[39m\n\u001b[31mTối ưu Core Web Vitals\u001b[39m\n\u001b[31mĐang chạy\u001b[39m\n\u001b[31m1/4 hoàn thành\u001b[39m\n\u001b[31m25%\u001b[39m\n\u001b[31mAUTH\u001b[39m\n\u001b[31mLuồng Auth & Security\u001b[39m\n\u001b[31mĐang chạy\u001b[39m\n\u001b[31m1/4 hoàn thành\u001b[39m\n\u001b[31m25%\u001b[39m\n\u001b[31mDOCS\u001b[39m\n\u001b[31mTài liệu & Testing\u001b[39m\n\u001b[31mTạm dừng\u001b[39m\n\u001b[31m1/2 hoàn thành\u001b[39m\n\u001b[31m50%\u001b[39m\n\u001b[31mSắp đến hạn & Quá hạn\u001b[39m\n\u001b[31mXem tất cả →\u001b[39m\n\u001b[31mPERF\u001b[39m\n\u001b[31mSửa lỗi CLS nhảy layout khi load bảng công việc\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31mKhẩn cấp\u001b[39m\n\u001b[31mQuá hạn: 09/12/2026\u001b[39m\n\u001b[31mAUTH\u001b[39m\n\u001b[31mKhắc phục lỗi race condition khi gõ search nhanh\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31mKhẩn cấp\u001b[39m\n\u001b[31mHạn: 10/12/2026\u001b[39m\n\u001b[31mDS\u001b[39m\n\u001b[31mXây dựng Modal & Drawer hỗ trợ Focus Trap và Escape\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mHạn: 11/12/2026\u001b[39m\n\u001b[31mPERF\u001b[39m\n\u001b[31mTách Client Islands để giữ Server Components nhẹ\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31mHạn: 12/12/2026\u001b[39m\n\u001b[31mDS\u001b[39m\n\u001b[31mBổ sung Command Palette (Ctrl + K) tìm kiếm nhanh\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31mHạn: 13/12/2026\u001b[39m\n\u001b[31mAUTH\u001b[39m\n\u001b[31mTriển khai Optimistic UI & Rollback trên Kanban\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mHạn: 14/12/2026\u001b[39m\n\u001b[31mHoạt động gần đây·\u001b[39m\n\u001b[31mChuyển \\\"Triển khai Optimistic UI & Rollback trên Kanban\\\" sang Đang review·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mQuốc Bảo bình luận về task \\\"Sửa lỗi CLS nhảy layout khi load bảng công việc\\\"·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mHoàn thành task \\\"Tối ưu Query SQLite tránh N+1 khi hydrate tasks\\\"·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mHoàn thành task \\\"Thiết kế Token màu & Dark Mode không FOUC\\\"·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mKhởi tạo dự án Tối ưu Core Web Vitals (PERF)·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mKhởi tạo dự án Design System v2 (DS)·\u001b[39m\n\u001b[31m10/12 09:26\"\u001b[39m\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:65:16",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                      "column": 16,
+                      "line": 65
+                    },
+                    "snippet": "  63 |   await page.getByText('Phân bổ theo trạng thái').waitFor();\n  64 |   const body = await page.locator('body').innerText();\n> 65 |   expect(body).toContain(NEW);\n     |                ^\n  66 |   expect(body).not.toContain(OLD);\n  67 | });\n  68 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                        "column": 16,
+                        "line": 65
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"Mới\"\u001b[39m\nReceived string:    \u001b[31m\"PulseBoard·\u001b[39m\n\u001b[31mFE Review Workspace·\u001b[39m\n\u001b[31mTổng quan\u001b[39m\n\u001b[31mDự án\u001b[39m\n\u001b[31mCông việc\u001b[39m\n\u001b[31mCài đặt & FE Map\u001b[39m\n\u001b[31mSQLite Local DB·\u001b[39m\n\u001b[31mNext.js 16 • Route Handlers • better-sqlite3·\u001b[39m\n\u001b[31mTìm dự án, công việc...\u001b[39m\n\u001b[31mCtrl K\u001b[39m\n\u001b[31mTạo task\u001b[39m\n\u001b[31mTổng quan Workspace·\u001b[39m\n\u001b[31mTheo dõi tiến độ dự án, phân bổ công việc và lịch sử thay đổi trực tiếp từ SQLite.·\u001b[39m\n\u001b[31mLàm mới\u001b[39m\n\u001b[31mTổng công việc·\u001b[39m\n\u001b[31m14·\u001b[39m\n\u001b[31mTrên 4 dự án (3 đang chạy)·\u001b[39m\n\u001b[31mĐang thực hiện·\u001b[39m\n\u001b[31m3·\u001b[39m\n\u001b[31mXem danh sách đang làm →·\u001b[39m\n\u001b[31mTỉ lệ hoàn thành·\u001b[39m\n\u001b[31m29%·\u001b[39m\n\u001b[31m4/14 công việc đã xong·\u001b[39m\n\u001b[31mQuá hạn·\u001b[39m\n\u001b[31m1·\u001b[39m\n\u001b[31mCần ưu tiên xử lý ngay·\u001b[39m\n\u001b[31mPhân bổ theo trạng thái·\u001b[39m\n\u001b[31mNhấn vào từng trạng thái để lọc danh sách công việc·\u001b[39m\n\u001b[31m14\u001b[39m\n\u001b[31mTổng task\u001b[39m\n\u001b[31mCần làm\u001b[39m\n\u001b[31m4 (29%)\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31m3 (21%)\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31m3 (21%)\u001b[39m\n\u001b[31mHoàn thành\u001b[39m\n\u001b[31m4 (29%)\u001b[39m\n\u001b[31mMức độ ưu tiên·\u001b[39m\n\u001b[31mPhân loại khối lượng công việc theo độ khẩn cấp·\u001b[39m\n\u001b[31mKhẩn cấp\u001b[39m\n\u001b[31m3 task (21%)\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31m5 task (36%)\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31m5 task (36%)\u001b[39m\n\u001b[31mThấp\u001b[39m\n\u001b[31m1 task (7%)\u001b[39m\n\u001b[31mTiến độ theo dự án\u001b[39m\n\u001b[31mXem tất cả\u001b[39m\n\u001b[31mDS\u001b[39m\n\u001b[31mDesign System v2\u001b[39m\n\u001b[31mĐang chạy\u001b[39m\n\u001b[31m1/4 hoàn thành\u001b[39m\n\u001b[31m25%\u001b[39m\n\u001b[31mPERF\u001b[39m\n\u001b[31mTối ưu Core Web Vitals\u001b[39m\n\u001b[31mĐang chạy\u001b[39m\n\u001b[31m1/4 hoàn thành\u001b[39m\n\u001b[31m25%\u001b[39m\n\u001b[31mAUTH\u001b[39m\n\u001b[31mLuồng Auth & Security\u001b[39m\n\u001b[31mĐang chạy\u001b[39m\n\u001b[31m1/4 hoàn thành\u001b[39m\n\u001b[31m25%\u001b[39m\n\u001b[31mDOCS\u001b[39m\n\u001b[31mTài liệu & Testing\u001b[39m\n\u001b[31mTạm dừng\u001b[39m\n\u001b[31m1/2 hoàn thành\u001b[39m\n\u001b[31m50%\u001b[39m\n\u001b[31mSắp đến hạn & Quá hạn\u001b[39m\n\u001b[31mXem tất cả →\u001b[39m\n\u001b[31mPERF\u001b[39m\n\u001b[31mSửa lỗi CLS nhảy layout khi load bảng công việc\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31mKhẩn cấp\u001b[39m\n\u001b[31mQuá hạn: 09/12/2026\u001b[39m\n\u001b[31mAUTH\u001b[39m\n\u001b[31mKhắc phục lỗi race condition khi gõ search nhanh\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31mKhẩn cấp\u001b[39m\n\u001b[31mHạn: 10/12/2026\u001b[39m\n\u001b[31mDS\u001b[39m\n\u001b[31mXây dựng Modal & Drawer hỗ trợ Focus Trap và Escape\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mHạn: 11/12/2026\u001b[39m\n\u001b[31mPERF\u001b[39m\n\u001b[31mTách Client Islands để giữ Server Components nhẹ\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31mHạn: 12/12/2026\u001b[39m\n\u001b[31mDS\u001b[39m\n\u001b[31mBổ sung Command Palette (Ctrl + K) tìm kiếm nhanh\u001b[39m\n\u001b[31mĐang làm\u001b[39m\n\u001b[31mTrung bình\u001b[39m\n\u001b[31mHạn: 13/12/2026\u001b[39m\n\u001b[31mAUTH\u001b[39m\n\u001b[31mTriển khai Optimistic UI & Rollback trên Kanban\u001b[39m\n\u001b[31mĐang review\u001b[39m\n\u001b[31mCao\u001b[39m\n\u001b[31mHạn: 14/12/2026\u001b[39m\n\u001b[31mHoạt động gần đây·\u001b[39m\n\u001b[31mChuyển \\\"Triển khai Optimistic UI & Rollback trên Kanban\\\" sang Đang review·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mQuốc Bảo bình luận về task \\\"Sửa lỗi CLS nhảy layout khi load bảng công việc\\\"·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mHoàn thành task \\\"Tối ưu Query SQLite tránh N+1 khi hydrate tasks\\\"·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mHoàn thành task \\\"Thiết kế Token màu & Dark Mode không FOUC\\\"·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mKhởi tạo dự án Tối ưu Core Web Vitals (PERF)·\u001b[39m\n\u001b[31m10/12 09:26·\u001b[39m\n\u001b[31mKhởi tạo dự án Design System v2 (DS)·\u001b[39m\n\u001b[31m10/12 09:26\"\u001b[39m\n\n  63 |   await page.getByText('Phân bổ theo trạng thái').waitFor();\n  64 |   const body = await page.locator('body').innerText();\n> 65 |   expect(body).toContain(NEW);\n     |                ^\n  66 |   expect(body).not.toContain(OLD);\n  67 | });\n  68 |\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:65:16"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:28:08.412Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-06-dashboard-chart-labels-Mới-K6-K9-/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-06-dashboard-chart-labels-Mới-K6-K9-/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-06-dashboard-chart-labels-Mới-K6-K9-/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                    "column": 16,
+                    "line": 65
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-dcd5a58d5b39eacd2458",
+          "file": "label.spec.ts",
+          "line": 61,
+          "column": 1
+        },
+        {
+          "title": "E2E-07 command palette badges show Mới (K7)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 6727,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('dialog').getByText('Mới').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('dialog').getByText('Mới').first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog').getByText('Mới').first()\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('dialog').getByText('Mới').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('dialog').getByText('Mới').first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog').getByText('Mới').first()\u001b[22m\n\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:76:47",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                      "column": 47,
+                      "line": 76
+                    },
+                    "snippet": "  74 |   await dialog.waitFor();\n  75 |   await page.waitForTimeout(1200);\n> 76 |   await expect(dialog.getByText(NEW).first()).toBeVisible();\n     |                                               ^\n  77 |   await expect(dialog.getByText(OLD)).toHaveCount(0);\n  78 | });\n  79 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                        "column": 47,
+                        "line": 76
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('dialog').getByText('Mới').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('dialog').getByText('Mới').first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('dialog').getByText('Mới').first()\u001b[22m\n\n\n  74 |   await dialog.waitFor();\n  75 |   await page.waitForTimeout(1200);\n> 76 |   await expect(dialog.getByText(NEW).first()).toBeVisible();\n     |                                               ^\n  77 |   await expect(dialog.getByText(OLD)).toHaveCount(0);\n  78 | });\n  79 |\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:76:47"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:28:09.412Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-07-command-palette-badges-show-Mới-K7-/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-07-command-palette-badges-show-Mới-K7-/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-07-command-palette-badges-show-Mới-K7-/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                    "column": 47,
+                    "line": 76
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-8309cca0e6d310758229",
+          "file": "label.spec.ts",
+          "line": 69,
+          "column": 1
+        },
+        {
+          "title": "E2E-08 status change writes Mới to toast and activity log (K8, W1)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 5550,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText(/sang Mới/).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText(/sang Mới/).first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/sang Mới/).first()\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText(/sang Mới/).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText(/sang Mới/).first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/sang Mới/).first()\u001b[22m\n\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:86:52",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                      "column": 52,
+                      "line": 86
+                    },
+                    "snippet": "  84 |   await form.locator('select').nth(2).selectOption('todo');\n  85 |   await form.getByRole('button', { name: 'Lưu thay đổi' }).click();\n> 86 |   await expect(page.getByText(/sang Mới/).first()).toBeVisible();\n     |                                                    ^\n  87 |   await page.goto('/');\n  88 |   await page.getByText('Hoạt động gần đây').waitFor();\n  89 |   const body = await page.locator('body').innerText();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                        "column": 52,
+                        "line": 86
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText(/sang Mới/).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText(/sang Mới/).first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByText(/sang Mới/).first()\u001b[22m\n\n\n  84 |   await form.locator('select').nth(2).selectOption('todo');\n  85 |   await form.getByRole('button', { name: 'Lưu thay đổi' }).click();\n> 86 |   await expect(page.getByText(/sang Mới/).first()).toBeVisible();\n     |                                                    ^\n  87 |   await page.goto('/');\n  88 |   await page.getByText('Hoạt động gần đây').waitFor();\n  89 |   const body = await page.locator('body').innerText();\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:86:52"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:28:16.693Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-08-status-change-7ad0b-ast-and-activity-log-K8-W1-/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-08-status-change-7ad0b-ast-and-activity-log-K8-W1-/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-08-status-change-7ad0b-ast-and-activity-log-K8-W1-/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                    "column": 52,
+                    "line": 86
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-b78dee9a53d702dffe32",
+          "file": "label.spec.ts",
+          "line": 80,
+          "column": 1
+        },
+        {
+          "title": "E2E-09 other status labels unchanged (K10)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 375,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:28:22.817Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-cce48f8308a026390a30",
+          "file": "label.spec.ts",
+          "line": 94,
+          "column": 1
+        },
+        {
+          "title": "E2E-10 API still stores todo key (K12)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 32,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:28:23.293Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-b9dd8687f7fca987dec4",
+          "file": "label.spec.ts",
+          "line": 101,
+          "column": 1
+        },
+        {
+          "title": "E2E-11 bulk route writes Mới activity label (W2)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 31,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"sang \\\"Mới\\\"\"\u001b[39m\nReceived string:    \u001b[31m\"Cập nhật hàng loạt 1 công việc sang \\\"Cần làm\\\"\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"sang \\\"Mới\\\"\"\u001b[39m\nReceived string:    \u001b[31m\"Cập nhật hàng loạt 1 công việc sang \\\"Cần làm\\\"\"\u001b[39m\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:115:19",
+                    "location": {
+                      "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                      "column": 19,
+                      "line": 115
+                    },
+                    "snippet": "  113 |   const payload = await dash.json();\n  114 |   const summary = payload.recentActivities[0].summary;\n> 115 |   expect(summary).toContain('sang \"Mới\"');\n      |                   ^\n  116 | });\n  117 |\n  118 | test('E2E-12 board has no horizontal overflow at 375px (responsive)', async ({ page }) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                        "column": 19,
+                        "line": 115
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"sang \\\"Mới\\\"\"\u001b[39m\nReceived string:    \u001b[31m\"Cập nhật hàng loạt 1 công việc sang \\\"Cần làm\\\"\"\u001b[39m\n\n  113 |   const payload = await dash.json();\n  114 |   const summary = payload.recentActivities[0].summary;\n> 115 |   expect(summary).toContain('sang \"Mới\"');\n      |                   ^\n  116 | });\n  117 |\n  118 | test('E2E-12 board has no horizontal overflow at 375px (responsive)', async ({ page }) => {\n    at /tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts:115:19"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:28:23.339Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-11-bulk-route-writes-Mới-activity-label-W2-/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results/label-E2E-11-bulk-route-writes-Mới-activity-label-W2-/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/tests/label.spec.ts",
+                    "column": 19,
+                    "line": 115
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-eb51a699dca7add19c43",
+          "file": "label.spec.ts",
+          "line": 109,
+          "column": 1
+        },
+        {
+          "title": "E2E-12 board has no horizontal overflow at 375px (responsive)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 15000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 9,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 320,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:28:23.792Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59b45784f077b2385b6d-cfc3c4eaf556705e95d7",
+          "file": "label.spec.ts",
+          "line": 118,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T09:27:42.716Z",
+    "duration": 41531.304,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 9,
+    "flaky": 0
+  }
+}

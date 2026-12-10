@@ -1,0 +1,192 @@
+{
+  "config": {
+    "argv": [
+      "/home/user/.nvm/versions/node/v24.18.0/bin/node",
+      "/tmp/opencode/bench-v2/runs/perf/node_modules/.bin/playwright",
+      "test",
+      "perf.spec.ts",
+      "--grep",
+      "E2E-02|E2E-05",
+      "--reporter=list,json,html",
+      "--trace=retain-on-failure",
+      "--output=/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/head-retry2/test-results"
+    ],
+    "configFile": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/playwright.config.ts",
+    "rootDir": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/head-retry2/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.spec\\.ts/"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light/head-retry2/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light",
+        "snapshotDir": "/tmp/opencode/bench-v2/runs/perf/.runtime-e2e/perf/light",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://localhost:3202",
+          "actionTimeout": 15000,
+          "navigationTimeout": 60000,
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ],
+      [
+        "html"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "perf.spec.ts",
+      "file": "perf.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "E2E-02 số theo nhãn đúng và tăng sau khi tạo task có nhãn",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 812,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:24:14.718Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "displayed-vs-expected",
+                      "contentType": "application/json",
+                      "body": "ewogICJkaXNwbGF5ZWQiOiB7CiAgICAiQVBJIjogMSwKICAgICJBY2Nlc3NpYmlsaXR5IjogMiwKICAgICJCdWciOiAxLAogICAgIlBlcmZvcm1hbmNlIjogMCwKICAgICJUZXN0aW5nIjogMCwKICAgICJVSS9VWCI6IDQKICB9LAogICJhZnRlciI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiQWNjZXNzaWJpbGl0eSIsCiAgICAgICJjb3VudCI6IDIKICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIkFQSSIsCiAgICAgICJjb3VudCI6IDEKICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIkJ1ZyIsCiAgICAgICJjb3VudCI6IDEKICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlBlcmZvcm1hbmNlIiwKICAgICAgImNvdW50IjogMAogICAgfSwKICAgIHsKICAgICAgIm5hbWUiOiAiVGVzdGluZyIsCiAgICAgICJjb3VudCI6IDAKICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlVJL1VYIiwKICAgICAgImNvdW50IjogNAogICAgfQogIF0KfQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "73ed389be8d3d6a89cdb-05b81be52b7829135dde",
+          "file": "perf.spec.ts",
+          "line": 30,
+          "column": 1
+        },
+        {
+          "title": "E2E-05 vùng nhãn không tràn ngang ở mobile 375px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 745,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T09:24:15.624Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "73ed389be8d3d6a89cdb-d2342d928a7c2e0a5bcf",
+          "file": "perf.spec.ts",
+          "line": 132,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T09:24:14.209Z",
+    "duration": 2207.74,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

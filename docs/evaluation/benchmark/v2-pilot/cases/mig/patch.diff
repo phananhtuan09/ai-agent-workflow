@@ -1,0 +1,109 @@
+diff --git a/src/app/api/tasks/[id]/route.ts b/src/app/api/tasks/[id]/route.ts
+index ec23e70..8a3a6af 100644
+--- a/src/app/api/tasks/[id]/route.ts
++++ b/src/app/api/tasks/[id]/route.ts
+@@ -127,6 +127,10 @@ export async function PATCH(request: Request, context: RouteContext) {
+       updates.push('description = ?');
+       values.push(input.description);
+     }
++    if (input.note !== undefined) {
++      updates.push('note = ?');
++      values.push(input.note);
++    }
+     if (input.status !== undefined) {
+       updates.push('status = ?');
+       values.push(input.status);
+diff --git a/src/app/api/tasks/route.ts b/src/app/api/tasks/route.ts
+index 6821b57..ad07b50 100644
+--- a/src/app/api/tasks/route.ts
++++ b/src/app/api/tasks/route.ts
+@@ -188,17 +188,19 @@ export async function POST(request: Request) {
+              assignee_id,
+              title,
+              description,
++             note,
+              status,
+              priority,
+              position,
+              due_date
+-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
++           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         )
+         .run(
+           input.projectId,
+           assigneeId,
+           input.title,
+           input.description,
++          input.note,
+           input.status,
+           input.priority,
+           nextPosition,
+diff --git a/src/lib/db.ts b/src/lib/db.ts
+index 4c637bc..374cc11 100644
+--- a/src/lib/db.ts
++++ b/src/lib/db.ts
+@@ -53,6 +53,7 @@ export interface TaskRow {
+   assignee_id: number | null;
+   title: string;
+   description: string;
++  note: string;
+   status: TaskStatus;
+   priority: TaskPriority;
+   position: number;
+@@ -120,6 +121,7 @@ function initializeSchema(db: Database.Database): void {
+       assignee_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
+       title TEXT NOT NULL,
+       description TEXT NOT NULL DEFAULT '',
++      note TEXT NOT NULL DEFAULT '',
+       status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'in_progress', 'in_review', 'done')),
+       priority TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high', 'urgent')),
+       position INTEGER NOT NULL DEFAULT 0,
+@@ -404,6 +406,7 @@ export function hydrateTasks(
+       assigneeId: task.assignee_id,
+       title: task.title,
+       description: task.description,
++      note: task.note,
+       status: task.status,
+       priority: task.priority,
+       position: task.position,
+diff --git a/src/lib/validation.ts b/src/lib/validation.ts
+index 3d63d0a..0d69ef0 100644
+--- a/src/lib/validation.ts
++++ b/src/lib/validation.ts
+@@ -104,6 +104,12 @@ export const createTaskSchema = z.object({
+     .max(4000, 'Mô tả tối đa 4000 ký tự')
+     .optional()
+     .default(''),
++  note: z
++    .string()
++    .trim()
++    .max(280, 'Ghi chú tối đa 280 ký tự')
++    .optional()
++    .default(''),
+   status: taskStatusEnum.optional().default('todo'),
+   priority: taskPriorityEnum.optional().default('medium'),
+   position: z.number().int().min(0).optional(),
+@@ -128,6 +134,11 @@ export const updateTaskSchema = z
+       .trim()
+       .max(4000, 'Mô tả tối đa 4000 ký tự')
+       .optional(),
++    note: z
++      .string()
++      .trim()
++      .max(280, 'Ghi chú tối đa 280 ký tự')
++      .optional(),
+     status: taskStatusEnum.optional(),
+     priority: taskPriorityEnum.optional(),
+     position: z.number().int().min(0).optional(),
+diff --git a/src/types/index.ts b/src/types/index.ts
+index 3ac5c46..a9f5cd5 100644
+--- a/src/types/index.ts
++++ b/src/types/index.ts
+@@ -85,6 +85,7 @@ export interface TaskWithRelations {
+   assigneeId: number | null;
+   title: string;
+   description: string;
++  note: string;
+   status: TaskStatus;
+   priority: TaskPriority;
+   position: number;

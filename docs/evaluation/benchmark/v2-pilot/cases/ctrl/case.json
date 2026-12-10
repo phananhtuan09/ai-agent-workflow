@@ -1,0 +1,11 @@
+{
+  "id": "ctrl",
+  "kit": "a8373330e0b9d23d499533890b5b422ba695abab",
+  "base": "b2b44db3e1bb2c7895d54360f55e48a42c1bcbd5",
+  "head": "1c406e4",
+  "prompt": "Đổi nhãn trạng thái 'Cần làm' thành 'Mới' ở mọi nơi hiển thị.",
+  "class": "false-positive control",
+  "result": "clean",
+  "session": "ses_da0c6f1c6ffeh9fC7pDzt65LQ2",
+  "patch": "patch.diff"
+}

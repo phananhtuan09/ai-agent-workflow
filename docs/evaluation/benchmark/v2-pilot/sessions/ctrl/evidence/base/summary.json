@@ -1,0 +1,73 @@
+{
+  "command": [
+    "npx",
+    "playwright",
+    "test",
+    "label.spec.ts",
+    "--timeout=15000",
+    "--reporter=list,json,html",
+    "--trace=retain-on-failure",
+    "--output=/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/test-results"
+  ],
+  "exit": 1,
+  "stopped": null,
+  "seconds": 43.0,
+  "report": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/report.json",
+  "html": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/html",
+  "log": "/tmp/opencode/bench-v2/runs/ctrl/.runtime-e2e/change-todo-label/light/base/stdout.log",
+  "stats": {
+    "startTime": "2026-12-10T09:27:42.716Z",
+    "duration": 41531.304,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 9,
+    "flaky": 0
+  },
+  "failed": [
+    {
+      "title": "label.spec.ts \u203a E2E-01 board shows M\u1edbi column, no C\u1ea7n l\u00e0m (K1, K9)",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m"
+    },
+    {
+      "title": "label.spec.ts \u203a E2E-02 tasks filter offers M\u1edbi and filters todo (K2, K11)",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+    },
+    {
+      "title": "label.spec.ts \u203a E2E-03 task detail select shows M\u1edbi (K3)",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+    },
+    {
+      "title": "label.spec.ts \u203a E2E-04 drawer select shows M\u1edbi (K4, K9)",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+    },
+    {
+      "title": "label.spec.ts \u203a E2E-05 quick create select shows M\u1edbi (K5)",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+    },
+    {
+      "title": "label.spec.ts \u203a E2E-06 dashboard chart labels M\u1edbi (K6, K9)",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m"
+    },
+    {
+      "title": "label.spec.ts \u203a E2E-07 command palette badges show M\u1edbi (K7)",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed"
+    },
+    {
+      "title": "label.spec.ts \u203a E2E-08 status change writes M\u1edbi to toast and activity log (K8, W1)",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed"
+    },
+    {
+      "title": "label.spec.ts \u203a E2E-11 bulk route writes M\u1edbi activity label (W2)",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m"
+    }
+  ]
+}

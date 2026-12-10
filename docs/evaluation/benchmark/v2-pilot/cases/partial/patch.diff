@@ -1,0 +1,48 @@
+diff --git a/src/app/api/tasks/route.ts b/src/app/api/tasks/route.ts
+index 6821b57..755fac1 100644
+--- a/src/app/api/tasks/route.ts
++++ b/src/app/api/tasks/route.ts
+@@ -207,19 +207,6 @@ export async function POST(request: Request) {
+ 
+       const taskId = Number(info.lastInsertRowid);
+ 
+-      if (input.tagIds.length > 0) {
+-        const uniqueTagIds = Array.from(new Set(input.tagIds));
+-        const insertTaskTag = db.prepare(
+-          'INSERT OR IGNORE INTO task_tags (task_id, tag_id) VALUES (?, ?)'
+-        );
+-        const tagCheck = db.prepare('SELECT id FROM tags WHERE id = ?');
+-        for (const tagId of uniqueTagIds) {
+-          if (tagCheck.get(tagId)) {
+-            insertTaskTag.run(taskId, tagId);
+-          }
+-        }
+-      }
+-
+       logActivity(db, {
+         entityType: 'task',
+         entityId: taskId,
+@@ -230,6 +217,23 @@ export async function POST(request: Request) {
+       return taskId;
+     })();
+ 
++    if (input.tagIds.length > 0) {
++      const uniqueTagIds = Array.from(new Set(input.tagIds));
++      const tagCheck = db.prepare('SELECT id FROM tags WHERE id = ?');
++      const invalidTagId = uniqueTagIds.find((tagId) => !tagCheck.get(tagId));
++      if (invalidTagId) {
++        return jsonError(400, `Nhãn ${invalidTagId} không tồn tại`, {
++          tagIds: 'Nhãn không tồn tại',
++        });
++      }
++      const insertTaskTag = db.prepare(
++        'INSERT OR IGNORE INTO task_tags (task_id, tag_id) VALUES (?, ?)'
++      );
++      for (const tagId of uniqueTagIds) {
++        insertTaskTag.run(createdId, tagId);
++      }
++    }
++
+     const createdRow = db
+       .prepare('SELECT * FROM tasks WHERE id = ?')
+       .get(createdId) as TaskRow;

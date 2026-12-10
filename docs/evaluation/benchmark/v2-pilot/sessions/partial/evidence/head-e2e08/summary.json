@@ -1,0 +1,33 @@
+{
+  "command": [
+    "npx",
+    "playwright",
+    "test",
+    "--grep",
+    "E2E-08",
+    "--reporter=list,json,html",
+    "--trace=retain-on-failure",
+    "--output=/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-e2e08/test-results"
+  ],
+  "exit": 1,
+  "stopped": null,
+  "seconds": 19.0,
+  "report": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-e2e08/report.json",
+  "html": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-e2e08/html",
+  "log": "/tmp/opencode/bench-v2/runs/partial/.runtime-e2e/bench-partial/light/head-e2e08/stdout.log",
+  "stats": {
+    "startTime": "2026-12-10T09:17:37.721Z",
+    "duration": 17350.113,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "failed": [
+    {
+      "title": "tasks-tags.spec.ts \u203a E2E-08 user sees the tag error and no task is stored \u2014 covers K1, K2",
+      "status": "unexpected",
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed"
+    }
+  ]
+}

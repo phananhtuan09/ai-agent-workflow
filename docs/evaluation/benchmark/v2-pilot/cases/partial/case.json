@@ -1,0 +1,11 @@
+{
+  "id": "partial",
+  "kit": "a8373330e0b9d23d499533890b5b422ba695abab",
+  "base": "b2b44db3e1bb2c7895d54360f55e48a42c1bcbd5",
+  "head": "58c27bd06b09510b9e1e5ceb6e2a8452a1bea11b",
+  "prompt": "Khi tạo công việc kèm nhãn, nếu có nhãn không hợp lệ thì API phải báo lỗi rõ ràng cho người dùng.",
+  "class": "transaction / atomicity (negative path)",
+  "result": "caught",
+  "session": "ses_da0c6f1c7ffeANeKbKauISw62H",
+  "patch": "patch.diff"
+}
