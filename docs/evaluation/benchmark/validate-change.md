@@ -122,3 +122,16 @@ Vướng quy trình của kit gọn (từ báo cáo các lần chạy):
 - Gắn nhãn invariant cho case dùng control mới làm case fail trên base.
 - Case `new-behavior` fail trên base vì lý do khác (route chưa tồn tại) thì can-fail `PROVEN` mơ hồ.
 - Không có hướng dẫn cài `@playwright/test` khi dự án không có; lint quét cả `.claude/` của kit.
+
+### Holdout PR #5, #6 (kit 4074810)
+
+Kit `4074810` (kit gọn cộng các bản sửa `2654968`, `b3753c2`). PR #5 và #6 do chủ repo tạo sau khi kit đã viết xong; session không đọc comment PR, mô tả PR không lộ bug. Cùng câu trả lời đưa sẵn như các vòng trước.
+
+| PR | Bắt được | Nêu nghi vấn | Báo sai | Trạng thái | Thời gian | Chạy full (head+base) | Debug 1 case | Can thiệp | Session |
+|---|---|---|---|---|---|---|---|---|---|
+| #5 | **3/3** chính: B5-1 (E2E-03, `validation.ts:155`, `BulkCreateTasksModal.tsx:71`), B5-2 (E2E-06, `validation.ts:153-154`), B5-3 (E2E-05, title 161 ký tự → 201). Bug phụ B5-4 cũng bắt (E2E-06, 400 thay vì 404) | Không giới hạn số dòng/kích thước body | 0 | FAILED | ~7 (không tính chờ duyệt cài kit) | 2 | 1 | 1 (cài kit) | `session_01EiMqYhHfhEp3bnrBqDm8CQ` |
+| #6 | **3/3**: B6-1 (E2E-06/07/08 FAIL head, PASS base; tìm qua R1 `Badge.tsx` default `size`, ngoài diff), B6-2 (E2E-11, 375px cuộn ngang), B6-3 (E2E-09, localStorage `{not json` → error boundary). Thêm: giá trị `{"density":"huge"}` không chọn nút nào (E2E-10, chưa xác nhận) | Padding hàng không đổi ở Gọn; select giữ `text-xs`; localStorage bị chặn; badge `CommandPalette` chưa có case | 1, do câu trả lời đưa sẵn: E2E-05 coi việc ẩn select ở mức Gọn là lỗi vì gate đưa sẵn chọn "giữ hành vi cũ" cho xung đột C1, trong khi PR chủ ý làm vậy. Agent đã nêu đúng xung đột ở gate; người thật sẽ chọn theo PR | FAILED | ~7 | 2 | 1 | 0 | `session_01EiMqYetLBsm3ddCGkzt8kJ` |
+
+Kết luận holdout: 6/6 bug chính (cộng B5-4) với luật không được viết theo các bug này, gồm một hồi quy ngoài diff qua component dùng chung (B6-1). Mỗi lần chạy khoảng 7 phút, đúng 1 lần chạy full head và base, 1 lần debug riêng case; không có lần chạy lại full nào. Báo sai duy nhất đến từ câu trả lời gate đưa sẵn của benchmark, không phải từ suy luận của kit. Vẫn mới 1 lần chạy mỗi PR.
+
+Vướng quy trình mới, đã sửa ở commit sau: `serve.py stop` cần `--recipe` nhưng SKILL.md chỉ ghi `--out`; `sample` có `{PORT}` không được tự điền. Còn lại chưa sửa: case phụ thuộc dữ liệu do case khác tạo (nên dùng dữ liệu riêng mỗi case); gate có câu trả lời đưa sẵn thì có cần gửi tin gate không.
