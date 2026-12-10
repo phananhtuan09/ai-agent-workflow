@@ -28,8 +28,9 @@ Each underlying skill stays independently usable, and this command is never part
 For a PR or pushed branch, resolve both commits from the remote, never from local branch names:
 
 ```bash
-git fetch origin <target> <branch or pull/<n>/head>
-HEAD_SHA=$(git rev-parse FETCH_HEAD)          # the head ref, fetched last
+git fetch origin <target>
+git fetch origin <branch or pull/<n>/head>
+HEAD_SHA=$(git rev-parse FETCH_HEAD)          # FETCH_HEAD names the first ref of the last fetch: fetch head alone
 BASE_SHA=$(git merge-base origin/<target> "$HEAD_SHA")
 git diff --stat "$BASE_SHA" "$HEAD_SHA"
 ```
@@ -98,7 +99,7 @@ A K that lost a resolved conflict is not intent: it gets no case and is named un
 
 ## 5. Static checks
 
-Load `quality-code-check` in non-fixing mode. Record each command (`build`, `lint`, `typecheck`, `test`) and its exit code for the report.
+Load `quality-code-check` in non-fixing mode. Record each command (`build`, `lint`, `typecheck`, `test`) and its exit code for the report. Lint the project's own code: a failure only in the kit's installed files (`.claude/`, `.agents/`) is not the change's; rerun lint on the project's source paths and note it under `Giới hạn`.
 A failing build stops before runtime (runtime `SKIPPED: build-failed`). Lint and type failures do not stop review or runtime.
 
 ## 6. Review

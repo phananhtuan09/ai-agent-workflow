@@ -78,17 +78,18 @@ Every run goes through `skills/runtime-e2e-test/scripts/run_tests.py`, which kee
 
 ```bash
 python3 skills/runtime-e2e-test/scripts/run_tests.py --out <evidence>/head --base-url http://localhost:<port> --budget 1200 --idle 300 \
-  --cwd <dir with playwright config> -- npx playwright test <spec files> --max-failures=5
+  --cwd <dir with playwright config> -- npx playwright test <spec files>
 ```
 
-- First run on head with `--max-failures=5`. When failures are test mistakes (locator not found, timeout waiting for an element), stop and fix them before anything else runs: do not run base or the project's suites on broken tests.
+- Run every case on head once. Sort each failure into a test mistake (locator not found, timeout waiting for an element, asserting before data loaded) or a product failure. Fix the mistakes and rerun only those cases with `--grep "E2E-03|E2E-07"`; never the whole suite to check a fix. Do not run base or the project's suites on tests that are still broken.
+- A suite much larger than 30 cases may start with `--max-failures=10` to catch a broken config early; when it stops on product failures, run the rest with `--grep-invert` of the cases already run, not the whole suite again.
 - A case that needs a slow real path gets its own `test.setTimeout`, with the reason in a comment. Never raise the budget for the whole run to hide one slow case.
 - `summary.json` gives the exit code, why the run stopped (`budget` or `stuck`) and the failed titles with their first error line. Read `report.json` or the trace for the whole error.
 - Debugging one case: `--grep <ID>` and a new `--out`. A debug run is evidence for that case only.
 
 ## Head and base
 
-- A `new-behavior` case must fail on base and pass on head. Run the same test files against the base instance (`--base-url` of the base, `--out <evidence>/base`). A case that passes on base too does not prove the change: report it as `NON_PROVING`, strengthen it, or say why it cannot.
+- A `new-behavior` case must fail on base, because the behavior under test is absent there, and pass on head. A missing route, control or outcome on base counts; a failure earlier, in a fixture or setup step that base cannot run, is `NOT_PROVEN` with that reason. Run the same test files against the base instance (`--base-url` of the base, `--out <evidence>/base`). A case that passes on base too does not prove the change: report it as `NON_PROVING`, strengthen it, or say why it cannot.
 - On base, a new-behavior case fails by waiting for an element that does not exist: give such waits a short timeout on base (`--timeout=15000` on the base command), so base does not spend minutes per case.
 - An `invariant` case passes on both. One failing on base is either a pre-existing bug or a broken base instance: read its error before using the base result for anything else.
 - Tests come from head and run against both instances; only the application differs.

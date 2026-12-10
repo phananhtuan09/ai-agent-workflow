@@ -24,7 +24,7 @@ Never set `READY` for a command that was not executed.
 - `start`: argument array that starts the app in the foreground (or detaches and exits 0).
 - `ready`: `{"url": "http://localhost:{PORT}/"}` or `{"log": "<regex>"}`.
 - `stop`: optional argument array run before the process group is killed.
-- `ports`: port variables with the main stack's values; `isolated` gives each worktree fresh ones.
+- `ports`: port variables with the main stack's values; `isolated` gives each worktree instance (`--ref`) fresh ones. The checkout itself (no `--ref`) always runs on these values.
 - `env`: variables for setup and start; `{PORT}`-style names and `{tree}` (the worktree path) are filled in.
 - `timeout`: seconds to wait for ready (default 120).
 - `sample`: one command or URL that shows the app works, for the setup report.
