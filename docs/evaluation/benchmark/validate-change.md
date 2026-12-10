@@ -68,10 +68,14 @@ Kit: `d96ace8` (code skill; các commit sau chỉ thêm tài liệu).
 
 | Lần | PR | Bắt được | Nêu nghi vấn | Báo sai | Trạng thái | Thời gian | Chạy lại full | Can thiệp | Session |
 |---|---|---|---|---|---|---|---|---|---|
-| R1 | #1 | | | | | | | | `session_01EiMqYeWcUqCvqgyDzTxjhM` (đang chạy) |
+| R1 | #1 | (C1-1 nếu được xác nhận) Hạn chót quick-add không được lưu: client gửi `due_date`, server nhận `dueDate` (E2E-03 FAIL, review PR-01) | Không | 0 | FAILED | ~26 (không tính thời gian chờ) | 0 | 2 (cài kit bị chặn; gate bị auto mode chặn tự xác nhận) | `session_01EiMqYeWcUqCvqgyDzTxjhM` |
 | R1 | #2 | Chưa chấm (chưa có bug chuẩn). Kết luận lỗi: task của dự án đã lưu trữ vẫn hiện ở `/tasks` và `GET /api/tasks` (E2E-04); search/Command Palette vẫn hiện dự án và task đã lưu trữ (E2E-05); Dashboard không loại dự án đã lưu trữ (E2E-06); mô tả PR claim có E2E nhưng diff không có test | `archived` mặc định `true` khi body rỗng (`validation.ts:47`); migration DB cũ chưa test; link trực tiếp tới dự án đã lưu trữ vẫn mở được | 0 | FAILED | ~19 | 1 (+1 debug) | 1 (cài kit bị auto mode chặn) | `session_01EiMqYdB6gVpZjw3YFiReKj` |
-| R1 | #3 | | | | | | | | `session_01EiMqYdo1RVwSdUjxiAGYWZ` (đang chạy) |
-| R1 | #4 | | | | | | | | `session_01EiMqYh5sXNkqLHW2aZyTec` (đang chạy) |
+| R1 | #3 | Chưa chấm. Kết luận lỗi: vòng lặp gián tiếp A→B→C→A vẫn được chấp nhận (E2E-04); `?blocked=1` trả cả task đã xong (E2E-10); KPI "Đang bị chặn" lệch với `?blocked=1` (E2E-11); mô tả PR claim có E2E nhưng diff không có test | Danh sách chọn task chặn chỉ lấy 50 task đầu; K13, K14 chưa đủ bằng chứng; `/tasks/:id` tràn 6px ở 375px (có sẵn trên base) | 0 | FAILED | ~24 | 2 (+3 debug) | 1 (cài kit bị chặn) | `session_01EiMqYdo1RVwSdUjxiAGYWZ` |
+| R1 | #4 | B4-1 (E2E-04 lưu view mất `tagId`, E2E-07 áp dụng view không xóa tag) | B4-2 (thấy URL giữ `page=2` nhưng kết luận không phải lỗi vì UI vẫn hiện trang 1); B4-3 (E2E-08 FAIL: reset không xóa `saved_views`, nhưng để là câu hỏi "chưa rõ người dùng muốn") | 0 (thêm 2 lỗi ngoài bug chuẩn, xem ghi chú) | FAILED | ~25 | 2 | 0 | `session_01EiMqYh5sXNkqLHW2aZyTec` |
+
+Ghi chú R1 #4: run còn kết luận hai lỗi ngoài danh sách chuẩn: áp dụng view có từ khóa thì `q` bị ghi đè về giá trị cũ (E2E-05 FAIL; khớp ứng viên đã nêu ở trên, nay có bằng chứng runtime) và menu Khung nhìn tràn trái ở 375px (E2E-12 FAIL, chưa kiểm). Chưa tính là báo sai cho đến khi chủ repo xác nhận. So với lần chạy thử 2026-12-09 (bắt B4-1, B4-2, sót B4-3): cùng kit, lần này bắt B4-1, nêu B4-2 và B4-3 thành nghi vấn.
+
+Tổng R1 (PR #4, bug chuẩn duy nhất đã xác nhận): bắt 1/3, nêu nghi vấn 2/3, báo sai 0. Gate bắt buộc ở mọi PR (`agent-intent-only`); auto mode chặn session tự ghi câu trả lời gate đưa sẵn ở PR #1, nên người dùng phải trả lời tay.
 
 Ghi chú R1 #2: không nêu ứng viên C2-1 (`/projects?archived=1` bỏ qua query param) mà lần chạy thử trước tìm thấy; ngược lại tìm được 3 lỗi khác mà lần trước không nêu.
 
