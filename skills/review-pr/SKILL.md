@@ -22,7 +22,7 @@ When an output path is supplied, write only the requested review artifact.
 Prefer the target and base supplied by the user.
 A review target may be a PR URL or number, refs, a commit range, the current branch relative to its merge base, or a staged, unstaged, or working-tree diff.
 
-For a PR or a pushed branch, fetch the source and the target from the remote and review the fetched commits by SHA (`git diff <merge base>...<head SHA>`, `git show <head SHA>:<path>`), never a local branch that may be stale or a checkout that someone may be editing; when `runtime-e2e-test` is installed, `scripts/evidence.py refs --source <branch or pull/<n>/head> --into <target>` prints both SHAs.
+For a PR or a pushed branch, fetch the source and the target from the remote and review the fetched commits by SHA (`git diff <merge base>...<head SHA>`, `git show <head SHA>:<path>`), never a local branch that may be stale or a checkout that someone may be editing (`git fetch origin <target> <source>`, then `git merge-base origin/<target> <head SHA>`).
 Review the working tree only for a change that is not on the remote yet, and say so.
 
 If no target is supplied, infer the most reasonable local change set and state the inference.
@@ -74,33 +74,53 @@ A missing or empty description is a limitation, not a defect.
 
 ## Called From validate-change
 
-When `validate-change` invokes this skill, it supplies the target, the base, and an expectation list (`expectations.json`, items K1..Kn).
+When `validate-change` invokes this skill, it supplies the two commits, an expectation list (`expectations.md`, K1..Kn), the registration points (R1..Rn), the impact set, the triggered aspects and the writing routes (W1..Wn).
 Use that list as the review basis instead of deriving intent again: judge intent findings against its items and cite their IDs.
-Check the PR description as above; an item already recorded as `agent-intent` needs no second `Cần quyết định`, only its question.
+Check the PR description as above; an item already recorded as `pr-description` needs no second `Cần quyết định`, only its question.
 
-Besides the normal review in the conversation, write the handoff to the path the caller names, normally `<run-dir>/review.json`:
+Besides the normal review in the conversation, write the handoff to the path the caller names, normally `<run-dir>/review.md`, with these sections:
 
-```json
-{
-  "schema": "validate-change/review@1",
-  "headSha": "<git rev-parse HEAD>",
-  "status": "Chưa thể kết luận — cần quyết định",
-  "findings": [{"id": "PR-01", "kind": "fix | decide", "kRefs": ["K2"]}],
-  "flows": [{"id": "F1", "route": "/orders/:id", "risk": "high | medium | low", "why": "calls the changed guard", "kRefs": ["K1"], "writes": ["W1"]}],
-  "suspicions": [{"id": "H1", "location": "src/orders/guard.ts:40", "hypothesis": "an expired session skips the owner check", "proof": "runtime | unit | human", "kRefs": ["K1"]}],
-  "preflight": [{"kind": "migration | flag | env | seed", "detail": "ORDERS_V2 must be on"}],
-  "questions": [{"kRef": "K3", "question": "Should the badge also show for drafts?"}]
-}
+```markdown
+# Review handoff — <head sha>
+
+- Trạng thái: <the review's status>
+- Phát hiện: PR-01 (Cần sửa, K2), PR-02 (Cần quyết định, K3)
+
+## Flows
+- F1 `/orders/:id` — risk high — gọi guard đã đổi — K1 — writes W1
+
+## Điểm đăng ký và vùng ảnh hưởng
+- R1 `src/lib/seed.ts:31` — cần case runtime: reset rồi đọc lại bảng mới
+- impact `getTasks` @ `src/app/api/search/route.ts:20` — không ảnh hưởng vì <reason> `file:line`
+- impact `TaskFilters` @ `src/components/Board.tsx:88` — rủi ro còn lại: <why>
+
+## Nghi vấn
+- H1 `src/orders/guard.ts:40` — phiên hết hạn bỏ qua kiểm tra chủ sở hữu — chứng minh bằng: runtime — K1
+
+## Preflight
+- flag ORDERS_V2 phải bật
+
+## Câu hỏi
+- K3: Badge có hiện cho bản nháp không?
 ```
 
-- `status` and `findings` match the review's status and its `Cần sửa` (`fix`) and `Cần quyết định` (`decide`) items.
-- `flows`: user-facing flows the change affects, ordered by your risk judgment on top of the impact map when one exists.
-  `writes` names the writing routes from `risk.json` `writeRoutes` (W1..Wn) the flow saves through; every W belongs to at least one flow.
-- `suspicions`: concerns you could not prove or disprove statically. They are not findings; the runtime step tests the ones marked `runtime`.
-- `preflight`: what a test run needs first: migrations, flags, environment variables, seed data.
-- `questions`: one per `agent-intent` item still unconfirmed, for the human.
+- `Flows`: user-facing flows the change affects, ordered by your risk judgment; every W belongs to at least one flow.
+- `Điểm đăng ký và vùng ảnh hưởng`: one line per R and per impact item, each with one disposition, as `## Review Beyond The Diff` describes.
+- `Nghi vấn`: concerns you could not prove or disprove statically, with how they can be proved (`runtime`, `unit`, `human`). They are not findings; the runtime step tests the ones marked `runtime`.
+- `Câu hỏi`: one per `pr-description` or `assumption` item still unconfirmed.
 
 Without that caller, never write the handoff; the standalone output stays exactly as below.
+
+## Review Beyond The Diff
+
+Many defects live in code the change did not touch but should have.
+
+- **Registration points.** When the change adds a new thing (table, route, filter or query key, permission, role, locale key, setting, enum value), look for the places that list its existing siblings as a set: reset and seed routines, exports, delete cascades, key lists, menus, permission maps, translations. Search with `git grep` for two or three sibling names together. A set that misses the new thing is a defect when the set is meant to be complete (a reset that should clear all data); cite both the set and the new thing.
+- **Impact set.** For each changed exported function, route, schema, table, or configuration key, find its users outside the diff. Give each one a disposition: a finding, "không ảnh hưởng vì …" with the `path:line` that shows it, or a residual risk the runtime step should test. Never leave one without a disposition.
+- **Generic properties.** For the kind of feature the change touches, check the properties in `validate-change/references/properties.md` when it is installed (save then restore round-trips every key; a filter change returns to page 1; reset clears every store; another user is denied).
+- **Aspects.** Check only the aspects the project's `docs/review-aspects.md` lists as triggered by this diff.
+
+Edge cases, performance and security concerns you raise by reasoning are hypotheses until a test, a measurement or a proof of concept shows them: report them under `Nghi vấn` (or `Giới hạn` standalone), never as `Cần sửa`, unless the finding bar below is met with a complete chain from code.
 
 ## Review The Affected Behavior
 

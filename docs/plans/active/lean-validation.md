@@ -3,7 +3,7 @@
 Source: Human request, 2026-12-10: "skill ko nên viết quá nhiều script cho các logic phức tạp để tránh phải sửa bug code, hãy cân bằng giữa script và LLM suy luận(md)"; "ghi kế hoạch vào docs rồi làm giai đoạn 0".
 Căn cứ: `docs/research/Kiểm thử thay đổi bằng AI agent.md`, `docs/research/Kiểm chứng PR có bằng chứng.md`, và các lần chạy thử trên nextjs-kanban PR #1–#4.
 
-Đây là kế hoạch làm việc, không phải quyết định sản phẩm. Các quyết định trong `docs/DECISIONS.md` ("Validate-change composite", "Explore the served head before browser tests", "Bounded runtime E2E runs and failure debugging") vẫn có hiệu lực cho đến khi một giai đoạn được đo xong và anh chấp nhận thay đổi.
+Đây là kế hoạch làm việc. Quyết định đã được ghi trong `docs/DECISIONS.md`, mục "Lean validation kit".
 
 ## Mục tiêu
 
@@ -77,3 +77,9 @@ Mỗi giai đoạn dùng cùng bộ đề và cùng cách chấm. Kit trước m
 ## Trạng thái
 
 - 2026-12-10: Viết kế hoạch. Bắt đầu giai đoạn 0: vòng 1 (1 lần mỗi PR, 4 session song song) đang chạy. Bug chuẩn PR #1–#3 chờ chủ repo xác nhận.
+- 2026-12-10: Vòng 1 xong (4 PR, kit `d96ace8`), kết quả trong `docs/evaluation/benchmark/validate-change.md`. Anh yêu cầu bỏ vòng 2–3 và triển khai luôn. Giai đoạn 1–3 làm gộp một lượt: `runtime-e2e-test` còn `serve.py` + `run_tests.py` (361 dòng), `validate-change` không còn script; thêm nguồn `base`/`property`, điểm đăng ký R, hồ sơ khía cạnh, bảng truy vết. Chưa đo lại bằng benchmark.
+
+## Việc còn lại
+
+- Chạy kit gọn trên ít nhất PR #4 (bug chuẩn B4-1..B4-3) và so với vòng 1: số bug bắt được, báo sai, thời gian, số lần chạy lại cả suite.
+- Bước nào agent hay bỏ qua thì mới cân nhắc thêm script nhỏ cho đúng bước đó.

@@ -25,20 +25,32 @@ Source: Human request, YYYY-MM-DD: <one-line summary>
 
 ## Entries
 
+## Lean validation kit
+
+Date: 2026-12-10 · Status: Active
+Source: Human request, 2026-12-10: skills should not hold much script code for complex logic, to avoid fixing tool bugs; balance scripts and LLM reasoning in Markdown; "triển khai luôn phần sửa đi" after the plan in `docs/plans/active/lean-validation.md`.
+
+- Decision: A skill script exists only when the job is deterministic, is something an LLM does badly or riskily (process lifetime, killing a process tree, waiting for ready, worktrees), stays short and flat (no schema validation, no cross-file checks), and fails loudly. Everything else is Markdown instructions with sample commands.
+- Decision: `runtime-e2e-test` keeps two scripts: `scripts/serve.py` (serve one commit from the project-runtime recipe in its own worktree, and stop it) and `scripts/run_tests.py` (run Playwright under a run budget and an idle watchdog, with Playwright's JSON and HTML reports and traces). Playwright's own report, trace and error context are the evidence; there is no evidence hashing, bundle audit, or test-plan validator.
+- Decision: `validate-change` has no script. Its run directory holds Markdown (`expectations.md`, `review.md`, `audit.md`, `report.md`), and its report follows a template whose every section is required, with a traceability table K → code → case → head and base result.
+- Decision: Expectations may also come from `base` (unchanged behavior, oracle is base) and `property` (generic properties of the feature kind, `references/properties.md`). Before the gate the composite looks for registration points R1..Rn: files that list existing siblings of a new thing but not the new thing. Each R gets a runtime case or a reasoned "no impact" with `file:line`. A project MAY keep `docs/review-aspects.md` (template in `validate-change/references/`), which the agent proposes and the human confirms.
+- Decision: `review-pr` gives every out-of-diff impact item a disposition (finding, "no impact because" with `file:line`, or residual risk) and treats edge, performance and security concerns raised by reasoning as hypotheses until a test or measurement shows them.
+- Why: About 6,600 lines of validation tooling caused much of the friction seen in real runs, while the misses came from deciding what to check, not from checking. Research found the effective tools keep code for facts and execution and leave judgment to the model.
+- Constraints: Benchmark rounds 2–3 of the plan were skipped at the human's request; the lean kit is not yet measured against the round-1 baseline in `docs/evaluation/benchmark/validate-change.md`. Add a script back only for a step that runs show agents skip.
+
 ## Bounded runtime E2E runs and failure debugging
 
 Date: 2026-12-09 · Status: Active
 Source: Human request, 2026-12-08: E2E runs took 30–60 minutes on wrong scripts; use Chrome DevTools MCP to review failures and detect blocked tests early; apply every proposal from the observations on branch `docs/observations-e2e-script-blind-fill-and-db-assumption`. Human request, 2026-12-09: fix the gaps a validate-change dry run on three nextjs-kanban PRs found, and keep dependency preparation independent of language and framework.
 
-- Decision: Every native run of `runtime-e2e-test` has a time budget: per test (default 60 s, passed as Playwright `--timeout`), whole run (default 1800 s, passed as `--global-timeout`), and idle (default 300 s without output or a new test artifact). A suite MAY raise them in `budget`. A watchdog interrupts a run that is idle or past its run budget and records why.
-- Decision: When a head case waits out a timeout or meets an ambiguous locator, or the watchdog stopped the head run, `evidence.py run` stops after the head run: base and existing suites are not run and are reported as not run. `--continue-after-timeouts` runs them anyway, only after the agent has read those failures and judged them real product failures.
+- Decision: Every native run of `runtime-e2e-test` goes through `scripts/run_tests.py`, which has a run budget (default 1200 s) and an idle watchdog (default 300 s without output), kills the whole process group when either runs out, and records why. The Playwright config sets per-test, action and navigation timeouts, never 0.
+- Decision: The first run is on head with `--max-failures`. Failures that are test mistakes (locator, timeout waiting for an element) are fixed before base or the project's suites run.
 - Decision: After one unexplained failure the agent MUST NOT rerun the whole suite blind. It reads the full error, call log, trace and screenshot of that case, reruns that one case alone at most once, and then reproduces it interactively (Chrome DevTools MCP, or another browser tool the session has) on its own browser. Interactive tools debug; they never score a case.
 - Decision: Test helpers never fill or toggle form fields blindly. Before a write test, the agent confirms each stack's storage from that stack's own configuration and snapshots it per stack. Long background runs get a start line with the expected duration and a status line every few minutes. Manually built environments stay up until the human confirms no further runs.
-- Decision: `evidence.py run --case <ID>` is the single-case rerun: head only (with `--with-base`, base too), no existing suites, marked as a debug run the audit never counts for completion. The early stop also covers a head run with a global error or with no case run. A suite's `determinism.env` may replace a recipe variable (never a port) to start the app on other data.
-- Decision: The tool never links or copies dependencies into a head or base worktree; the recipe's `setup` (and the suite's `base.setup`) prepares them the project's own way. A `start` that exits, or a ready URL that keeps answering a server error, is BLOCKED at once instead of waiting out the timeout.
+- Decision: The single-case rerun is `run_tests.py … -- npx playwright test --grep <ID>` into a new output directory; it is evidence for that case only. Before writing browser tests the agent looks at the running pages (Playwright MCP, Chrome DevTools MCP, or codegen) and writes locators from what it saw.
+- Decision: `serve.py` never links or copies dependencies into a worktree; the recipe's `setup` prepares them the project's own way. A `start` that exits, or a ready URL that keeps answering a server error, is BLOCKED at once instead of waiting out the timeout.
 - Why: In a recorded session, one blind checkbox fill and a truncated error cost about an hour of 10-minute full reruns. Interactive DevTools found the cause in minutes. Related friction came from an assumed shared database, a concurrent background run, early cleanup, and silence during long runs.
-- Constraints: The budget is part of the approved suite. Bundles written before the budget existed still audit unchanged.
-- Constraints: The tool stays free of language- and framework-specific dependency handling.
+- Constraints: The scripts stay free of language- and framework-specific dependency handling.
 
 ## Agent entry point
 
@@ -87,17 +99,6 @@ Source: Human request, 2026-11-09: run `record-workflow-friction` every evening 
 - Why: `record-workflow-friction` ran only on an explicit mid-task request, so friction was rarely recorded.
 - Constraints: The sweep is read-only toward audited projects and agents and writes only observations and git-ignored traces in its own workspace. `workflow-evaluation` must corroborate an `audit-detected-observation` before upgrading it. The weekly session audit stays manual and unscheduled.
 
-## Explore the served head before browser tests
-
-Date: 2026-11-09 · Status: Active
-Source: Human request, 2026-11-09: write the exploration step for runtime-e2e-test as a Playwright script, open a PR, and test it on a testbed first (PR #94).
-
-- Decision: Before writing browser tests, `runtime-e2e-test` explores the served head with `evidence.py explore`. A Playwright driver walks declared flows in Chromium and records what each step shows: the accessibility snapshot, test IDs, select options, requests, and console errors.
-- Decision: A suite with `head` and a `browser` case MUST list an exploration record of that head. `validate` and `run` refuse a record of another commit, and any literal locator in the listed test files that no recorded step shows, unless the suite lists it in `unexplored` with a reason.
-- Decision: An exploration target must match exactly one visible element, as a strict Playwright locator does. Light mode explores with `writes: true`. Durable mode explores with `writes: false` before approval, which blocks every non-GET request.
-- Why: In real validate runs the agent wrote locators from source without opening a page and paid for it in reruns. On the testbed, exploring first caught strict-mode traps before any test existed, and no rerun was caused by a wrong locator.
-- Constraints: Records are approved inputs: they are hashed with the suite, kept in the run bundle, and counted by `audit`. Credential values and project secrets never stay in the record or in the kept flows. The check proves a locator's text was shown, not that the locator matches one element, and locators built at runtime are counted, not checked. Exploration does not settle wait timing.
-
 ## Grill mode in brainstorm-partner
 
 Date: 2026-11-08 · Status: Active
@@ -139,9 +140,9 @@ Source: Human request, 2026-10-30: implement #50 PR 1–3 per the agreed plan co
 - Decision: `skills/security-performance-check/` has `security`, `performance`, and `both` tracks, is distributed through the `security-performance` bundle, and is included in `validate`. It stays experimental until sandbox scorecards show stable true- and false-positive rates.
 - Decision: The security track uses the signal table in `references/security-signals.md` and per-finding JSON plus a run summary validated by `scripts/check_findings.py`. The report has the sections `Bảo mật`, `Hiệu năng`, and `Giới hạn`.
 - Decision: The performance track uses `references/performance-signals.md` (exact and noisy metrics, parseable thresholds), base and head worktrees, interleaved runs, an A/A noise floor, and NEW / PRE_EXISTING classification. Collectors need no install: Playwright through `runtime-e2e-test` and build output, plus Lighthouse only when the project already has it.
-- Decision: When the skill is installed, `validate-change` records its optional step as `SKIPPED` with `recommended` or `no-signal` (`MISSING` only when it is not installed). Its risk step turns diff matches against the installed signal files into `separateTests` with a ready command. A `risk.json` without `separateTests` must re-run `risk`.
+- Decision: When the skill is installed, `validate-change` records its optional step as `SKIPPED` with `recommended` or `no-signal` (`MISSING` only when it is not installed). It turns diff matches against the installed signal files into `Cần test riêng` lines with a ready command.
 - Why: Validate runs left security and performance risks as passive signals; checking them needs a dedicated report-only skill that does not tie `validate-change` status to the check.
-- Constraints: It never modifies application code, probes only allowed local or dev hosts, and sends no data to third parties. `Giới hạn` always states the run is not a penetration test, CVE audit, or load test. Signal files are project-customizable and survive `update --apply`; no other skill copies their rows, and `validate-change` reuses the parser. Statistical gates stay deferred: median, range, and the A/A floor only.
+- Constraints: It never modifies application code, probes only allowed local or dev hosts, and sends no data to third parties. `Giới hạn` always states the run is not a penetration test, CVE audit, or load test. Signal files are project-customizable and survive `update --apply`; no other skill copies their rows. Statistical gates stay deferred: median, range, and the A/A floor only.
 
 ## Validate-change composite
 
@@ -149,11 +150,11 @@ Date: 2026-10-29 · Status: Active
 Source: Human request, 2026-10-29: implement issue #51 (validate-change composite), adopting the research ideas that fit the repository.
 
 - Decision: `skills/validate-change/` is distributed through the `validate` bundle with the skills it calls and starts only from `/validate-change` (Claude Code `disable-model-invocation: true`, Codex `allow_implicit_invocation: false`).
-- Decision: The composite performs no checks itself. It writes one expectation list, K1..Kn, each tagged `prompt`, `spec`, `assumption`, or `agent-intent`. `review-pr` and `runtime-e2e-test` consume that list instead of deriving intent, and a PR description is never an intent source.
+- Decision: The composite performs no checks itself. It writes one expectation list, K1..Kn, each tagged `prompt`, `spec`, `pr-description`, `base`, `property`, or `assumption`. `review-pr` and `runtime-e2e-test` consume that list instead of deriving intent, and a PR description is intent to test, never confirmed intent.
 - Decision: Deterministic, project-editable rules in `references/risk-rules.md` decide whether the human confirms the list before checks run. They cover money, data, and permission signals, weakened tests, size, shared files, configuration, intent with no human source, and recorded conflicts. High-risk changes also get one independent audit in a fresh context that sees only the expectations and the runtime evidence. A headless run that needs the gate ends with `NEEDS_HUMAN`.
-- Decision: Steps pass state as JSON files in one run directory. `scripts/validate_change.py` validates enums, IDs, references, counts, and the head commit, recomputes risk from the diff, verifies the runtime bundle, and computes the overall status worst first. It never parses prose. `review-pr` writes its handoff only when the composite calls it.
+- Decision: Steps pass state as Markdown files in one run directory (see "Lean validation kit"); the agent computes the overall status worst first from the rules in `SKILL.md`. `review-pr` writes its handoff only when the composite calls it.
 - Why: Each skill derived intent separately and could disagree, review findings never reached runtime testing, and the human reconciled three outputs.
-- Constraints: Each specialist skill stays independently usable, and no workflow step requires the composite. It never modifies application code. Security, performance, and accessibility signals appear only under `Cần test riêng`, never as defects, and never change the status. Computed values stay in generated files, not prose. The risk thresholds are uncalibrated starting values.
+- Constraints: Each specialist skill stays independently usable, and no workflow step requires the composite. It never modifies application code. Security, performance, and accessibility signals appear only under `Cần test riêng`, never as defects, and never change the status. The risk thresholds are uncalibrated starting values.
 
 ## Global brainstorm-partner, smart-commits, and triage
 

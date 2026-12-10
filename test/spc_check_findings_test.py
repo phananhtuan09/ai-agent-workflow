@@ -861,12 +861,9 @@ class BackgroundRequestsNavigationTests(unittest.TestCase):
 # Any language or framework: every row loads, hints come from paths or changed lines.
 # ---------------------------------------------------------------------------
 
-import importlib.util  # noqa: E402
 import inspect  # noqa: E402
 import re  # noqa: E402
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-VALIDATE_CHANGE = REPO_ROOT / "skills/validate-change/scripts/validate_change.py"
 
 
 def unified_diff(files):
@@ -1042,13 +1039,6 @@ class NoGlobGatingTests(unittest.TestCase):
         for row in c.load_performance_signals():
             self.assertTrue(row["content_hints"], f"{row['id']} needs content hints")
 
-    def test_validate_change_has_no_glob_gate(self):
-        src = VALIDATE_CHANGE.read_text(encoding="utf-8")
-        self.assertNotRegex(src, r"if not \w+\.get\(\"matched_paths\"\)")
-        self.assertNotIn("match_signals(", src)
-        self.assertIn("hinted_paths(rows, path_list, changes, content_required=True)", src)
-        self.assertRegex(src, r"separate_tests_from_signals\(code_paths, diff_changes\(files\)\)")
-
     def test_row_hints_content_required_drops_path_only_hits(self):
         row = {"id": "x", "patterns": ["**/app/**"], "content_hints": ["fetch("]}
         paths = ["app/a.php", "app/b.php", "app/logo.png", "lib/c.ts"]
@@ -1056,51 +1046,6 @@ class NoGlobGatingTests(unittest.TestCase):
         self.assertEqual(c.row_hints(row, paths, changes), ["app/a.php", "app/b.php", "app/logo.png", "lib/c.ts"])
         # A path hit alone still counts for a file with no changed text (binary or mode-only).
         self.assertEqual(c.row_hints(row, paths, changes, content_required=True), ["app/b.php", "app/logo.png", "lib/c.ts"])
-
-
-def load_validate_change():
-    spec = importlib.util.spec_from_file_location("vc_under_test", VALIDATE_CHANGE)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-def strip_path_hints(doc, path_cell):
-    out = []
-    for line in doc.splitlines():
-        parts = line.split(" | ")
-        if re.match(r"^\| `[a-z0-9-]+` \|", line) and len(parts) > path_cell + 2:
-            parts[path_cell] = "`**/never-match/**`"
-            line = " | ".join(parts)
-        out.append(line)
-    return "\n".join(out) + "\n"
-
-
-class ValidateChangeContentDetectionTests(unittest.TestCase):
-    def test_recommendation_survives_path_hints_that_never_match(self):
-        vc = load_validate_change()
-        with tempfile.TemporaryDirectory() as tmp:
-            sec = Path(tmp) / "security-signals.md"
-            perf = Path(tmp) / "performance-signals.md"
-            sec.write_text(strip_path_hints(c.SIGNALS.read_text(encoding="utf-8"), 2), encoding="utf-8")
-            perf.write_text(strip_path_hints(c.PERF_SIGNALS.read_text(encoding="utf-8"), 7), encoding="utf-8")
-            vc.SPC_SECURITY_SIGNALS, vc.SPC_PERFORMANCE_SIGNALS = sec, perf
-            for stack, files in FRAMEWORK_DIFFS.items():
-                with self.subTest(stack=stack):
-                    changes = c.parse_unified_diff(unified_diff(files))
-                    self.assertEqual(
-                        [e for e in vc.separate_tests_from_signals(list(changes)) if e["area"] == "security"], [],
-                        "path hints alone must not match in this fixture")
-                    entries = vc.separate_tests_from_signals(list(changes), changes)
-                    ids = {e["signal"].split(":")[0] for e in entries if e["area"] == "security"}
-                    for row_id in EXPECTED_HINTED:
-                        self.assertIn(row_id, ids, stack)
-                    self.assertTrue(all(e["command"].startswith("/security-performance-check ") for e in entries))
-
-    def test_diff_changes_joins_added_and_removed(self):
-        vc = load_validate_change()
-        got = vc.diff_changes({"a.py": {"added": ["x = 1"], "removed": ["return redirect(n)"]}})
-        self.assertEqual(got, {"a.py": "x = 1\nreturn redirect(n)"})
 
 
 # ---------------------------------------------------------------------------

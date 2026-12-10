@@ -1,7 +1,7 @@
 # Blind-spot catalog
 
 This file is project-customizable: add, remove, or reword items for this project. An edited copy is kept by `update --apply`.
-Case design walks every item below for the flows the change affects. The evidence tool reads the item IDs from the table, so a suite must account for each one in `blindSpots`: the cases that apply it, a skip reason, or a question for the human.
+Case design walks the items below for the flows the change affects. Only the items that apply need a line in the report: the cases that apply each one, or a question for the human when the right answer is undecidable (truncate or wrap). Items that do not apply to the change need no line.
 
 ## Generators
 
