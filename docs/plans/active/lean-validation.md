@@ -29,6 +29,16 @@ Chỉ khi đủ cả 4 điều kiện:
 
 Không đủ 4 điều kiện thì viết trong `.md` dưới dạng hướng dẫn kèm lệnh mẫu.
 
+### Khi nào được sửa kit sau benchmark
+
+Mục đích: không để mỗi lỗi tìm thấy lại thêm một luật hoặc một đoạn code, vì luật vụn chồng lên sẽ làm kit phình lại và LLM bắt đầu bỏ qua.
+
+1. Chỉ sửa khi lỗi làm hỏng kết quả: bỏ sót bug, báo sai, hoặc run bị kẹt. Vướng chỉ làm chậm vài phút mà agent tự xoay được thì ghi vào benchmark, không sửa.
+2. Lỗi phải xuất hiện ít nhất 2 lần (2 run hoặc 2 case) mới sửa, trừ bug rõ ràng của script.
+3. Chuyện của môi trường hoặc của một dự án (cổng, DB, dev server, hook) nằm trong recipe hoặc cấu hình của dự án, không đưa vào kit.
+4. Ưu tiên luật chung hơn luật riêng; luật mới nên gộp hoặc thay luật cũ. Ngân sách cho `validate-change`, `runtime-e2e-test`, `review-pr`: script tổng tối đa khoảng 400 dòng, `SKILL.md` của mỗi skill không dài thêm khi sửa.
+5. Không sửa chỉ để qua đề: thay đổi nào cũng phải được chấm trên case holdout chưa dùng khi viết luật.
+
 ## Thiết kế đích
 
 | Việc | Hiện tại | Đích |
@@ -80,6 +90,8 @@ Mỗi giai đoạn dùng cùng bộ đề và cùng cách chấm. Kit trước m
 - 2026-12-10: Vòng 1 xong (4 PR, kit `d96ace8`), kết quả trong `docs/evaluation/benchmark/validate-change.md`. Anh yêu cầu bỏ vòng 2–3 và triển khai luôn. Giai đoạn 1–3 làm gộp một lượt: `runtime-e2e-test` còn `serve.py` + `run_tests.py` (361 dòng), `validate-change` không còn script; thêm nguồn `base`/`property`, điểm đăng ký R, hồ sơ khía cạnh, bảng truy vết. Chưa đo lại bằng benchmark.
 
 - 2026-12-10: Chạy kit gọn (`c9b0884`) trên PR #1–#4, mỗi PR 1 lần. PR #4 bắt đủ 3/3 bug chuẩn (vòng 1: 1/3 chắc chắn), 0 báo sai; PR #2/#3 nhanh hơn vòng 1 (~12 và ~11 phút so với ~19 và ~24). Các chỗ vướng đã sửa ở `2654968` và `b3753c2`. Chi tiết trong `docs/evaluation/benchmark/validate-change.md`.
+
+- 2026-12-10: Holdout PR #5/#6 (kit `4074810`): 6/6 bug chính. Pilot v2 của chủ repo (kit `a837333`): 2/3, bỏ sót N+1. Sau sửa `eeeb264`, rerun PERF và MIG đều bắt được, 0 báo sai. Kích thước sau 3 lượt sửa: script 363 dòng, md 884 dòng (sau rút gọn: 361 và 873). Dừng sửa theo mục "Khi nào được sửa kit sau benchmark"; các vướng còn lại chỉ ghi trong benchmark.
 
 ## Việc còn lại
 
