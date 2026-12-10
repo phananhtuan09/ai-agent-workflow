@@ -108,6 +108,15 @@ class ServeTests(unittest.TestCase):
         self.assertFalse(port_open(state["ports"]["PORT"]))
         self.assertNotIn(str(out / "worktree"), git(self.root, "worktree", "list"))
 
+    def test_a_branch_only_on_origin_resolves_through_its_remote_ref(self):
+        git(self.root, "update-ref", "refs/remotes/origin/trunk", self.base)  # a fresh clone: origin/trunk but no local trunk
+        self.recipe()
+        out = Path(self.tmp.name) / "base"
+        result = self.serve("start", out, ref="trunk")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads((out / "instance.json").read_text())["sha"], self.base)
+        self.assertEqual(self.serve("stop", out).returncode, 0)
+
     def test_checkout_start_uses_the_recipe_port_and_stop_releases_it(self):
         self.recipe(resources="shared")
         out = Path(self.tmp.name) / "main"

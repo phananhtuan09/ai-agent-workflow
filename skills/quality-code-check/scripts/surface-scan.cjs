@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable -- kit file installed into projects; their lint rules (for example no-require-imports) do not apply */
 "use strict";
 
 // Deterministic surface scan of the added lines in a diff, driven by references/surface-rules.md.

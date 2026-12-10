@@ -135,3 +135,9 @@ Kit `4074810` (kit gọn cộng các bản sửa `2654968`, `b3753c2`). PR #5 v�
 Kết luận holdout: 6/6 bug chính (cộng B5-4) với luật không được viết theo các bug này, gồm một hồi quy ngoài diff qua component dùng chung (B6-1). Mỗi lần chạy khoảng 7 phút, đúng 1 lần chạy full head và base, 1 lần debug riêng case; không có lần chạy lại full nào. Báo sai duy nhất đến từ câu trả lời gate đưa sẵn của benchmark, không phải từ suy luận của kit. Vẫn mới 1 lần chạy mỗi PR.
 
 Vướng quy trình mới, đã sửa ở commit sau: `serve.py stop` cần `--recipe` nhưng SKILL.md chỉ ghi `--out`; `sample` có `{PORT}` không được tự điền. Còn lại chưa sửa: case phụ thuộc dữ liệu do case khác tạo (nên dùng dữ liệu riêng mỗi case); gate có câu trả lời đưa sẵn thì có cần gửi tin gate không.
+
+### Pilot v2 (kit a837333, nhánh `bench/validate-change-v2-pilot`)
+
+4 case cài trên nhánh local, chạy bởi người dùng: MIG bắt được, PARTIAL bắt được, PERF (N+1) bỏ sót, CTRL `PASSED` không báo sai. Tổng 2/3, 0 báo sai, n=1. PARTIAL nằm trong `properties.md` (dòng "a refused submit changes nothing stored"), nên chỉ MIG cho thấy kit bắt được bug ngoài bộ property, và MIG nhờ một K `assumption`.
+
+Đã sửa sau pilot: property schema change, generator `load` (`load-query-growth`), case đo được perf tính như case thường, đề xuất `review-aspects.md` qua gate, ghi chú DB ngoài thư mục dev server watch, dòng `Chỉ số` trong báo cáo, `serve.py --ref` thử `origin/<ref>`, `surface-scan.cjs` không bị lint của dự án bắt lỗi.

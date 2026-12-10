@@ -80,14 +80,14 @@ Bugs outside the diff hide where the change should have registered something new
 
    Each hit is R1..Rn (`R1: src/lib/seed.ts lists tasks, projects, tags in reset but not saved_views`). Each R later gets a case, or a line "không ảnh hưởng vì …" with `file:line`.
 2. **Impact set.** For each changed exported symbol, route, table or config key, list its users outside the diff (`git grep -n <name> "$HEAD_SHA"`), and the files that usually change with the changed files (`git log --format= --name-only -n 200 -- <file> | sort | uniq -c | sort -rn | head`). Hand this list to `review-pr`.
-3. **Aspects.** Read `docs/review-aspects.md` in the project when it exists (template: `references/review-aspects-template.md`). List each aspect the diff triggers (responsive, language, permissions, performance, security, devices) with how it will be checked. When the file does not exist, propose one in the report; never create it without the human.
+3. **Aspects.** Read `docs/review-aspects.md` in the project when it exists (template: `references/review-aspects-template.md`). List each aspect the diff triggers (responsive, language, permissions, performance, security, devices) with how it will be checked. When the file does not exist, draft one from the repository and put it in the gate message (or in the report when there is no gate); create it only after the human confirms it, never on your own.
 4. **Risk signals.** Apply `references/risk-rules.md` with `git diff` and `git grep`: name each rule that fires and the file or line that fired it. Also note the data-writing routes the change touches (W1..Wn).
 
 ## 4. Gate
 
 Read `Status` and `Base instance` in `runtime-e2e-test/references/project-runtime.md`. When `Status` is not `READY`, say so and suggest `/runtime-e2e-test setup`. When `Base instance` is not `READY`, say that no case can prove it fails on base.
 
-The gate is required when any `high` or `gate` rule fired, a conflict is open, or `--gate=always`. Then stop once and send one message with: K1..Kn (source and default), the conflicts, the PR claims that contradict or go beyond the request, R1..Rn, W1..Wn, the triggered aspects, the flows you plan to test, and the rules that fired. The human confirms, edits, or picks conflict resolutions in that one answer.
+The gate is required when any `high` or `gate` rule fired, a conflict is open, or `--gate=always`. Then stop once and send one message with: K1..Kn (source and default), the conflicts, the PR claims that contradict or go beyond the request, R1..Rn, W1..Wn, the triggered aspects (with the drafted `docs/review-aspects.md` when the project has none), the flows you plan to test, and the rules that fired. The human confirms, edits, or picks conflict resolutions in that one answer.
 
 - Confirmed: write `Confirmed: gate` and the human's reply (quoted, with the date) in `expectations.md`; write each chosen resolution under its conflict.
 - Edited: a K the human adds or rewords becomes `prompt` with their words; the rest is `gate`.
@@ -137,6 +137,6 @@ Status, worst first:
 - `NEEDS_REVIEW`: anything still open: a K or R `chưa chứng minh` or `chưa implement`, a non-proving case, an R without a disposition, a suspicion without a case, a flaky case, a subjective check.
 - `PASSED`: every K and R is proven or confirmed out of scope, and nothing above applies.
 
-Security and performance signals (`security-performance-check` signal files, when installed) go under `Cần test riêng` with a ready command such as `/security-performance-check security PR#12`; they never change the status, and this command never runs the full check.
+Security and performance signals (`security-performance-check` signal files, when installed) go under `Cần test riêng` with a ready command such as `/security-performance-check security PR#12`; they never change the status, and this command never runs the full check. A runtime case that measured the problem (for example `load-query-growth` failing on head) is an ordinary case: its failure counts like any other.
 
 A bug found later in a run that reported `PASSED` is recorded with `record-workflow-friction` (category `escaped-bug`), not by reopening this command.

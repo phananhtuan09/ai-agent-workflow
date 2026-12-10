@@ -112,6 +112,8 @@ def start(args):
     tree = None
     if args.ref:
         sha = git(root, "rev-parse", "--verify", args.ref + "^{commit}")
+        if sha.returncode:  # a fresh clone may have origin/main but no local main
+            sha = git(root, "rev-parse", "--verify", "origin/" + args.ref + "^{commit}")
         if sha.returncode:
             return finish("BLOCKED", f"cannot resolve {args.ref}")
         state["sha"] = sha.stdout.strip()

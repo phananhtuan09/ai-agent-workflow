@@ -10,6 +10,7 @@
 - Commits: head `<sha>`, base `<sha>`
 - Gate: <required: rules that fired / not required / waived (--gate=never)>; trả lời: <quote>
 - Audit: <SUPPORTED n, CONTRADICTED n, UNSUPPORTED n, MISSING n | không bắt buộc | đang chờ>
+- Chỉ số: thời gian <phút>; chạy full <n>; chạy lẻ <n>; can thiệp <n>; Cần sửa <n>; Nghi vấn <n>; case FAIL do test/môi trường <n>
 
 ## Bảng truy vết
 
