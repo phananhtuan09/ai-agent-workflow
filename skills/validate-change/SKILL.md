@@ -56,6 +56,7 @@ Write one list in `expectations.md`; every later step uses it and none derives i
   - `property`: a generic property of this kind of feature, from `references/properties.md` or the project's `docs/review-aspects.md`.
   - `assumption`: a point the sources leave open, with the default you chose.
 - A K that only the changed code suggests is never an oracle: what the code does is what is being tested.
+- Fetch the PR description once. When `gh pr view` is refused (it uses GraphQL), use `gh api repos/<owner>/<repo>/pulls/<n> --jq .body`; when neither works, ask the human to paste it.
 - Read the PR description line by line. Each line that claims behavior becomes a K (`pr-description`) or matches one; a line that claims tests exist is checked against the diff's tests in step 5; a line that contradicts a `prompt` or `spec` K is a conflict.
 - When two sources expect different outcomes for the same observable state, keep both and add a conflict line (`C1: K3 vs K4 — prompt says max 10%, spec says 15%`). Never pick one silently. A difference in wording or detail that one outcome satisfies is not a conflict.
 - A `pr-description` K that modifies or removes behavior users already have needs the matching `base` K and a conflict, so the gate asks.

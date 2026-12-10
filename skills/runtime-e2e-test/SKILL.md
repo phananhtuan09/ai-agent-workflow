@@ -43,7 +43,7 @@ Report setup in the human's language: `Setup: READY` or `BLOCKED — <step>: <re
 ## Plan
 
 1. Read `skills/runtime-e2e-test/references/project-runtime.md`. When `Status` is not `READY`, say so and suggest `/runtime-e2e-test setup`; going on without it, record each missing prerequisite as a blocker.
-2. Write cases from intent: observable behavior, boundaries, failures and material negative paths. Classify each as `new-behavior` (must fail on base) or `invariant` (passes on both); keep at least one invariant as a health probe for base.
+2. Write cases from intent: observable behavior, boundaries, failures and material negative paths. Classify each as `new-behavior` (must fail on base) or `invariant` (passes on both); keep at least one invariant as a health probe for base. An invariant case uses only controls and routes that exist on base; a case that touches anything the change adds is `new-behavior`.
 3. Walk `skills/runtime-e2e-test/references/blind-spots.md` for the affected flows (input, state, interruption, viewport) and add cases for the items that apply. An undecidable item (truncate or wrap) is a question for the human, never a defect.
 4. For each case name the real path (user action, entrypoint, boundary request, persisted or visible outcome) and how the outcome is observed. Persistence needs a fresh read after the change; a toast or a 200 response is not enough.
 5. Before any case that writes data, find from each stack's own configuration which storage it writes to, and note the counts or max IDs cleanup will check. Equal data in a read-only comparison does not prove that two stacks share storage.

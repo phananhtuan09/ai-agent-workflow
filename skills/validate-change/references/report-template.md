@@ -50,6 +50,10 @@ Kết luận: `đã chứng minh` (pass on head and fails on base, or an unchang
 
 - <area>: <signal> — `<command>`
 
+## Lỗi do test hoặc môi trường
+
+- <case, what was wrong in the test or environment, the fix, and the rerun that confirmed it; `Không có` when none>
+
 ## Giới hạn
 
 - <no base instance, flaky cases, K not covered and why, environment limits>
