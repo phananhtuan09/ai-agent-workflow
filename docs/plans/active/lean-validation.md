@@ -79,7 +79,10 @@ Mỗi giai đoạn dùng cùng bộ đề và cùng cách chấm. Kit trước m
 - 2026-12-10: Viết kế hoạch. Bắt đầu giai đoạn 0: vòng 1 (1 lần mỗi PR, 4 session song song) đang chạy. Bug chuẩn PR #1–#3 chờ chủ repo xác nhận.
 - 2026-12-10: Vòng 1 xong (4 PR, kit `d96ace8`), kết quả trong `docs/evaluation/benchmark/validate-change.md`. Anh yêu cầu bỏ vòng 2–3 và triển khai luôn. Giai đoạn 1–3 làm gộp một lượt: `runtime-e2e-test` còn `serve.py` + `run_tests.py` (361 dòng), `validate-change` không còn script; thêm nguồn `base`/`property`, điểm đăng ký R, hồ sơ khía cạnh, bảng truy vết. Chưa đo lại bằng benchmark.
 
+- 2026-12-10: Chạy kit gọn (`c9b0884`) trên PR #1–#4, mỗi PR 1 lần. PR #4 bắt đủ 3/3 bug chuẩn (vòng 1: 1/3 chắc chắn), 0 báo sai; PR #2/#3 nhanh hơn vòng 1 (~12 và ~11 phút so với ~19 và ~24). Các chỗ vướng đã sửa ở `2654968` và `b3753c2`. Chi tiết trong `docs/evaluation/benchmark/validate-change.md`.
+
 ## Việc còn lại
 
-- Chạy kit gọn trên ít nhất PR #4 (bug chuẩn B4-1..B4-3) và so với vòng 1: số bug bắt được, báo sai, thời gian, số lần chạy lại cả suite.
+- Chưa có pass^k: mỗi PR mới chạy 1 lần, kết quả 3/3 của PR #4 có thể dao động. Cần chạy lại thêm và có PR holdout khi muốn số chắc hơn.
+- PR #1–#3 chưa có danh sách bug chuẩn nên chưa tính điểm được.
 - Bước nào agent hay bỏ qua thì mới cân nhắc thêm script nhỏ cho đúng bước đó.
