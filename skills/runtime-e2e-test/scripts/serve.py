@@ -56,16 +56,20 @@ def fill(value, names):
     return TEMPLATE.sub(lambda m: names.get(m[1], m[0]), value)
 
 
+def argv(cmd, names):
+    return [fill(str(a), names) for a in cmd]
+
+
 def git(root, *args):
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
 
 
-def probe(ready, env, log):
+def probe(ready, names, log):
     """(ready?, server-error status or None)."""
     if "log" in ready:
         return log.is_file() and re.search(ready["log"], log.read_text(errors="replace")) is not None, None
     try:
-        with urllib.request.urlopen(fill(ready["url"], env), timeout=2) as r:  # nosec B310: local recipe URL
+        with urllib.request.urlopen(fill(ready["url"], names), timeout=2) as r:  # nosec B310: local recipe URL
             return r.status < 500, (r.status if r.status >= 500 else None)
     except urllib.error.HTTPError as e:
         return e.code < 500, (e.code if e.code >= 500 else None)
@@ -135,13 +139,14 @@ def start(args):
     ports = {k: (free_port() if fresh else str(v)) for k, v in recipe.get("ports", {}).items()}
     names = {**ports, "tree": str(base)}
     env = {**ports, **{k: fill(str(v), names) for k, v in recipe.get("env", {}).items()}}
-    state.update(cwd=str(cwd), ports=ports, env=env)
+    names = {**env, **names}  # ports and tree win over env values of the same name
+    state.update(cwd=str(cwd), ports=ports, env=env, names=names)
     if "url" in recipe["ready"]:
-        state["url"] = fill(recipe["ready"]["url"], env)
+        state["url"] = fill(recipe["ready"]["url"], names)
     full = {**os.environ, **env}
     log = out / "app.log"
 
-    if not args.ref and probe(recipe["ready"], env, log)[0]:
+    if not args.ref and probe(recipe["ready"], names, log)[0]:
         return finish("READY", "main stack already running; not started here")
     busy = [f"{k}={v}" for k, v in ports.items() if port_open(v)]
     if busy:
@@ -149,6 +154,7 @@ def start(args):
     if args.ref:
         with (out / "setup.log").open("w") as setup_log:
             for step in recipe.get("setup", []):
+                step = argv(step, names)
                 setup_log.write(f"$ {' '.join(step)}\n")
                 setup_log.flush()
                 try:
@@ -159,7 +165,7 @@ def start(args):
                     return finish("BLOCKED", f"setup step {step} exited {code}; see setup.log")
     with log.open("w") as fh:
         try:
-            proc = subprocess.Popen(recipe["start"], cwd=cwd, env=full, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
+            proc = subprocess.Popen(argv(recipe["start"], names), cwd=cwd, env=full, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
         except OSError as e:
             return finish("BLOCKED", f"start failed: {e}")
     state["pid"] = proc.pid
@@ -167,7 +173,7 @@ def start(args):
     begun = time.monotonic()
     failing = None
     while time.monotonic() - begun < limit:
-        ok, status = probe(recipe["ready"], env, log)
+        ok, status = probe(recipe["ready"], names, log)
         if ok:
             state["readySeconds"] = round(time.monotonic() - begun, 1)
             return finish("READY")
@@ -191,7 +197,7 @@ def stop(args):
     full = {**os.environ, **state.get("env", {})}
     if recipe.get("stop") and state.get("pid"):
         try:
-            state["stopExit"] = subprocess.run(recipe["stop"], cwd=state["cwd"], env=full, capture_output=True, timeout=60).returncode
+            state["stopExit"] = subprocess.run(argv(recipe["stop"], state.get("names", {})), cwd=state["cwd"], env=full, capture_output=True, timeout=60).returncode
         except (OSError, subprocess.TimeoutExpired) as e:
             state["stopExit"] = f"error: {e}"
     if state.get("pid"):

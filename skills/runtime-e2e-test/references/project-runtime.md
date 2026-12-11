@@ -26,7 +26,7 @@ Never set `READY` for a command that was not executed.
 - `stop`: optional argument array run before the process group is killed.
 - `ports`: port variables with the main stack's values; `isolated` gives each worktree instance (`--ref`) fresh ones. The checkout itself (no `--ref`) always runs on these values.
 - `env`: variables for setup and start; `{PORT}`-style names and `{tree}` (the worktree path) are filled in.
-- Placeholders are filled only in `env` and `ready`, never in `start` or `setup`: pass the port to the app through an `env` variable it reads (for example `PORT`).
+- Placeholders (`{PORT}`-style names, `{tree}`, and `env` names) are filled in `env`, `ready`, `setup`, `start` and `stop`, for example `["npx", "next", "start", "-p", "{PORT}"]`.
 - Keep data files the app writes (SQLite files, uploads) outside the directories the dev server watches, or start a production build: a dev server that watches its own database rebuilds in a loop.
 - `timeout`: seconds to wait for ready (default 120).
 - `sample`: one command or URL that shows the app works, for the setup report.

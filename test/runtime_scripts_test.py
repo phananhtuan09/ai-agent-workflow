@@ -26,7 +26,8 @@ APP = textwrap.dedent("""\
             self.send_response(status); self.end_headers(); self.wfile.write(label.encode())
         def log_message(self, *a): pass
     print("listening", flush=True)
-    http.server.HTTPServer(("localhost", int(os.environ["PORT"])), H).serve_forever()
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ["PORT"])
+    http.server.HTTPServer(("localhost", port), H).serve_forever()
 """)
 
 
@@ -115,6 +116,15 @@ class ServeTests(unittest.TestCase):
         result = self.serve("start", out, ref="trunk")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads((out / "instance.json").read_text())["sha"], self.base)
+        self.assertEqual(self.serve("stop", out).returncode, 0)
+
+    def test_placeholders_are_filled_in_the_start_command(self):
+        self.recipe(start=[sys.executable, "app.py", "{PORT}"], env={"PORT": "1"})  # the app must get the port from argv
+        out = Path(self.tmp.name) / "argv"
+        result = self.serve("start", out, ref=self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        state = json.loads((out / "instance.json").read_text())
+        self.assertEqual(fetch(f"http://localhost:{state['ports']['PORT']}/"), "base")
         self.assertEqual(self.serve("stop", out).returncode, 0)
 
     def test_checkout_start_uses_the_recipe_port_and_stop_releases_it(self):

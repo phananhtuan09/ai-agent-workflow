@@ -34,7 +34,7 @@ Only local targets. Never stop, swap or restart the human's running stack.
 3. Write the recipe into `skills/runtime-e2e-test/references/project-runtime.md`, section `## Runtime recipe`, from what you read. Show the commands to the human before running them; never write a destructive command (drop, truncate, reset, `down -v`) into it.
    A worktree is a clean checkout with nothing installed: `setup` installs or copies dependencies the project's own way, because what works differs by language and framework (some tools refuse a symlinked dependency directory). The checkout itself needs its dependencies installed too before the first start.
 4. Prove the main stack: `python3 skills/runtime-e2e-test/scripts/serve.py start --recipe <project-runtime.md> --out <evidence>/setup/main`, run the `sample` (fill any `{PORT}` in it from `instance.json` yourself), then `serve.py stop` with the same `--recipe` and `--out`.
-5. Prove a worktree instance for another commit (for example the merge base with the default branch): `python3 skills/runtime-e2e-test/scripts/serve.py start --recipe <project-runtime.md> --ref <sha> --out <evidence>/setup/base`, the sample, then `stop`.
+5. Prove a worktree instance for another commit (for example the merge base with the default branch): `python3 skills/runtime-e2e-test/scripts/serve.py start --recipe <project-runtime.md> --ref <sha> --out <evidence>/setup/base`, the sample, then `serve.py stop` with the same `--recipe` and `--out`.
 6. `serve.py` prints `READY` or `BLOCKED` with a reason, and writes `instance.json`, `setup.log` and `app.log` in `--out`. A start that exits, or a ready URL that keeps answering a server error, is `BLOCKED` at once: read the log, change the recipe, try again. At most 3 attempts per target; stop early when two fail the same way or the fix is not yours (a secret, system tooling, the human's running stack).
 7. Fill `Status`, `Base instance`, `Last verified` and `Setup evidence` in the reference from what ran. Leave unproven fields as placeholders.
 
@@ -58,7 +58,7 @@ Report setup in the human's language: `Setup: READY` or `BLOCKED — <step>: <re
 3. Run all cases on head once through `run_tests.py` (see the contract, `## Running`).
 4. Sort each failure: a test mistake (locator, timeout waiting for an element, a wrong parameter, asserting before data loaded) or a product failure. Fix the test mistakes as `## Failure debugging` describes and rerun only those cases with `--grep`; never rerun the whole suite to check a fix. Never run base or the project's suites on tests that are still broken.
 5. Run the same tests on base with a short timeout, then the project's suites on head (and base when a suite fails on head, to tell new failures from earlier ones).
-6. Stop every instance you served: `serve.py stop --recipe <project-runtime.md> --out <dir>`. Anything else you built (stacks, data, helper scripts) stays until the human confirms no further runs are wanted; keep the commands as `up.sh` and `down.sh` beside the evidence.
+6. Stop every instance you served, `BLOCKED` ones included (they can leave a worktree): `serve.py stop --recipe <project-runtime.md> --out <dir>`. Anything else you built (stacks, data, helper scripts) stays until the human confirms no further runs are wanted; keep the commands as `up.sh` and `down.sh` beside the evidence.
 7. Do not fix application code in this skill. Report product failures for a separate fix.
 
 Results per case:
