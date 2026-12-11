@@ -127,6 +127,16 @@ class ServeTests(unittest.TestCase):
         self.assertEqual(fetch(f"http://localhost:{state['ports']['PORT']}/"), "base")
         self.assertEqual(self.serve("stop", out).returncode, 0)
 
+    def test_stop_runs_the_stop_command_saved_at_start_even_if_the_recipe_changed(self):
+        mark = Path(self.tmp.name) / "stopped-by"
+        say = lambda who: [sys.executable, "-c", f"open({str(mark)!r}, 'w').write({who!r})"]
+        self.recipe(stop=say("start recipe"))
+        out = Path(self.tmp.name) / "saved"
+        self.assertEqual(self.serve("start", out, ref=self.base).returncode, 0)
+        self.recipe(stop=say("edited recipe"))
+        self.assertEqual(self.serve("stop", out).returncode, 0)
+        self.assertEqual(mark.read_text(), "start recipe")
+
     def test_checkout_start_uses_the_recipe_port_and_stop_releases_it(self):
         self.recipe(resources="shared")
         out = Path(self.tmp.name) / "main"

@@ -3,7 +3,7 @@
 
 start: make a worktree at --ref (or use the checkout), run the recipe's setup steps,
        start the app on its ports, wait for the ready signal, write instance.json.
-stop:  run the recipe's stop command, kill the process group, remove the worktree.
+stop:  run the stop command saved at start, kill the process group, remove the worktree.
 """
 import argparse
 import json
@@ -105,7 +105,7 @@ def start(args):
     root = Path(git(".", "rev-parse", "--show-toplevel").stdout.strip() or ".").resolve()
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    state = {"status": "BLOCKED", "ref": args.ref, "out": str(out), "log": str(out / "app.log")}
+    state = {"status": "BLOCKED", "ref": args.ref, "out": str(out), "log": str(out / "app.log"), "stop": recipe.get("stop")}
 
     def finish(status, reason=None):
         state.update(status=status, reason=reason)
@@ -193,11 +193,11 @@ def start(args):
 def stop(args):
     out = Path(args.out).resolve()
     state = json.loads((out / "instance.json").read_text(encoding="utf-8"))
-    recipe = load_recipe(args.recipe)
+    cmd = state["stop"] if "stop" in state else load_recipe(args.recipe).get("stop")  # the stop that matches this start
     full = {**os.environ, **state.get("env", {})}
-    if recipe.get("stop") and state.get("pid"):
+    if cmd and state.get("pid"):
         try:
-            state["stopExit"] = subprocess.run(argv(recipe["stop"], state.get("names", {})), cwd=state["cwd"], env=full, capture_output=True, timeout=60).returncode
+            state["stopExit"] = subprocess.run(argv(cmd, state.get("names", {})), cwd=state["cwd"], env=full, capture_output=True, timeout=60).returncode
         except (OSError, subprocess.TimeoutExpired) as e:
             state["stopExit"] = f"error: {e}"
     if state.get("pid"):
