@@ -115,6 +115,7 @@ Load `runtime-e2e-test` in light mode with `expectations.md` and `review.md`. Ca
 - **Registration points**: one case per R that exercises the existing operation with the new thing present (reset, then read the new table back).
 - **Regression**: the `base` K, and the review's flows.
 - **Edge cases and aspects**: the review's suspicions that need runtime proof, and the triggered aspects.
+- **Blind spots**: the rows of `runtime-e2e-test/references/blind-spots.md` whose trigger matches a flow the change touches (input, state, interruption, viewport); each row that applies gets a case or a `Not covered` line.
 - **Writing routes**: each W needs a case that writes through it the way a user saves and reads the stored result back.
 
 A K backed only by its PR description and a passing case is `chưa chứng minh` unless a case fails on base and passes on head.
