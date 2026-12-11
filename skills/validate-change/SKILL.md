@@ -134,8 +134,8 @@ Status, worst first:
 
 - `NEEDS_HUMAN`: the gate was required and nobody answered, or a `Not covered` question is open.
 - `BLOCKED`: a required step could not run (build failed, runtime not ready) and nothing failed.
-- `FAILED`: a case failed on head for an R, a W, or a K from `prompt`, `spec`, `gate` or `base`; a case failed on head for any other K and the wrong behavior loses or corrupts data, runs or exposes content it should not, crashes, or leaves the feature's main flow unusable; a project suite has a new failure; the audit found a K `CONTRADICTED`.
-- `NEEDS_REVIEW`: anything still open: a case that failed for a `pr-description`, `property` or `assumption` K with none of those effects (a finding with its severity), a K or R `chưa chứng minh` or `chưa implement`, a non-proving case, an R without a disposition, a suspicion without a case, a flaky case, a subjective check.
+- `FAILED`: a case failed on head for a K from `prompt`, `spec` or `base`; any other failing case (an R, a W, or a K confirmed as is at the gate or sourced from `pr-description`, `property` or `assumption`) whose wrong behavior loses or corrupts data, runs or exposes content it should not, crashes, or leaves the feature's main flow unusable; a project suite has a new failure; the audit found a K `CONTRADICTED`.
+- `NEEDS_REVIEW`: anything still open: any other failing case with none of those effects (a finding with its severity), a K or R `chưa chứng minh` or `chưa implement`, a non-proving case, an R without a disposition, a suspicion without a case, a flaky case, a subjective check.
 - `PASSED`: every K and R is proven or confirmed out of scope, and nothing above applies.
 
 Security and performance signals (`security-performance-check` signal files, when installed) go under `Cần test riêng` with a ready command such as `/security-performance-check security PR#12`; they never change the status, and this command never runs the full check. A runtime case that measured the problem (for example `load-query-growth` failing on head) is an ordinary case: its failure counts like any other.
