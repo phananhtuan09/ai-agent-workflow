@@ -81,7 +81,7 @@ Bugs outside the diff hide where the change should have registered something new
    Each hit is R1..Rn (`R1: src/lib/seed.ts lists tasks, projects, tags in reset but not saved_views`). Each R later gets a case, or a line "không ảnh hưởng vì …" with `file:line`.
 2. **Impact set.** For each changed exported symbol, route, table or config key, list its users outside the diff (`git grep -n <name> "$HEAD_SHA"`), and the files that usually change with the changed files (`git log --format= --name-only -n 200 -- <file> | sort | uniq -c | sort -rn | head`). Hand this list to `review-pr`.
 3. **Aspects.** Read `docs/review-aspects.md` in the project when it exists (template: `references/review-aspects-template.md`). List each aspect the diff triggers (responsive, language, permissions, performance, security, devices) with how it will be checked. When the file does not exist, draft one from the repository and put it in the gate message (or in the report when there is no gate); create it only after the human confirms it, never on your own.
-4. **Risk signals.** Apply `references/risk-rules.md` with `git diff` and `git grep`: name each rule that fires and the file or line that fired it. Also note the data-writing routes the change touches (W1..Wn).
+4. **Risk signals.** Apply `references/risk-rules.md` with `git diff` and `git grep`: name each rule that fires and the file or line that fired it. A `high` signal of the installed `security-performance-check` signal files whose pattern matches an added line counts as a fired `high` rule. Also note the data-writing routes the change touches (W1..Wn).
 
 ## 4. Gate
 
@@ -134,8 +134,8 @@ Status, worst first:
 
 - `NEEDS_HUMAN`: the gate was required and nobody answered, or a `Not covered` question is open.
 - `BLOCKED`: a required step could not run (build failed, runtime not ready) and nothing failed.
-- `FAILED`: a case failed on head for a K, R or W; a project suite has a new failure; the audit found a K `CONTRADICTED`.
-- `NEEDS_REVIEW`: anything still open: a K or R `chưa chứng minh` or `chưa implement`, a non-proving case, an R without a disposition, a suspicion without a case, a flaky case, a subjective check.
+- `FAILED`: a case failed on head for an R, a W, or a K from `prompt`, `spec`, `gate` or `base`; a case failed on head for any other K and the wrong behavior loses or corrupts data, runs or exposes content it should not, crashes, or leaves the feature's main flow unusable; a project suite has a new failure; the audit found a K `CONTRADICTED`.
+- `NEEDS_REVIEW`: anything still open: a case that failed for a `pr-description`, `property` or `assumption` K with none of those effects (a finding with its severity), a K or R `chưa chứng minh` or `chưa implement`, a non-proving case, an R without a disposition, a suspicion without a case, a flaky case, a subjective check.
 - `PASSED`: every K and R is proven or confirmed out of scope, and nothing above applies.
 
 Security and performance signals (`security-performance-check` signal files, when installed) go under `Cần test riêng` with a ready command such as `/security-performance-check security PR#12`; they never change the status, and this command never runs the full check. A runtime case that measured the problem (for example `load-query-growth` failing on head) is an ordinary case: its failure counts like any other.
