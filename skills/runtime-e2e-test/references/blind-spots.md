@@ -23,7 +23,7 @@ When an invariant cannot decide what is right, such as whether long text should 
 | --- | --- | --- |
 | `input-empty` | input | Empty and whitespace-only values are rejected or handled visibly, and nothing is saved by accident. |
 | `input-length` | input | Values at the maximum length are accepted and one past it is refused with a visible message. |
-| `input-unicode` | input | Unicode, emoji, accented and right-to-left text survive save, reload, and display without corruption. |
+| `input-unicode` | input | Unicode, emoji, accented and right-to-left text survive save, reload, and display without corruption. Enter or Esc pressed while an IME is still composing (Vietnamese, CJK) neither submits nor cancels; dispatch a `keydown` with `isComposing: true` rather than calling real IME untestable. |
 | `input-numeric-bounds` | input | Zero, negative, decimal, and maximum numbers are accepted or refused as the rules say. |
 | `input-special` | input | Quotes, angle brackets, `%`, and markup are stored and shown literally, never interpreted. |
 | `state-loading` | state | A loading state appears and resolves; it never stays forever. |
