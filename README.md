@@ -79,7 +79,7 @@ Record which source or revision you used when comparing installations.
 | Capability | Install flag | What it adds | Status |
 | --- | --- | --- | --- |
 | 🧭 Core protocol | `--kit coding-standard` | `AGENTS.md`, `docs/WORKFLOW.md`, and `docs/DECISIONS.md` | Stable |
-| 🧪 Runtime E2E tests | `--bundle testing` | Playwright-based plan and run workflow with evidence bundles | Stable |
+| 🧪 Runtime E2E tests | `--bundle testing` | Playwright-based plan and run workflow; Playwright's own reports and traces are the evidence | Stable |
 | ✅ Validate change | `--bundle validate` | Manually invoked `/validate-change` that runs static checks, review, and runtime E2E on one expectation list and reports one status | Experimental |
 | 🔒 Security performance check | `--bundle security-performance` | Manually invoked `/security-performance-check` for targeted security and performance probes on a change | Experimental |
 | 🧑‍🏫 Senior code review | `--bundle senior-review` | Manually invoked `/senior-code-review` for a deep, mentoring review of your own code | Experimental |
@@ -128,14 +128,14 @@ The bundle named `core` is optional; the `coding-standard` kit does not require 
 ### Runtime E2E tests
 
 `plan` mode writes a Markdown plan plus mapped Playwright tests for human approval; `run` mode executes approved scripts against real web or HTTP API boundaries.
-Versioned evidence bundles keep inputs, results, observations, traces, retries, and cleanup for independent audit.
-After installation, run `/runtime-e2e-test setup`: it asks whether worktree instances share the local stack's ports and data or get their own, starts the app, waits for it to be ready, runs one sample test, serves another ref from its own worktree, and writes only the proven commands into `<runtime-skill-root>/runtime-e2e-test/references/project-runtime.md`; then review the rest of that file (fixtures, safety limits), without secret values. Later runs fetch head and base from `origin` and test each in its own worktree with that recipe. Adjust `references/blind-spots.md`, the edge-case catalog every plan walks, to the project; an edited copy is kept on update.
+Two small scripts do the exact parts: `serve.py` serves one commit from its own worktree, and `run_tests.py` runs Playwright under a time budget and an idle watchdog. Playwright's HTML report, JSON report and traces are the evidence.
+After installation, run `/runtime-e2e-test setup`: it asks whether worktree instances share the local stack's ports and data or get their own, starts the app, waits for it to be ready, runs one sample, serves another commit from its own worktree, and writes the proven recipe into `<runtime-skill-root>/runtime-e2e-test/references/project-runtime.md`; then review the rest of that file (fixtures, safety limits), without secret values. Later runs fetch head and base from `origin` and test each in its own worktree with that recipe. Adjust `references/blind-spots.md`, the edge-case catalog every plan walks, to the project; an edited copy is kept on update.
 
 ### Validate change
 
 The `validate` bundle installs `validate-change` with the three skills it calls. Type `/validate-change [PR | branch | diff] [intent or spec]` after a change is made.
-It builds one expectation list from your prompt or spec (the PR description never counts as intent), applies the deterministic risk rules in `references/risk-rules.md`, and stops once for confirmation when the change touches money, data, or permissions, is large, or has no human-stated intent.
-It then runs `quality-code-check`, `review-pr`, and `runtime-e2e-test` light mode on that list, adds an independent audit for high-risk changes, and writes one report with a computed status. It never changes application code.
+It builds one expectation list from your prompt or spec, the PR description (as intent to test, not confirmed intent), unchanged base behavior and generic properties of the feature, looks for places outside the diff that should have registered the new thing, applies the risk rules in `references/risk-rules.md`, and stops once for confirmation when the change touches money, data, or permissions, is large, or has no human-stated intent.
+It then runs `quality-code-check`, `review-pr`, and `runtime-e2e-test` light mode on that list, adds an independent audit for high-risk changes, and writes one Markdown report with a traceability table (expectation → code → test → result). It has no scripts of its own and never changes application code.
 It is experimental. Claude Code keeps it manual with `disable-model-invocation` and Codex with `allow_implicit_invocation: false`; other runtimes rely on the skill description.
 
 | You want to… | Command |

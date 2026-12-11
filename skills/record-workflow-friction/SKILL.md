@@ -188,10 +188,10 @@ Required only when `category` is `escaped-bug`:
 
 | `escape_class` | Meaning | `update_target` (installed copy in the project) |
 | --- | --- | --- |
-| `regression-miss` | An affected or shared flow broke and was not run | Smoke suite or `Shared surfaces` in `runtime-e2e-test/references/project-runtime.md` |
+| `regression-miss` | An affected or shared flow broke and was not run | `## Existing test suites` in `runtime-e2e-test/references/project-runtime.md`, or the impact set and registration points in `validate-change` step 3 |
 | `edge-case-miss` | Boundary, state, interruption or viewport case not covered | `runtime-e2e-test/references/blind-spots.md` |
 | `security-performance-miss` | Security or performance issue not flagged | `security-performance-check/references/security-signals.md` or `performance-signals.md` |
-| `evidence-gap` | A case passed on evidence that did not prove the behavior | Proving / verdict rules in `runtime-e2e-test` (`SKILL.md` Evidence section, `scripts/evidence.py`) |
+| `evidence-gap` | A case passed on evidence that did not prove the behavior | Proving / verdict rules in `runtime-e2e-test` (`SKILL.md` Run and Path fidelity sections, `references/playwright-contract.md` Evidence in a test) |
 | `surface-miss` | Code-surface problem the scan missed | `quality-code-check/references/surface-rules.md`, as a regex row when mechanically detectable |
 | `intent-miss` | Intent was misread or a PR-description claim was accepted | `review-pr` / `validate-change` instructions; always `upstream_candidate: yes` |
 | `ci-miss` | A bug reached the default branch that a CI check on its PR could have caught (a type error, a failing test, a lint rule, a broken build) | The project's CI workflow file in `.github/workflows/`; the CI contract instead once the project has one |

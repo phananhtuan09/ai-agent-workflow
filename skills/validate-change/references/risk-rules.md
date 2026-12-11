@@ -1,8 +1,7 @@
 # Risk rules
 
 This file is project-customizable: add, remove, or reword rules, change a level, or tune a setting. An edited copy is kept by `update --apply`.
-`scripts/validate_change.py risk` reads the settings and the rules table below; editing them changes the next run without touching `SKILL.md`.
-The rules are deterministic, so the same diff and the same expectation list always give the same gate. The thresholds are starting values; calibrate them on the project's own changes.
+The agent applies the settings and the rules table below with `git diff` and `git grep` in step 3 of `SKILL.md`, and names in the report each rule that fired with the file or line that fired it. The thresholds are starting values; calibrate them on the project's own changes.
 
 Keep only rules that decide the human gate and the independent audit (money, data, permissions, weakened tests, size, shared files, configuration, intent).
 Security and performance detection for `Cần test riêng` comes from the installed `security-performance-check` signal files, not from duplicate rows here.
@@ -21,8 +20,8 @@ Scopes:
 
 A regular expression is Python syntax; start it with `(?i)` to ignore case, and write a literal `|` as `\|` inside the table.
 Files under `ignore` are left out of every rule and every count.
-`delegation` lists phrases, matched without case, by which a PR description claims to speak for the human; `claims` marks such a sentence and `gate` refuses to let it go unlabelled.
-`test-headings` lists phrases, matched without case, that make a PR description heading a testing section; each claim under it must name the test lines that do what it says (`testRefs`) or be labelled `unbacked`.
+`delegation` lists phrases, matched without case, by which a PR description claims to speak for the human ("as requested"); such a line is still `pr-description`, and the gate shows it.
+`test-headings` lists phrases, matched without case, that make a PR description heading a testing section; each claim under it is checked against the diff's tests, and a claim no test backs is a review finding.
 Files under `tests` are left out of `added`, `removed`, and `changed` rules whose ID does not start with `tests-`, and out of the `Cần test riêng` signals; they still count toward `size` and the path rules.
 
 ## Settings
@@ -37,13 +36,14 @@ Files under `tests` are left out of `added`, `removed`, and `changed` rules whos
 
 ## Write routes
 
-Each pattern finds a route declaration that writes data, on one line of application code, with the named groups `method` and `path`; `risk` lists in `writeRoutes` every declaration whose handler the change touches (from that line to the next declaration in the file), and `report` refuses the run until a case calls each one or a limit says why it cannot.
+Each pattern finds a route declaration that writes data, on one line of application code, with the named groups `method` and `path`; a pattern without `path` takes the path from a file-routed handler's file (Next.js `app/**/route.ts`, where `[id]` becomes `:id`, or `pages/api/**`). Each declaration whose handler the change touches is a writing route W1..Wn; the run needs a case that calls each one, or a limit that says why it cannot.
 Add the declaration style your framework uses; a path must start with `/`, so calls such as `map.delete(key)` do not match.
 
 - `\b\w+\.(?P<method>post|put|patch|delete)\(\s*['"\x60](?P<path>/[^'"\x60]*)`
 - `@(?P<method>Post|Put|Patch|Delete)Mapping\(\s*(?:(?:value|path)\s*=\s*)?"(?P<path>/[^"]*)"`
 - `\bRoute::(?P<method>post|put|patch|delete)\(\s*['"](?P<path>/[^'"]*)`
 - `^\s*(?P<method>post|put|patch|delete)\s+['"](?P<path>/[^'"]*)`
+- `^\s*export\s+(?:async\s+)?(?:function\s+|const\s+)(?P<method>POST|PUT|PATCH|DELETE)\b`
 
 ## Rules
 
@@ -53,7 +53,7 @@ Add the declaration style your framework uses; a path must start with `/`, so ca
 | `data-path` | high | path | `(?i)(^\|/)(migrations?\|migrate\|prisma)/\|\.sql$\|(^\|/)(schema\.prisma\|models?\.py)$` | A migration, SQL file, or ORM schema. |
 | `permission-path` | high | path | `(?i)(^\|[/_.-])(auth\|authz\|permissions?\|roles?\|polic(y\|ies)\|acl\|rbac\|guards?)([/_.A-Z-]\|$)` | A file about authentication, roles, or access policy. |
 | `ci-path` | high | path | `(^\|/)\.github/workflows/\|(^\|/)CODEOWNERS$` | A CI workflow or code-owner rule. |
-| `destructive-sql` | high | added | `(?i)\b(drop\s+(table\|column\|database\|index)\|truncate\|alter\s+table\|delete\s+from)\b` | A statement that drops, truncates, alters, or deletes stored data. |
+| `destructive-sql` | high | added | `(?i)\b(drop\s+(table\|column\|database\|index)\b\|truncate\s+table\b\|truncate\s+[\w"\x60.]+\s*;\|alter\s+table\b\|delete\s+from\b)` | A statement that drops, truncates, alters, or deletes stored data; a CSS class such as Tailwind `truncate` does not match. |
 | `access-check` | high | changed | `\b(isAdmin\|authorize\|requireRole\|hasRole\|hasPermission\|canAccess\|checkPermission\|verifyToken\|jwt\|bcrypt\|csrf)\b` | An access check or credential handling added or removed. |
 | `money-math` | high | changed | `(?i)^(?!\s*case\b).*?(amount\|currency\|refund\|charge\|discount\|subtotal\|price)\w*\s*(=(?![=>])(?!\s*['"])\|[*+/-]\s*[\w(]\|[<>]=?\s*\d)` | Arithmetic, assignment, or a limit on a money value; an enum `case` or a string-literal assignment is a name, not money. |
 | `tests-skipped` | high | added | `\b(it\|test\|describe)\.(skip\|only\|todo)\(\|\bx(it\|describe)\(\|@pytest\.mark\.skip` | A test skipped, focused, or left as a todo. |

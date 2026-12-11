@@ -50,7 +50,7 @@ Read `references/evidence-contract.md` for the HAR body, redaction, coverage, pr
 
 Read `runtime-e2e-test/references/project-runtime.md` for allowed hosts, role accounts, the access-denied fingerprint, the data reset command, and the probe budget.
 When its `Status` is not `READY`, report that and suggest `/runtime-e2e-test setup` instead of rediscovering how the app runs; when `Base instance` is `BLOCKED` or missing, base/head comparisons cannot run, so record it under `Giới hạn`.
-Reuse base/head worktree support from that skill (#44) when comparing introduced vs pre-existing probes and when measuring performance on base and head.
+Serve base and head with that skill's `scripts/serve.py start --recipe <project-runtime.md> --ref <sha> --out <dir>` (each in its own worktree; `serve.py stop` with the same `--recipe` and `--out` removes it) when comparing introduced vs pre-existing probes and when measuring performance on base and head.
 If those fields are missing, stop before probes and record the gap under `Giới hạn`.
 
 ## Signal files
@@ -119,7 +119,7 @@ First decide the project type and record `summary.performance_scope = {project_t
 | CLI, mobile, library | None. Record under `Giới hạn` that performance was not measured; never report a number that was not collected. |
 Do not add Mann-Whitney, KS, or Cliff's delta gates in this revision.
 
-1. **Build base and head** in the #44 worktrees from `runtime-e2e-test`.
+1. **Build base and head** with `runtime-e2e-test/scripts/serve.py start --ref <sha>`, one instance per commit.
    Record a conditions header in `conditions{}`: URL/state, viewport, CPU/network throttling, cache, auth state, and tool versions (Playwright, Node, bundler).
    Load matching rows from `performance-signals.md` into `signals_loaded[]`.
 

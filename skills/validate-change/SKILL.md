@@ -1,202 +1,142 @@
 ---
 name: validate-change
-description: Opt-in command, started only when the human invokes /validate-change, that validates a PR, branch, or diff in one run. It builds one expectation list from the human's prompt or spec, gates risky changes once, then runs quality-code-check, review-pr, and runtime-e2e-test light mode on that list and reports one status. It never modifies application code.
+description: Opt-in command, started only when the human invokes /validate-change, that validates a PR, branch, or diff in one run. It builds one expectation list from the human's prompt or spec, gates risky changes once, then runs quality-code-check, review-pr, and runtime-e2e-test light mode on that list and reports one status with a traceability table. It never modifies application code.
 argument-hint: "[PR | branch | diff] [intent prompt or spec path] [--gate=always|never]"
 disable-model-invocation: true
 ---
 
 # Validate Change
 
-A thin orchestrator for the Validate phase. It performs no checks itself: it fixes intent once, decides whether the human must confirm it, hands the same expectation list to each specialist skill, and turns their results into one status with `scripts/validate_change.py`.
+A thin orchestrator for the Validate phase. It fixes intent once, decides whether the human must confirm it, hands the same expectation list to each specialist skill, and turns their results into one status.
+There is no script: each step below is a checklist with sample commands, and the report template makes a skipped step visible.
 
-Each underlying skill stays independently usable, and this command is never part of a required chain: the human invokes it, and other work never waits on it.
+Each underlying skill stays independently usable, and this command is never part of a required chain.
 
 ## Boundaries
 
 - Never modify application code, tests, configuration, or the reviewed change. Fixes go back to Implement; then run this command again.
-- Never commit, push, or create a branch during the run, even when a hook asks to commit what the run wrote (light tests, a setup update to `project-runtime.md`). Leave those files and name them in the final message; the human decides what to keep.
-- Run every step in non-fixing mode. `runtime-e2e-test` light mode writes its temporary tests and bundle as that skill describes; nothing else is written outside the run directory.
-- Never run against production, and never validate without a change set; for existing features with no change, use `runtime-e2e-test` directly.
+- Never commit, push, or create a branch during the run. Leave the files the run wrote (light tests, a setup update to `project-runtime.md`) and name them in the final message.
+- Run every step in non-fixing mode. Never run against production, and never validate without a change set.
 - Write the report in Vietnamese. Preserve identifiers, paths, commands, and quotes.
 
 ## Run directory
 
-Use `<evidence root>/<slug>/validate/`, under the evidence root that `runtime-e2e-test/references/project-runtime.md` declares (for example `.runtime-e2e/<slug>/validate/`). The light runtime suite goes beside it in `<slug>/light/`.
+`<evidence root>/<slug>/validate/` (for example `.runtime-e2e/pr-12/validate/`), with the light runtime run beside it in `<slug>/light/`. It holds Markdown only: `expectations.md`, `review.md` (from `review-pr`), `audit.md` (high risk only) and `report.md`.
 
-| File | Written by | Holds |
-| --- | --- | --- |
-| `expectations.json` | this skill | K1..Kn and conflicts |
-| `pr-description.md`, `claims.json` | `validate_change.py claims`, then this skill labels each claim | the PR description as written, one claim per line |
-| `risk.json` | `validate_change.py risk` | risk signals, gate, audit requirement |
-| `gate.json` | `validate_change.py gate` | the items the gate showed |
-| `run.json` | this skill | gate answer, steps, `Cần test riêng`, limits |
-| `review.json` | `review-pr` | the review status and the handoff |
-| `audit-input.json` | `validate_change.py audit-input` | what the auditor may see |
-| `audit.json` | the auditor | one verdict per K |
-| `report.md`, `status.json` | `validate_change.py report` | the overall status and the report |
+## 1. Scope and commits
 
-Never hand-edit a generated file. The tool recomputes `risk.json` from the diff and refuses a stale or edited one.
+For a PR or pushed branch, resolve both commits from the remote, never from local branch names:
 
-## 1. Scope and expectations
-
-Resolve the change set as `review-pr` does (PR, refs, range, or working tree).
-For a PR or pushed branch, run `runtime-e2e-test/scripts/evidence.py refs --source <branch or pull/<n>/head> --into <target>`: it fetches both from the remote and prints the head SHA and the merge-base SHA. Record both, pass them to `risk` as `--base <merge-base SHA> --head <head SHA>`, and hand the same `head` and `base` to the runtime suite, so every step sees the same commits whatever the local branches or the checkout hold.
-For a change not pushed yet, use `refs --local --into <target>` and `risk --worktree`, and state in the report that head is the local checkout.
-
-Build exactly one expectation list in `expectations.json`; every later step consumes it and none derives intent again:
-
-```json
-{
-  "schema": "validate-change/expectations@1",
-  "items": [
-    {"id": "K1", "statement": "A non-owner opening /orders/:id sees 404", "change": "added",
-     "source": "prompt", "sourceRef": "prompt", "quote": "người khác mở đơn thì báo không tìm thấy", "confirmed": "source"},
-    {"id": "K2", "statement": "The order list still sorts newest first", "change": "unchanged",
-     "source": "assumption", "sourceRef": "diff:src/orders/list.ts", "default": "keep the current order", "confirmed": "none"}
-  ],
-  "conflicts": [
-    {"id": "C1", "items": ["K3", "K4"], "summary": "prompt says max 10%, spec says 15%", "resolution": "unresolved"}
-  ]
-}
+```bash
+git fetch origin <target>
+git fetch origin <branch or pull/<n>/head>
+HEAD_SHA=$(git rev-parse FETCH_HEAD)          # FETCH_HEAD names the first ref of the last fetch: fetch head alone
+BASE_SHA=$(git merge-base origin/<target> "$HEAD_SHA")
+git diff --stat "$BASE_SHA" "$HEAD_SHA"
 ```
 
-- One observable behavior per item, written in the prompt's language, so a case can prove it and an auditor can judge it.
-- `change`: `added`, `modified`, or `removed` for what the change should do; `unchanged` for behavior it must keep, which feeds the regression pillar.
-- `source`:
-  - `prompt` or `spec`: the human's words, with `quote` verbatim and `confirmed: source`.
-  - `assumption`: a point the sources leave open, with the `default` you chose.
-  - `agent-intent`: behavior only the implementer's account or the diff suggests. The PR description is never an intent source: anything taken from it is `agent-intent` with `sourceRef: pr-description`.
-- When the prompt and the spec disagree, keep both items and record the conflict. Never pick one silently.
-  Record a conflict only when two sources expect different outcomes for the same observable state; a difference in wording, detail, or scope that one outcome satisfies is not a conflict.
-- Save the PR description to a file and run `validate_change.py claims <run-dir> --description <file>` (`--none` when the change has no description). It writes `claims.json` with one claim per line and marks each line that speaks for the human (the `delegation` phrases in `references/risk-rules.md`, such as "as requested").
-  Label every claim with `relation` and `kRefs`:
-  - `matches`: it describes a K; a claim that speaks for the human names a `prompt` or `spec` K.
-  - `beyond`: behavior no human source asks for; record it as an `agent-intent` item with `sourceRef: pr-description` and name that item.
-  - `contradicts`: it goes against a K; record the `agent-intent` item and a conflict with that K, and name the item.
-  - `none`: no behavior (notes); never allowed on a line that speaks for the human.
-  - A claim under a testing heading (`test-headings` in `references/risk-rules.md`; `claims` prints `[testing]`) is checked against the tests: `matches` with `testRefs`, the `path:line` of each test step that does what the claim says, or `unbacked` when no test does one of the things it claims. `unbacked` claims are review findings.
-- An `agent-intent` item with `change: modified` or `removed` alters behavior users already have without a human asking. Record the `unchanged` item that keeps the current behavior and a conflict between the two, so the gate asks; `validate_change.py` refuses it otherwise.
-- Ask nothing yet; the gate asks once.
+For a change not pushed yet, head is the checkout (`git diff <target>` plus untracked files); say so in the report.
+Every later step uses the same two commits.
 
-## 2. Risk gate
+## 2. Expectations (K)
 
-Run `python3 <skill-dir>/scripts/validate_change.py risk <run-dir> --base <ref>` (add `--worktree` for uncommitted changes; untracked files then count as added).
-It applies `references/risk-rules.md`, a project-editable table of deterministic gate and audit signals: money, data, and permission paths and tokens, deleted or skipped tests, size, shared files, environment variables, major dependency bumps, agent-intent only, and recorded conflicts.
+Write one list in `expectations.md`; every later step uses it and none derives intent again. One observable behavior per line, in the prompt's language, so a case can prove it.
 
-When `security-performance-check` is installed beside this skill, the same risk step also reads the hint columns of that skill's `references/security-signals.md` and `references/performance-signals.md` (path hints and content hints, for any language or framework), matches them on the diff's files and changed lines, and writes `separateTests` into `risk.json` with a ready command per hinted row (for example `/security-performance-check security`).
-A content hint on a changed line decides it (a Django `redirect(request.GET["next"])` or a Blade `{!! $bio !!}` counts wherever the file lives); prose files such as `*.md` never count.
-A path hint alone counts only for a file with no changed text (binary or mode-only) or a row with no content hints, because directory globs such as `**/app/**` match every file of some frameworks.
-Those signal files stay the single source of truth: this skill does not copy their rows.
-When the skill is not installed, `separateTests` in `risk.json` is empty and detection is skipped.
-The risk step writes each command without the target label; the report step appends that label when copying into `run.json`.
-The risk step also lists in `writeRoutes` (W1..Wn) each route declaration that writes data and whose handler the change touches, found by the `Write routes` patterns in `references/risk-rules.md`; add your framework's declaration style there when it is missing.
-A `risk.json` written before this signal detection existed has no `separateTests` key: with the skill installed, `report`/`evaluate` treats that as stale and requires re-running `risk`.
+| ID | Statement | Change | Source | Quote or reference | Confirmed |
+| --- | --- | --- | --- | --- | --- |
+| K1 | A non-owner opening /orders/:id sees 404 | added | prompt | "người khác mở đơn thì báo không tìm thấy" | source |
+| K2 | The order list still sorts newest first | unchanged | base | `src/orders/list.ts:40` on base | none |
+| K3 | Applying a saved view restores every saved filter | added | property | saved-state round trip | none |
 
-Before the gate, read `Status` and `Base instance` in `runtime-e2e-test/references/project-runtime.md`.
-When `Status` is not `READY`, say so in the gate message (or in chat when no gate is needed) and suggest `/runtime-e2e-test setup`; never rediscover the runtime silently.
-When `Base instance` is `BLOCKED` or missing, the gate message also states that no runtime case can prove it fails, so every `new-behavior` case will report `Can-fail: NOT_PROVEN`, with the recorded reason.
+- **Change**: `added`, `modified`, `removed`, or `unchanged` (behavior the change must keep).
+- **Source**, strongest first:
+  - `prompt`, `spec`: the human's words, quoted verbatim; `Confirmed: source`.
+  - `pr-description`: what the PR description claims. It speaks for the implementer, not the human: it is intent to test, never confirmed intent.
+  - `base`: behavior the change does not mean to alter, whose oracle is the base commit's behavior (regression).
+  - `property`: a generic property of this kind of feature, from `references/properties.md` or the project's `docs/review-aspects.md`.
+  - `assumption`: a point the sources leave open, with the default you chose.
+- A K that only the changed code suggests is never an oracle: what the code does is what is being tested.
+- Fetch the PR description once. When `gh pr view` is refused (it uses GraphQL), use `gh api repos/<owner>/<repo>/pulls/<n> --jq .body`; when neither works, ask the human to paste it.
+- Read the PR description line by line. Each line that claims behavior becomes a K (`pr-description`) or matches one; a line that claims tests exist is checked against the diff's tests in step 5; a line that contradicts a `prompt` or `spec` K is a conflict.
+- When two sources expect different outcomes for the same observable state, keep both and add a conflict line (`C1: K3 vs K4 — prompt says max 10%, spec says 15%`). Never pick one silently. A difference in wording or detail that one outcome satisfies is not a conflict.
+- A `pr-description` K that modifies or removes behavior users already have needs the matching `base` K and a conflict, so the gate asks.
 
-Then run `validate_change.py gate <run-dir>`, whether or not the gate is required. It refuses unlabelled claims or a `contradicts` claim without its conflict, writes `gate.json` with the items it shows, and prints them.
-`report` refuses an item marked `confirmed: gate` that `gate.json` did not show as written: an item added after the gate needs `gate` again and another answer from the human.
+## 3. Out-of-diff scan
 
-- Gate required (any `high` or `gate` signal, or `--gate=always`): stop once and send one message that lists every line `gate` printed (K1..Kn, the conflicts, the assumptions, the PR claims that contradict or go beyond the request or that no test backs, and the writing routes W1..Wn) and the flows you plan to test, with the signals that fired. The human confirms, edits, or picks conflict resolutions in that one answer.
-  - Confirmed: set `confirmed: gate` on every assumption and agent-intent item, write the chosen item into each conflict's `resolution`, and record `answer: confirmed`.
-  - Edited: apply the edits; an item the human adds, or one whose statement they change, is `source: prompt` with `sourceRef: gate`, their words as `quote`, and `confirmed: source`. Set `confirmed: gate` on every assumption and agent-intent item that remains, as for a confirmation, and record `answer: edited`.
-  - No human can answer (a headless run): record `answer: no-human`, mark the three steps `SKIPPED` with `skip: no-human`, and report. The status is `NEEDS_HUMAN`; never continue on your own.
-- Gate not required: run straight through. Assumptions stay `confirmed: none` and the report lists them with their defaults.
-  After the report, never ask, advise, or list as a next step that the human confirm or adjust them.
-- `--gate=never` records `override: never`; the report shows it as a human waiver beside the computed risk, which does not change.
+Bugs outside the diff hide where the change should have registered something new. Do this before the gate so the human sees it.
 
-After the gate answer, run steps 3 to 7 without stopping to ask whether to continue.
-When the answer asks for `/runtime-e2e-test setup` first, run it, then go on to step 3 in the same turn: the answer already covers the rest of the run.
-Stop between steps only for a question this skill names (such as `notCovered` K before the first run) or a blocker the human must resolve.
+1. **Registration points (R).** For each new thing the change adds (a table, route, filter or query key, permission, role, locale key, setting, event, enum value), find files that name several existing siblings but not the new one (start at three; lower it when nothing shows):
 
-The audit in step 6 is required when any `high` signal fired.
+   ```bash
+   # new table saved_views; siblings are the tables that already exist. Name them in the same form the code uses.
+   P='(FROM|INTO|TABLE|UPDATE|JOIN)[[:space:]]+(tasks|projects|tags|comments|members)\b'
+   git grep -l -E "$P" "$HEAD_SHA" -- src | sed "s/^$HEAD_SHA://" | while read -r f; do
+     n=$(git show "$HEAD_SHA:$f" | grep -oE "$P" | awk '{print $2}' | sort -u | wc -l)
+     [ "$n" -ge 3 ] && ! git show "$HEAD_SHA:$f" | grep -q 'saved_views' && echo "$f ($n siblings)"
+   done
+   ```
 
-## 3. Static checks
+   Read each hit and keep only the files that list the siblings as a set (reset, seed, export, delete cascade, a key list, a menu, a permission map); a file that merely uses two of them is not a registration point.
 
-Load `quality-code-check` in non-fixing mode, including its surface review when installed. Record each command with its kind (`build`, `lint`, `typecheck`, `test`, `surface`) and exit code in the `quality-code-check` step.
-When `quality-code-check/scripts/surface-scan.cjs` is installed, `report` rejects a run without a `surface` check.
+   Each hit is R1..Rn (`R1: src/lib/seed.ts lists tasks, projects, tags in reset but not saved_views`). Each R later gets a case, or a line "không ảnh hưởng vì …" with `file:line`.
+2. **Impact set.** For each changed exported symbol, route, table or config key, list its users outside the diff (`git grep -n <name> "$HEAD_SHA"`), and the files that usually change with the changed files (`git log --format= --name-only -n 200 -- <file> | sort | uniq -c | sort -rn | head`). Hand this list to `review-pr`.
+3. **Aspects.** Read `docs/review-aspects.md` in the project when it exists (template: `references/review-aspects-template.md`). List each aspect the diff triggers (responsive, language, permissions, performance, security, devices) with how it will be checked. When the file does not exist, draft one from the repository and put it in the gate message (or in the report when there is no gate); create it only after the human confirms it, never on your own.
+4. **Risk signals.** Apply `references/risk-rules.md` with `git diff` and `git grep`: name each rule that fires and the file or line that fired it. Also note the data-writing routes the change touches (W1..Wn).
 
-- A failing build stops before runtime: record `runtime-e2e-test` as `SKIPPED` with `skip: build-failed`.
-- Lint and type failures do not stop review or runtime.
+## 4. Gate
 
-## 4. Review
+Read `Status` and `Base instance` in `runtime-e2e-test/references/project-runtime.md`. When `Status` is not `READY`, say so and suggest `/runtime-e2e-test setup`. When `Base instance` is not `READY`, say that no case can prove it fails on base.
 
-Load `review-pr` with the target, the base, and `expectations.json` as its intent basis, and ask for its composite handoff in `<run-dir>/review.json` (its section "Called from validate-change"). It still writes its normal review in the conversation.
-Each writing route W in `risk.json` belongs to a review flow that lists it in `writes` (for example `"writes": ["W2"]`).
+The gate is required when any `high` or `gate` rule fired, a conflict is open, or `--gate=always`. Then stop once and send one message with: K1..Kn (source and default), the conflicts, the PR claims that contradict or go beyond the request, R1..Rn, W1..Wn, the triggered aspects (with the drafted `docs/review-aspects.md` when the project has none), the flows you plan to test, and the rules that fired. The human confirms, edits, or picks conflict resolutions in that one answer.
 
-## 5. Runtime
+- Confirmed: write `Confirmed: gate` and the human's reply (quoted, with the date) in `expectations.md`; write each chosen resolution under its conflict.
+- Edited: a K the human adds or rewords becomes `prompt` with their words; the rest is `gate`.
+- No human can answer (headless): the status is `NEEDS_HUMAN`; stop.
+- Gate not required: go on. Unconfirmed K stay `none` and the report lists them with their defaults.
+- `--gate=never`: record it as a human waiver in the report.
 
-Load `runtime-e2e-test` in light mode with `expectations.json` and `review.json`. Its cases come from three pillars:
+After the answer, run steps 5 to 9 without stopping, except for the `Not covered` question in step 7.
+A K that lost a resolved conflict is not intent: it gets no case and is named under `Giới hạn`.
 
-- Intent: at least one case per K, naming it in the case's `expects`. Derive cases from K, never from review findings or the implementer's summary.
-  The suite links `<run-dir>/expectations.json` in `expectations`; the report rejects a runtime bundle whose suite does not.
-  A K no case can reach goes in `notCovered` with the reason. When `validate` lists any, send the human one message naming each K and its reason before the first run, and add a case for any K they ask for; the report lists every `notCovered` K under `Giới hạn`.
-  A K that needs another server configuration than the suite's instance (a variable unset or set differently, another flag) is not one no case can reach: run it in an extra light suite whose `determinism.env` sets that configuration (it reaches the head and base instances), with the other K in its `notCovered` as "covered by the main suite", and list its bundle in the runtime step's `extraArtifacts`.
-- Regression: the impact map, `unchanged` items, and the review's flows, named in `flows`.
-- Edge cases: the blind-spot catalog and the review's suspicions that need runtime proof, named in `suspicions`. `report` refuses the run until each suspicion with `proof: runtime` has a PASS or FAIL case naming it, or a `run.json` limit starting with `H<n>:` that says why it cannot run.
-- Writing routes: each W needs a case of a flow that lists it, whose `actualPath` names the call it makes (for example `PUT /api/orders/4`), with a PASS or FAIL result. Call the route the way a user saves through it and read the stored result back; a case that only checks a rejection does not show the write works. `report` refuses the run until each W has such a case, or a `run.json` limit starting with `W<n>:` that says why it cannot run.
+## 5. Static checks
 
-A sweep difference is never yours to call expected.
-The report script accepts it only when it is the run's only open item, adds no console error, and each differing route is covered by a passing, proving case for an expectation the human confirmed (`confirmed` is `source` or `gate`); the report then lists it as a note with both screenshots.
-Route coverage does not prove the rest of the page, so the human still looks at the screenshots.
-Any other difference keeps the run at `NEEDS_REVIEW`.
-A K's coverage `FULL` means its cases pass; when the K is `added` or `modified` and none of its cases has can-fail `PROVEN` (no base, or a base that could not prove it), the report adds that K to `Giới hạn`.
+Load `quality-code-check` in non-fixing mode. Record each command (`build`, `lint`, `typecheck`, `test`) and its exit code for the report. Lint the project's own code: a failure only in the kit's installed files (`.claude/`, `.agents/`) is not the change's; rerun lint on the project's source paths and note it under `Giới hạn`.
+A failing build stops before runtime (runtime `SKIPPED: build-failed`). Lint and type failures do not stop review or runtime.
 
-Skip this step with `skip: not-applicable` when the change has no runtime surface the skill supports, and say why.
+## 6. Review
 
-While reading the run's traces and observations, note passive signals for `Cần test riêng` that the signal-file match did not already cover: more requests than the base run when the suite declares a base, duplicate requests, slow responses, large payloads, and new console warnings. Run axe on the changed pages only when the project already has `@axe-core/playwright`; otherwise state the limit. Never install it.
+Load `review-pr` with the two commits, `expectations.md` as its intent basis, the R list, the impact set and the aspects, and ask for its composite handoff in `<run-dir>/review.md` (its section "Called From validate-change"). It also writes its normal review in the conversation.
 
-## 6. Independent audit (high risk only)
+## 7. Runtime
 
-Run `validate_change.py audit-input <run-dir>`, then start one subagent with a fresh context. Give it only `audit-input.json` and the runtime bundle paths (the main bundle and each of `extraArtifacts`); never the PR description, the review, `run.json`, or your own summary.
-It reads each K and the evidence files and writes `audit.json`:
+Load `runtime-e2e-test` in light mode with `expectations.md` and `review.md`. Cases come from:
 
-```json
-{"schema": "validate-change/audit@1", "verdicts": [
-  {"k": "K1", "verdict": "SUPPORTED", "evidence": [{"file": "results.json", "locator": "cases[E2E-01].observations.checks.status"}], "reason": "..."}
-]}
-```
+- **Intent**: at least one case per K. A K no case can reach goes in the run's `Not covered` list; before the first run send the human one message naming each such K and the reason, and wait. Add a case for any K they ask for.
+- **Registration points**: one case per R that exercises the existing operation with the new thing present (reset, then read the new table back).
+- **Regression**: the `base` K, and the review's flows.
+- **Edge cases and aspects**: the review's suspicions that need runtime proof, and the triggered aspects.
+- **Writing routes**: each W needs a case that writes through it the way a user saves and reads the stored result back.
 
-- `SUPPORTED`: the cited evidence shows the behavior.
-- `CONTRADICTED`: the cited evidence shows the opposite.
-- `UNSUPPORTED`: evidence exists but does not establish the behavior.
-- `MISSING`: no evidence covers it.
+A K backed only by its PR description and a passing case is `chưa chứng minh` unless a case fails on base and passes on head.
+Skip this step (`SKIPPED: not-applicable`) when the change has no runtime surface the skill supports, and say why.
 
-Evidence files are paths inside the main bundle, or inside an extra bundle named by the entry's `bundle` (its `extraArtifacts` path); the tool rejects anything else. If the runtime offers no subagent, record the audit step as `MISSING` and say so.
+## 8. Independent audit (high risk only)
 
-## 7. Report
+When a `high` rule fired, start one subagent with a fresh context. Give it only `expectations.md` and the runtime evidence paths (Playwright reports, `summary.json`, traces); never the PR description, the review, or your summary. It writes `audit.md` with one verdict per K: `SUPPORTED` (cited evidence shows it), `CONTRADICTED`, `UNSUPPORTED` (evidence exists but does not establish it) or `MISSING`, each with the file and what in it.
+When you cannot start a subagent (you are one), record the audit as pending with those paths and say so in your hand-back; the agent that delegated to you runs it.
 
-Write `run.json`:
+## 9. Report
 
-```json
-{
-  "schema": "validate-change/run@1",
-  "target": {"label": "PR #12"},
-  "gate": {"override": null, "answer": "confirmed"},
-  "steps": [
-    {"skill": "quality-code-check", "status": "RAN", "checks": [{"kind": "build", "command": "npm run build", "exit": 0}]},
-    {"skill": "review-pr", "status": "RAN", "artifact": ".runtime-e2e/orders/validate/review.json"},
-    {"skill": "runtime-e2e-test", "status": "RAN", "artifact": ".runtime-e2e/orders/light/runs/<run-id>"},
-    {"skill": "audit", "status": "RAN", "artifact": ".runtime-e2e/orders/validate/audit.json"},
-    {"skill": "security-performance-check", "status": "SKIPPED", "skip": "recommended", "reason": "separateTests lists security or performance signals"}
-  ],
-  "separateTests": [{"area": "security", "signal": "object-id-access: src/orders/get.ts", "command": "/security-performance-check security PR#12"}],
-  "limits": []
-}
-```
+Write `report.md` from `references/report-template.md`, then give its first lines (status, reasons, gate, audit) and its path in chat.
 
-- Steps appear in this order, each once. The three specialist steps are required; record a missing skill as `MISSING`, never leave it out.
-- `security-performance-check` is optional and never changes the overall status. Record it as `MISSING` only when the skill is not installed. When it is installed, record `SKIPPED` with `skip: recommended` if `separateTests` is nonempty, or `skip: no-signal` if it is empty. Do not run the full check from this composite.
-- Start `separateTests` from `risk.json` (signal-file matches when the skill is installed). Append the target label to each ready command (for example `PR#12`). Add any extra passive runtime or accessibility notes that are not already covered. They are prompts for a human decision, never defects, and never change the status.
-- `extraArtifacts` on the `runtime-e2e-test` step lists the extra suites' bundles; their cases count toward each K, and a K one of them covers leaves `Giới hạn`.
-- `report` refuses a `run.json` that drops a `risk.json` match or records an installed `security-performance-check` as `MISSING`.
+Status, worst first:
 
-Then run `validate_change.py report <run-dir>`.
-It checks every file against its contract and the current head, verifies the runtime bundle with the runtime tool, and computes the status, worst first: `NEEDS_HUMAN`, `BLOCKED`, `FAILED`, `NEEDS_REVIEW`, `PASSED`.
-Exit 2 means the run files are inconsistent: fix the file it names, never the report.
+- `NEEDS_HUMAN`: the gate was required and nobody answered, or a `Not covered` question is open.
+- `BLOCKED`: a required step could not run (build failed, runtime not ready) and nothing failed.
+- `FAILED`: a case failed on head for a K, R or W; a project suite has a new failure; the audit found a K `CONTRADICTED`.
+- `NEEDS_REVIEW`: anything still open: a K or R `chưa chứng minh` or `chưa implement`, a non-proving case, an R without a disposition, a suspicion without a case, a flaky case, a subjective check.
+- `PASSED`: every K and R is proven or confirmed out of scope, and nothing above applies.
 
-In chat, give the report's first lines as written (status, reasons, gate, audit), the path to `report.md`, the path to the runtime `report.html`, and the questions the report asks the human; add no others.
-When intent was never confirmed by a human, the report opens with that line; keep it first.
+Security and performance signals (`security-performance-check` signal files, when installed) go under `Cần test riêng` with a ready command such as `/security-performance-check security PR#12`; they never change the status, and this command never runs the full check. A runtime case that measured the problem (for example `load-query-growth` failing on head) is an ordinary case: its failure counts like any other.
+
 A bug found later in a run that reported `PASSED` is recorded with `record-workflow-friction` (category `escaped-bug`), not by reopening this command.
