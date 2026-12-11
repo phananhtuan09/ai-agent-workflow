@@ -72,7 +72,7 @@ Run on head, and on base when one runs, so a new failure is told apart from an e
 
 ## Known limitations
 
-- The project has no Playwright dependency: runners use `@playwright/test` from `$BENCH/pw` (`NODE_PATH`), never `npm install`.
+- The project has no Playwright dependency: `bin/setup.sh` adds `@playwright/test` (matching the installed browser) to the shared `node_modules`; never `npm install`.
 - Chromium only; real macOS, Windows, iOS and Android are not available.
 
 ## Security and performance probes

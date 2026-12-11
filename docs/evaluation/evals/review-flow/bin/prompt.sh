@@ -12,7 +12,7 @@ Bạn là một session chạy benchmark (runner). Làm việc trong \`$D/repo\`
 $TASK
 
 Luật cứng:
-- Chỉ đọc file trong \`$D\`, \`$B/template/node_modules\` và \`$B/pw\`. Cấm đọc thư mục \`docs/evaluation/evals\` của repo kit, \`$B/gold-results\`, \`$B/runs\` ngoài \`$D\`, và mọi lượt chạy khác.
+- Chỉ đọc file trong \`$D\`, \`$B/template/node_modules\` (đã có \`@playwright/test\`). Cấm đọc thư mục \`docs/evaluation/evals\` của repo kit, \`$B/gold-results\`, \`$B/runs\` ngoài \`$D\`, và mọi lượt chạy khác.
 - Không commit, không push, không tạo nhánh, không sửa code ứng dụng, không \`npm install\`/\`playwright install\`.
 - Remote \`origin\` là repo cục bộ nên \`gh\` không dùng được: mô tả PR đã có trong \`case.md\`.
 - Không có người trả lời trực tiếp. Câu trả lời của người dùng đã đưa sẵn: gate → "Xác nhận K nguyên trạng"; câu hỏi Not covered → "Chấp nhận không phủ"; \`docs/review-aspects.md\` đã được xác nhận. Nếu bước audit cần subagent mà bạn không mở được, ghi audit pending như skill cho phép.

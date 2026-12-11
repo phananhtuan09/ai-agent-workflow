@@ -20,14 +20,14 @@ A one-off stays in the ledger as `new`; stop when nothing qualifies.
 
 ## 2. Make it a case
 
-Write the smallest case that reproduces the mechanism in the skill's suite under `docs/evaluation/evals/`: a runner input and a repro that fails when the mechanism happens.
+Write the smallest case that reproduces the mechanism in the skill's suite under `docs/evaluation/evals/`: a runner input and a repro that fails when the mechanism happens. Reuse an existing fixture branch when one shows the mechanism; otherwise add one as the suite's `README.md` describes (`Adding a case`).
 Mark it `capability`. When it cannot be reproduced, record `insufficient data` in the ledger and stop.
 Commit the case and its new hashes first, alone, before any skill edit.
 
 ## 3. Baseline
 
 Run the new case and the suite's `regression` cases on the current skill, k=3 each.
-The new case must be missed in at least one run; when it is caught 3/3, the skill is not the cause: record `hypothesis rejected` and stop.
+The new case must be missed in at least one run; when it is caught 3/3, record `hypothesis rejected` and stop. This is a practical threshold, not a statistical test: a rare miss can pass 3/3, so the ledger keeps the entry for a later audit.
 
 ## 4. Change
 

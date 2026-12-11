@@ -138,7 +138,7 @@ human_intervention: unknown
 ...
 
 ## Escape Analysis (Unverified)
-How to reproduce the bug, as steps a repro test can follow; it becomes a case in the skill's suite under `docs/evaluation/evals/` before any rule changes.
+How to reproduce the bug, as steps a repro test can follow; the human or `workflow-evaluation`'s improvement loop turns it into a case in the skill's suite under `docs/evaluation/evals/` before any rule changes; this skill only records it.
 Which validate step should have caught it and why it did not (quote the report or evidence when possible).
 The proposed concrete addition (the row / item / rule text) for `update_target`.
 Do not edit that file from this skill.

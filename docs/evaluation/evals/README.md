@@ -12,7 +12,11 @@ One folder per skill or flow, for example `review-flow/` for `validate-change` a
 - `fixture.bundle`: the target repository's commits the cases need (`git clone --bare fixture.bundle`).
 - `project/`: files laid over the target after the kit is installed (confirmed project references, the runtime recipe).
 - `bin/`: short scripts to set up, create a run, print a runner prompt, and verify a repro.
-- `SHA256SUMS`: frozen hashes of `suite.json`, `cases/` and `repro/`. Freeze before the first run of a change; edit them only in a separate commit, never in the commit that changes the skill under test.
+- `SHA256SUMS`: frozen hashes of every input that decides a result: `suite.json`, `cases/`, `repro/`, `fixture.bundle`, `project/` and `bin/`. Freeze before the first run of a change; edit them only in a separate commit, never in the commit that changes the skill under test.
+
+## Adding a case
+
+A new buggy or clean variant is a commit on a new branch in a local clone of the bundle (`$BENCH/origin.git`), never on the target's remote. Regenerate the bundle with `git -C $BENCH/origin.git bundle create <suite>/fixture.bundle --all`, add the case file, the gold entry and its repro, and confirm the repro fails on the variant and passes on its clean counterpart (`bin/verify.sh`). Friction that cannot be reproduced on such a branch stays in the ledger.
 
 ## Two kinds of case
 
@@ -29,6 +33,7 @@ Every suite keeps clean and noise variants beside the buggy ones, so a change th
 4. Report per bug: caught k/k, sometimes, never; blocked clean cases; cost per run. Keep run evidence outside the repository.
 
 The target repository is never changed: no commit, push or branch on it, and results stay untracked.
+Runs share the template's `node_modules` through a symlink; the runner prompt forbids installs, but nothing enforces it, so rerun `bin/setup.sh` when a run may have written there.
 
 ## Holdouts
 
