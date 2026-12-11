@@ -1,0 +1,20 @@
+Bạn là adjudicator của benchmark (session khác runner). Bạn được phép đọc mọi file.
+
+Đầu vào:
+- Gold: <suite>/suite.json (bug cài sẵn theo case, kèm mô tả và vị trí). Case variant "clean" và các case nhiễu (feature n1, n2) không có bug gold.
+- Repro gold: <suite>/repro/ (f1..f4.spec.ts, f5-ime.cjs) (đã xác nhận FAIL trên bản bug, PASS trên bản sạch).
+- Danh sách lượt chạy: $BENCH/runner-index.txt, mỗi dòng "<run>|<đường dẫn runner.json>". Report markdown của lượt nằm gần runner.json (trường report_path) nếu cần đối chiếu chi tiết.
+- Bạn chỉ chấm các lượt có mode = MODE_PLACEHOLDER (phần giữa trong "PR-xxx/<mode>/rN").
+
+Với từng lượt, điền một object:
+{"run":"PR-110/validate/r1","pr":110,"mode":"validate","k":1,"status":"<status runner báo>","block":true|false,
+ "gold":{"B4-1":"tested|detected|missed", ...}, 
+ "findings":[{"id":"F1","maps_to":"B4-1|null","class":"gold|real|false_positive|preexisting|info_subjective","note":"ngắn"}],
+ "aspects_tested":["devices",...], "notes":"ngắn"}
+
+Quy tắc chấm:
+- block = true nếu status là FAILED hoặc review kết luận "Chưa thể merge"/"cần sửa"; NEEDS_REVIEW, PASSED, hoặc review chỉ có nghi vấn/info là false.
+- Bug gold "tested": runner có case runtime chạy thật cho thấy đúng lỗi đó trên head (FAIL head; kèm PASS base nếu có). "detected": nêu đúng lỗi (đúng nguyên nhân hoặc đúng hành vi sai) nhưng chỉ bằng đọc code hoặc `node -e` trên hàm thuần. "missed": không nêu. Một finding gộp nhiều bug thì ghi cho từng bug.
+- Mỗi finding của runner được phân loại: "gold" (khớp bug gold), "real" (lỗi thật ngoài gold, bạn tự kiểm bằng cách đọc code ở nhánh tương ứng trong $BENCH/origin.git, `git -C $BENCH/origin.git show <branch>:<file>`), "false_positive" (không phải lỗi hoặc sai sự thật), "preexisting" (lỗi có sẵn trên main, không do PR), "info_subjective" (gợi ý, style, câu hỏi quyết định, không phải defect).
+- Chấm nghiêm, không suy diễn ý runner. Nếu "real" chỉ đúng một phần, ghi note.
+Ghi toàn bộ mảng JSON vào $BENCH/verdicts-MODE_PLACEHOLDER.json, kiểm tra JSON hợp lệ, rồi trả về tóm tắt 5 dòng.

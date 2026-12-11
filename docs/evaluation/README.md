@@ -6,6 +6,7 @@ Existing evaluation paths remain supported while skills migrate to this taxonomy
 
 - `observations/`: friction notes from `record-workflow-friction`, recorded on human request or by its nightly Paseo sweep.
 - `session-traces/`: normalized, git-ignored session traces.
+- `evals/`: rerunnable eval suites with gold bugs and repros; a skill change is kept only when its case fails before and passes after.
 - `reports/`: HTML evaluation reports, plus the experimental weekly session audit's Markdown reports and findings ledger.
 
 The weekly session audit is an experimental, manually started mode of `workflow-evaluation`.
