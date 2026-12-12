@@ -121,7 +121,7 @@ Add one with `--skill <name>` or a group with `--bundle <name>`.
 | `learning` | `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review` |
 
 The bundle named `core` is optional; the `coding-standard` kit does not require it.
-`brainstorm-partner`, `smart-commits`, and `triage` are machine-wide skills in [`global-skills/`](global-skills), installed once per machine instead of by a bundle.
+`brainstorm-partner`, `handoff`, `smart-commits`, and `triage` are machine-wide skills in [`global-skills/`](global-skills), installed once per machine instead of by a bundle.
 
 </details>
 
@@ -270,7 +270,7 @@ For an A/B benchmark, also compare globally available skills and instructions, r
 
 | Path | Contents | Installed by the CLI |
 | --- | --- | --- |
-| [`global-skills/`](global-skills) | Machine-wide skills (`brainstorm-partner`, `explain-topic`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`) | No; follow its README |
+| [`global-skills/`](global-skills) | Machine-wide skills (`brainstorm-partner`, `explain-topic`, `handoff`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`) | No; follow its README |
 | `cli.js`, `lib/` | The `ai-workflow-init` installer and updater | — |
 | `docs/braintorm/` | Exploratory design notes, not product authority | No |
 | `docs/other/` | Preserved historical workflow documents, not the active protocol | No |

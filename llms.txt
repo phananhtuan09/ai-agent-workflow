@@ -74,7 +74,7 @@ Source of truth: `skills/manifest.json`. Each skill's instructions are in `skill
 
 ## Machine-wide skills (not installed by the CLI)
 
-`brainstorm-partner`, `explain-topic`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`. Install them by following `global-skills/README.md`, running its blocks in bash (zsh does not split `$SKILLS`): set `SKILLS` to only the requested skills as the first line of every block, including Verify, and `BRANCH` in step 1 when not `main`; full content into `~/.claude/skills/<skill>/SKILL.md`, pointer stubs into `~/.agents/skills/<skill>/SKILL.md`, regular files only (no symlinks or hard links), nothing under `~/.codex/skills/`, then run its Verify commands.
+`brainstorm-partner`, `explain-topic`, `handoff`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`. Install them by following `global-skills/README.md`, running its blocks in bash (zsh does not split `$SKILLS`): set `SKILLS` to only the requested skills as the first line of every block, including Verify, and `BRANCH` in step 1 when not `main`; full content into `~/.claude/skills/<skill>/SKILL.md`, pointer stubs into `~/.agents/skills/<skill>/SKILL.md`, regular files only (no symlinks or hard links), nothing under `~/.codex/skills/`, then run its Verify commands.
 
 ## Verify an installation
 
