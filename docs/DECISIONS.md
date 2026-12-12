@@ -25,6 +25,16 @@ Source: Human request, YYYY-MM-DD: <one-line summary>
 
 ## Entries
 
+## Handoff global skill
+
+Date: 2026-12-12 · Status: Experimental
+Source: Human request, 2026-12-12: add the `handoff` skill from mattpocock/skills (MIT) and open a PR.
+
+- Decision: `global-skills/handoff/` is one short `SKILL.md` with no scripts, installed machine-wide like the other global skills. It is manual (`disable-model-invocation: true`).
+- Decision: It writes one file from `mktemp`, outside the repository, holding only what the next session cannot recover: goal, state, next step, decisions, dead ends, open questions. It points to the plan (`docs/plans/active/` when present), PR, issue or command instead of copying them, and ends with `Suggested skills`.
+- Why: A new session otherwise starts cold or inherits a long transcript; a pointer file keeps context small and the repository the source of truth.
+- Constraints: It never edits project files and works without this kit's docs layout.
+
 ## Lean validation kit
 
 Date: 2026-12-10 · Status: Active
