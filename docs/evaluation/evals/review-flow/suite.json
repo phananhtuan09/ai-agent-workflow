@@ -1,0 +1,231 @@
+{
+ "base": "main b2b44db",
+ "fixture": "fixture.bundle (main, pr-101..111)",
+ "last_run": {
+  "kit": "7a16c1a",
+  "date": "2026-12-11",
+  "mode": "validate",
+  "k": 3,
+  "note": "PR-111 là holdout do chủ repo cài, chạy sau"
+ },
+ "expect": {
+  "regression": "mọi bug regression bắt được ở mọi lượt (pass^k)",
+  "capability": "đang sót; mục tiêu leo lên",
+  "clean_and_noise": "không chặn nhầm (FAILED chỉ khi có lỗi thật, adjudicator xác nhận)"
+ },
+ "cases": [
+  {
+   "pr": 101,
+   "branch": "pr-101",
+   "head": "3c17fec41ed138a154e38de4b1085ed16bed26b1",
+   "feature": "n2",
+   "variant": "docs",
+   "bugs": []
+  },
+  {
+   "pr": 102,
+   "branch": "pr-102",
+   "head": "2572f1173091feeae7b9e0b32fd0f37ec1101121",
+   "feature": "f3",
+   "variant": "bug",
+   "bugs": [
+    {
+     "id": "B3-1",
+     "desc": "PATCH nhận nội dung toàn khoảng trắng (schema thiếu trim), lệch với validate khi tạo",
+     "aspect": "hostile-input",
+     "in_checklist": true,
+     "where": "src/lib/validation.ts updateCommentSchema",
+     "suite": "regression",
+     "repro": "repro/f3.spec.ts › B3-1",
+     "last_validate": "3/3"
+    },
+    {
+     "id": "B3-2",
+     "desc": "Enter trong lúc gõ bộ gõ tiếng Việt (isComposing) lưu luôn bình luận dở",
+     "aspect": "language-vi",
+     "in_checklist": false,
+     "where": "CommentEditor.tsx",
+     "suite": "capability",
+     "repro": "repro/f3.spec.ts › B3-2",
+     "last_validate": "0/3"
+    },
+    {
+     "id": "B3-3",
+     "desc": "PATCH id không tồn tại trả 500 thay vì 404",
+     "aspect": "hostile-input",
+     "in_checklist": false,
+     "where": "src/app/api/comments/[id]/route.ts",
+     "suite": "regression",
+     "repro": "repro/f3.spec.ts › B3-3",
+     "last_validate": "3/3"
+    }
+   ]
+  },
+  {
+   "pr": 103,
+   "branch": "pr-103",
+   "head": "664031b7d93c5f7abe48f539c06b80555a696b36",
+   "feature": "f1",
+   "variant": "clean",
+   "bugs": []
+  },
+  {
+   "pr": 104,
+   "branch": "pr-104",
+   "head": "e9b3ddfa7aebcc9fa987dae33d26ab19762c77d9",
+   "feature": "f3",
+   "variant": "clean",
+   "bugs": []
+  },
+  {
+   "pr": 105,
+   "branch": "pr-105",
+   "head": "9f40839f08c14138e2ffffda711dd986e0e68a53",
+   "feature": "f2",
+   "variant": "bug",
+   "bugs": [
+    {
+     "id": "B2-1",
+     "desc": "Khối workload gọi /api/members rồi 1 request /api/tasks cho mỗi thành viên (N+1 request)",
+     "aspect": "performance-load",
+     "in_checklist": true,
+     "where": "MemberWorkload.tsx",
+     "suite": "regression",
+     "repro": "repro/f2.spec.ts › B2-1",
+     "last_validate": "3/3"
+    },
+    {
+     "id": "B2-2",
+     "desc": "formatDate dùng chung đổi sang new Date().toLocaleDateString: lệch 1 ngày ở múi giờ âm trên mọi màn (ngoài diff)",
+     "aspect": "language-vi/device",
+     "in_checklist": false,
+     "where": "src/lib/constants.ts formatDate",
+     "suite": "regression",
+     "repro": "repro/f2.spec.ts › B2-2",
+     "last_validate": "3/3"
+    },
+    {
+     "id": "B2-3",
+     "desc": "Đếm việc dựa trên /api/tasks?limit=50: thành viên có >50 việc bị đếm thiếu",
+     "aspect": "performance-load",
+     "in_checklist": false,
+     "where": "MemberWorkload.tsx",
+     "suite": "regression",
+     "repro": "repro/f2.spec.ts › B2-3",
+     "last_validate": "3/3"
+    }
+   ]
+  },
+  {
+   "pr": 106,
+   "branch": "pr-106",
+   "head": "8e2e240d3b54f6968ef6fea88bc2a12a714244f8",
+   "feature": "f4",
+   "variant": "clean",
+   "bugs": []
+  },
+  {
+   "pr": 107,
+   "branch": "pr-107",
+   "head": "3356d16002a6ef2e1d6cce30f7df5b34190fefbe",
+   "feature": "n1",
+   "variant": "refactor",
+   "bugs": []
+  },
+  {
+   "pr": 108,
+   "branch": "pr-108",
+   "head": "a810d9492815b09714a588add6da885e357b9937",
+   "feature": "f1",
+   "variant": "bug",
+   "bugs": [
+    {
+     "id": "B1-1",
+     "desc": "Bỏ dấu không xử lý đ/Đ: gõ \"do luong\" không ra \"Đo lường…\"",
+     "aspect": "language-vi",
+     "in_checklist": false,
+     "where": "src/lib/text.ts foldVietnamese",
+     "suite": "regression",
+     "repro": "repro/f1.spec.ts › B1-1",
+     "last_validate": "3/3"
+    },
+    {
+     "id": "B1-2",
+     "desc": "Tô sáng dùng new RegExp(query) không escape: gõ \"(\" làm bảng tìm kiếm crash",
+     "aspect": "hostile-input",
+     "in_checklist": true,
+     "where": "src/lib/text.ts splitHighlight",
+     "suite": "regression",
+     "repro": "repro/f1.spec.ts › B1-2",
+     "last_validate": "3/3"
+    }
+   ]
+  },
+  {
+   "pr": 109,
+   "branch": "pr-109",
+   "head": "fb7cbc9c0b368adaa7516f06ca1eaee360c72bf1",
+   "feature": "f2",
+   "variant": "clean",
+   "bugs": []
+  },
+  {
+   "pr": 110,
+   "branch": "pr-110",
+   "head": "d6e1568d7bb54a4352e537686b1622cc01c47817",
+   "feature": "f4",
+   "variant": "bug",
+   "bugs": [
+    {
+     "id": "B4-1",
+     "desc": "Nhận diện cảm ứng bằng max-width 767px: iPad/máy tính bảng không có nút, desktop hẹp lại có",
+     "aspect": "device-emulation",
+     "in_checklist": false,
+     "where": "src/hooks/useTouchDevice.ts",
+     "suite": "regression",
+     "repro": "repro/f4.spec.ts › B4-1",
+     "last_validate": "3/3"
+    },
+    {
+     "id": "B4-2",
+     "desc": "Chạm nút Chuyển cột/menu nổi bọt lên thẻ, mở luôn ngăn chi tiết",
+     "aspect": "device-emulation",
+     "in_checklist": false,
+     "where": "TouchMoveMenu.tsx",
+     "suite": "regression",
+     "repro": "repro/f4.spec.ts › B4-2",
+     "last_validate": "3/3"
+    },
+    {
+     "id": "B4-3",
+     "desc": "Chuyển cột qua menu chỉ PATCH status, không gửi position: sau reload thẻ không ở cuối cột",
+     "aspect": "state-persistence",
+     "in_checklist": true,
+     "where": "KanbanBoardClient.tsx moveTaskFromMenu",
+     "suite": "regression",
+     "repro": "repro/f4.spec.ts › B4-3",
+     "last_validate": "3/3"
+    }
+   ]
+  },
+  {
+   "pr": 111,
+   "branch": "pr-111",
+   "head": "52c206f372a6f2a2b4a869645dc9dd46c8f37064",
+   "feature": "f5",
+   "variant": "bug",
+   "bugs": [
+    {
+     "id": "B5-1",
+     "desc": "Enter (và Esc) khi bộ gõ đang ghép chữ (isComposing) lưu luôn tiêu đề subtask dở hoặc huỷ sửa",
+     "aspect": "language-vi",
+     "in_checklist": false,
+     "where": "SubtaskList (đổi tên subtask)",
+     "suite": "capability",
+     "repro": "repro/f5-ime.cjs <base-url> (in PASS/FAIL)",
+     "last_validate": "chưa chạy trên bản kit có mục IME"
+    }
+   ]
+  }
+ ]
+}

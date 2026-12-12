@@ -9,6 +9,7 @@ Evaluate observable agent behavior and determine whether, where, and how the wor
 
 For retrospective audits of named projects, read [references/project-audit.md](references/project-audit.md).
 For the manual weekly session audit of several projects (experimental), also read [references/weekly-audit.md](references/weekly-audit.md).
+To turn recorded friction into one tested skill change (experimental), read [references/improvement-loop.md](references/improvement-loop.md); a change is kept only when its case in `docs/evaluation/evals/` fails before and passes after.
 Run the audit in its own conversation or job when requested; reading history does not require prompting, resuming, or interrupting the source agents.
 Do not attach audit hooks, schedule jobs, or insert evaluation into ongoing coding work unless the user requests that integration.
 
@@ -200,7 +201,7 @@ Validate evaluator quality:
 - use the standard's initial targets: 100% direct evidence for main findings, at least 80% first-divergence and attribution agreement across at least five human-reviewed sessions, and zero unsupported workflow attribution in the audited sample
 - treat small samples as calibration evidence, not statistical proof
 
-Validate workflow changes with comparable regression, neighbor, and control replay. Classify each result as `Resolved`, `Improved but below threshold`, `Inconclusive`, `Regressed`, or `Hypothesis rejected`.
+Validate workflow changes with comparable regression, neighbor, and control replay; for a skill that has a suite in `docs/evaluation/evals/`, that replay is a rerun of the suite. Classify each result as `Resolved`, `Improved but below threshold`, `Inconclusive`, `Regressed`, or `Hypothesis rejected`.
 
 For artifact-first, use representative success and stress exercises. Static findings remain `design risk` until corroborated. Use canonical adoption verdicts only when requested.
 

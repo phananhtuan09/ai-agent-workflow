@@ -14,6 +14,7 @@ It scans the local Paseo sessions active on the run day and records the friction
 - Outputs are observation files in the sweep workspace's `docs/evaluation/observations/`; extracted traces stay git-ignored under `docs/evaluation/session-traces/`.
 - Observations describe other projects, so they may carry private details: quote only the minimum the evidence needs, and leave every file uncommitted for the human to review before it reaches a shared or public repository.
 - Do not diagnose root cause, write a report or ledger, commit, or change any skill or instruction file.
+- Acting on the observations is a separate run: `workflow-evaluation`'s improvement loop (`references/improvement-loop.md`), started by its own schedule or by the human.
 
 ## 1. Discover projects
 
