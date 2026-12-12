@@ -24,6 +24,9 @@
     "security-performance": [
       "security-performance-check"
     ],
+    "debug": [
+      "diagnose-bug"
+    ],
     "senior-review": [
       "senior-code-review"
     ],

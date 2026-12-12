@@ -56,6 +56,7 @@ Source of truth: `skills/manifest.json`. Each skill's instructions are in `skill
 - `runtime-e2e-test`: plan and run real web and HTTP API E2E tests with Playwright.
 - `validate-change`: manual composite that validates a change with review, checks, and runtime E2E (experimental).
 - `security-performance-check`: manual, report-only security and performance probes (experimental).
+- `diagnose-bug`: manual, experimental root-cause debugging: red repro, ranked hypotheses, evidence, then fix with a regression test.
 - `senior-code-review`: manual, report-only deep review of your own code (experimental).
 - `workflow-evaluation`, `record-workflow-friction`: evaluate AI workflows and record friction.
 - `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review`: learning mini-projects.
@@ -67,6 +68,7 @@ Source of truth: `skills/manifest.json`. Each skill's instructions are in `skill
 - `proposal`: `propose`
 - `testing`: `runtime-e2e-test`
 - `security-performance`: `security-performance-check`
+- `debug`: `diagnose-bug`
 - `senior-review`: `senior-code-review`
 - `validate`: `validate-change`, `quality-code-check`, `review-pr`, `runtime-e2e-test`, `security-performance-check`, `record-workflow-friction`
 - `evaluation`: `workflow-evaluation`, `record-workflow-friction`
