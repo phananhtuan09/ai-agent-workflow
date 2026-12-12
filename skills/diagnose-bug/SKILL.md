@@ -13,7 +13,7 @@ Skip a phase only with a stated reason.
 ## Iron rules
 
 - **No fix before the root cause.** Do not edit product code to fix anything until a probe or test has shown which line or condition causes the symptom. Guessing, "try this and see", and adding retries, timeouts, or null checks to silence the symptom are not diagnosis.
-- **No fix without a red repro.** You need a command that fails on this bug before you change code, and passes after.
+- **No fix without a red repro.** You need a command that fails on this bug before you change code, and passes after. Changing product code only to make it testable (an extra parameter, an extracted helper) must not change behavior; say so in the report, and still reproduce on the real app first.
 - **Three failed fixes means stop.** When a third attempted fix fails or reveals a new problem elsewhere, do not try a fourth. Revert the attempts, then question the design: what shared assumption makes every fix fail? Report that to the human and ask before continuing.
 - Redact secrets in everything you show: write `<REDACTED>`, and quote only the log lines that carry the signal.
 
@@ -28,6 +28,9 @@ Spend most of your effort here, and build the loop from the first option that fi
 4. A captured request, log, or data file replayed through the code path, or a bisect (`git bisect run <command>`) when it worked before.
 5. A human-driven script only as a last resort.
 
+When the repo has no test runner, use `node --test` or a Playwright script in a `tests/` folder and say so; do not add dependencies.
+When the bug depends on the environment (time zone, locale, clock, viewport, network speed or order, data volume), reproduce it by setting that environment (`TZ=`, a Playwright `timezoneId`, `locale` or fake clock, route delays), not only in a unit test, and make the fix work for every environment, not the one in the report.
+
 The loop is done when you have run it once and shown its output, and it is: red on the symptom the human described (not a nearby failure), deterministic, fast, and runnable unattended.
 For a flaky bug, raise the reproduction rate instead of a clean repro: repeat the trigger many times, run in parallel, narrow timing windows, pin the clock or time zone, add delays at the suspected gap.
 If you cannot build a loop, stop, list what you tried, and ask for access, a captured artifact, or permission to add temporary instrumentation. Do not guess without a loop.
@@ -40,13 +43,14 @@ Cut inputs, steps, data, and config one at a time, rerunning after each cut, unt
 
 Write 3 to 5 ranked hypotheses before testing any. Each states a prediction: "If X is the cause, then changing Y makes the bug disappear, or Z makes it worse." A hypothesis without a prediction is a guess: sharpen or drop it.
 When similar code works, compare it with the broken path and list the differences.
-Show the ranked list to the human, and continue with your ranking if they do not answer.
+Show the ranked list to the human, and continue with your ranking if they do not answer or nobody is there to answer.
+The first hypothesis that fits is often right and often wrong: before committing, name what in the report it does not explain.
 
 ## 4. Instrument
 
 Each probe tests one prediction, and you change one variable at a time. Prefer a debugger or one targeted log at the boundary that separates two hypotheses over logging everything.
 Tag temporary logs with a unique prefix such as `[DEBUG-a4f2]` so cleanup is one grep. For slowness, measure a baseline first, then bisect.
-Stop when one hypothesis is confirmed and the others are ruled out by evidence. State the root cause in one sentence with `file:line` and the evidence.
+Stop when one hypothesis is confirmed by a probe or test and every other is ruled out by evidence, or marked untested in the report when reading the code could not decide it. State the root cause in one sentence with `file:line` and the evidence.
 
 ## 5. Fix with a regression test
 
