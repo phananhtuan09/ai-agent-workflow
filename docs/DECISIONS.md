@@ -31,6 +31,7 @@ Date: 2026-12-12 · Status: Experimental
 Source: Human request, 2026-12-12: add a systematic debugging skill (gap G1) adapted from mattpocock/skills `diagnosing-bugs` (MIT) with two rules from obra/superpowers `systematic-debugging` (MIT), then benchmark it on nextjs-kanban.
 
 - Decision: `skills/diagnose-bug/` is one short `SKILL.md` with no scripts, distributed through the `debug` bundle. Phases: red feedback loop, minimise, ranked falsifiable hypotheses, instrument, fix with a regression test, clean up and report.
+- Decision: It is an opt-in command (`disable-model-invocation: true`, Codex `allow_implicit_invocation: false`), started only by `/diagnose-bug`.
 - Decision: It MUST NOT change product code before a probe or test shows the root cause, and after three failed fixes it stops and questions the design with the human instead of trying a fourth.
 - Decision: The red loop may reuse `runtime-e2e-test` (`serve.py`, Playwright contract) when installed, and works without it.
 - Why: The kit had review and validation skills but nothing that stops an agent from patching symptoms when diagnosing a bug.

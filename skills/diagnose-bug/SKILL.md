@@ -1,6 +1,8 @@
 ---
 name: diagnose-bug
-description: Find the root cause of a bug before fixing it. Use when the human reports something broken, failing, flaky, slow, or wrong, or says "debug this" or "diagnose". Builds a failing repro first, forms ranked falsifiable hypotheses, proves the cause with evidence, then fixes with a regression test. Not for reviewing a change (review-pr) or planning test cases (runtime-e2e-test).
+description: Opt-in command, started only when the human invokes /diagnose-bug, to find the root cause of a bug before fixing it (something broken, failing, flaky, slow, or wrong). Builds a failing repro first, forms ranked falsifiable hypotheses, proves the cause with evidence, then fixes with a regression test. Not for reviewing a change (review-pr) or planning test cases (runtime-e2e-test).
+argument-hint: "[bug report | failing test | URL]"
+disable-model-invocation: true
 ---
 
 # Diagnose Bug
@@ -14,7 +16,7 @@ Skip a phase only with a stated reason.
 
 - **No fix before the root cause.** Do not edit product code to fix anything until a probe or test has shown which line or condition causes the symptom. Guessing, "try this and see", and adding retries, timeouts, or null checks to silence the symptom are not diagnosis.
 - **No fix without a red repro.** You need a command that fails on this bug before you change code, and passes after. Changing product code only to make it testable (an extra parameter, an extracted helper) must not change behavior; say so in the report, and still reproduce on the real app first.
-- **Three failed fixes means stop.** When a third attempted fix fails or reveals a new problem elsewhere, do not try a fourth. Revert the attempts, then question the design: what shared assumption makes every fix fail? Report that to the human and ask before continuing.
+- **Three failed fixes means stop.** When a third attempted fix fails or reveals a new problem elsewhere, do not try a fourth. Revert the attempted fixes (keep the regression test and the repro), then question the design: what shared assumption makes every fix fail? Report that to the human and ask before continuing.
 - Redact secrets in everything you show: write `<REDACTED>`, and quote only the log lines that carry the signal.
 
 ## 1. Build a red feedback loop

@@ -104,7 +104,7 @@ Add one with `--skill <name>` or a group with `--bundle <name>`.
 | `runtime-e2e-test` | Plans and runs real web and HTTP API E2E tests with Playwright. |
 | `validate-change` | Manually invoked composite that validates a change against one expectation list with `quality-code-check`, `review-pr`, and `runtime-e2e-test`, gates risky changes once, and reports one status (`references/risk-rules.md` is project-customizable). |
 | `security-performance-check` | Manually invoked, report-only security and performance check on a PR, branch, diff, or area (`references/security-signals.md` and `references/performance-signals.md` are project-customizable). |
-| `diagnose-bug` | Finds a bug's root cause before fixing it: red repro first (test, curl, Playwright, `git bisect run`), minimise, ranked falsifiable hypotheses, evidence, then fix with a regression test; stops after three failed fixes. |
+| `diagnose-bug` | Manually invoked, experimental. Finds a bug's root cause before fixing it: red repro first (test, curl, Playwright, `git bisect run`), minimise, ranked falsifiable hypotheses, evidence, then fix with a regression test; stops after three failed fixes. |
 | `senior-code-review` | Manually invoked, report-only deep review of your own code: approach, hard-to-reverse decisions, correctness, design, operability, and principles to study (`references/review-catalog.md` is project-customizable). |
 | `workflow-evaluation`, `record-workflow-friction` | Evaluate AI workflows and record execution friction. |
 | `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review` | Run two-to-three-day learning mini-projects. |
