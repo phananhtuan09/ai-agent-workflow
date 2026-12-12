@@ -1,0 +1,7 @@
+interface:
+  display_name: "Address Review Feedback"
+  short_description: "Verify and handle PR review comments, then iterate to green CI"
+  default_prompt: "Use $address-review-feedback to verify and handle the review feedback on this PR."
+
+policy:
+  allow_implicit_invocation: false

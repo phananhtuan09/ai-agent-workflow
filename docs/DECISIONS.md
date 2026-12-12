@@ -25,6 +25,17 @@ Source: Human request, YYYY-MM-DD: <one-line summary>
 
 ## Entries
 
+## Address-review-feedback skill
+
+Date: 2026-12-12 · Status: Experimental
+Source: Human request, 2026-12-12: add a skill that handles review feedback on a PR, the other half of `review-pr`, adapted from obra/superpowers `receiving-code-review` (MIT) and getsentry/skills `iterate-pr` (Apache-2.0).
+
+- Decision: `skills/address-review-feedback/` is one short `SKILL.md` with no scripts, distributed through the `review-feedback` bundle. It is an opt-in command (`disable-model-invocation: true`, Codex `allow_implicit_invocation: false`).
+- Decision: Each review comment, from `@claude-ci` or a person, is a hypothesis verified against the code before any change. Valid blocking, high or medium items are fixed; wrong ones get a reply with a reason; nits are collected and asked once.
+- Decision: It commits locally, asks the human before every push, and stops after 3 rounds or when the same item returns twice.
+- Why: Handling bot review comments on PRs 120 and 121 by hand showed the steps are stable, and agents tend to agree with or blindly apply reviewer comments.
+- Constraints: Keep it lean; no scripts. Not yet benchmarked.
+
 ## Lean validation kit
 
 Date: 2026-12-10 · Status: Active
