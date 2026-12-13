@@ -30,8 +30,8 @@ Source: Human request, YYYY-MM-DD: <one-line summary>
 Date: 2026-12-12 · Status: Experimental
 Source: Human request, 2026-12-12: add a systematic debugging skill (gap G1) adapted from mattpocock/skills `diagnosing-bugs` (MIT) with two rules from obra/superpowers `systematic-debugging` (MIT), then benchmark it on nextjs-kanban.
 
-- Decision: `skills/diagnose-bug/` is one short `SKILL.md` with no scripts, distributed through the `debug` bundle. Phases: red feedback loop, minimise, ranked falsifiable hypotheses, instrument, fix with a regression test, clean up and report.
-- Decision: It is an opt-in command (`disable-model-invocation: true`, Codex `allow_implicit_invocation: false`), started only by `/diagnose-bug`.
+- Decision: `global-skills/diagnose-bug/` is one short `SKILL.md` with no scripts, installed machine-wide through `global-skills/README.md` like the other global skills (the global install downloads only `SKILL.md`). Phases: red feedback loop, minimise, ranked falsifiable hypotheses, instrument, fix with a regression test, clean up and report.
+- Decision: It is an opt-in command (`disable-model-invocation: true`), started only by `/diagnose-bug`.
 - Decision: It MUST NOT change product code before a probe or test shows the root cause, and after three failed fixes it stops and questions the design with the human instead of trying a fourth.
 - Decision: When nothing can be executed, it switches to static mode: root cause with `file:line` by reading code, and at most a small patch marked "unverified" with the command that would confirm it; it never stops with nothing. Source: benchmark v6 on PR 121 (static-only agent shipped a correct fix, the skill stopped).
 - Decision: The red loop may reuse `runtime-e2e-test` (`serve.py`, Playwright contract) when installed, and works without it.

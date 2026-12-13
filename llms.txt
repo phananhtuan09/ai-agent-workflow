@@ -56,7 +56,6 @@ Source of truth: `skills/manifest.json`. Each skill's instructions are in `skill
 - `runtime-e2e-test`: plan and run real web and HTTP API E2E tests with Playwright.
 - `validate-change`: manual composite that validates a change with review, checks, and runtime E2E (experimental).
 - `security-performance-check`: manual, report-only security and performance probes (experimental).
-- `diagnose-bug`: manual, experimental root-cause debugging: red repro, ranked hypotheses, evidence, then fix with a regression test.
 - `senior-code-review`: manual, report-only deep review of your own code (experimental).
 - `workflow-evaluation`, `record-workflow-friction`: evaluate AI workflows and record friction.
 - `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review`: learning mini-projects.
@@ -68,7 +67,6 @@ Source of truth: `skills/manifest.json`. Each skill's instructions are in `skill
 - `proposal`: `propose`
 - `testing`: `runtime-e2e-test`
 - `security-performance`: `security-performance-check`
-- `debug`: `diagnose-bug`
 - `senior-review`: `senior-code-review`
 - `validate`: `validate-change`, `quality-code-check`, `review-pr`, `runtime-e2e-test`, `security-performance-check`, `record-workflow-friction`
 - `evaluation`: `workflow-evaluation`, `record-workflow-friction`
@@ -76,7 +74,7 @@ Source of truth: `skills/manifest.json`. Each skill's instructions are in `skill
 
 ## Machine-wide skills (not installed by the CLI)
 
-`brainstorm-partner`, `explain-topic`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`. Install them by following `global-skills/README.md`, running its blocks in bash (zsh does not split `$SKILLS`): set `SKILLS` to only the requested skills as the first line of every block, including Verify, and `BRANCH` in step 1 when not `main`; full content into `~/.claude/skills/<skill>/SKILL.md`, pointer stubs into `~/.agents/skills/<skill>/SKILL.md`, regular files only (no symlinks or hard links), nothing under `~/.codex/skills/`, then run its Verify commands.
+`brainstorm-partner`, `diagnose-bug`, `explain-topic`, `idea-scout`, `prompt-leverage`, `smart-commits`, `triage`. Install them by following `global-skills/README.md`, running its blocks in bash (zsh does not split `$SKILLS`): set `SKILLS` to only the requested skills as the first line of every block, including Verify, and `BRANCH` in step 1 when not `main`; full content into `~/.claude/skills/<skill>/SKILL.md`, pointer stubs into `~/.agents/skills/<skill>/SKILL.md`, regular files only (no symlinks or hard links), nothing under `~/.codex/skills/`, then run its Verify commands.
 
 ## Verify an installation
 
