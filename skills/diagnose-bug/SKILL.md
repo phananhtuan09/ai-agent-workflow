@@ -35,7 +35,8 @@ When the bug depends on the environment (time zone, locale, clock, viewport, net
 
 The loop is done when you have run it once and shown its output, and it is: red on the symptom the human described (not a nearby failure), deterministic, fast, and runnable unattended.
 For a flaky bug, raise the reproduction rate instead of a clean repro: repeat the trigger many times, run in parallel, narrow timing windows, pin the clock or time zone, add delays at the suspected gap.
-If you cannot build a loop, stop, list what you tried, and ask for access, a captured artifact, or permission to add temporary instrumentation. Do not guess without a loop.
+If you cannot build a loop because nothing can be executed here (no exec, no dependencies, review-only), say so and switch to static mode: find the root cause by reading the code, name it with `file:line`, and trace the failing input by hand through the code. A patch is then allowed only if it is small and its root cause is traced end to end; mark it "unverified" in the report, list the hypotheses or data you could not rule out, and give the exact command that would confirm it once something can run.
+If you could run something but still cannot reproduce, stop, list what you tried, and ask for access, a captured artifact, or permission to add temporary instrumentation. Do not guess.
 
 ## 2. Minimise
 
@@ -45,7 +46,7 @@ Cut inputs, steps, data, and config one at a time, rerunning after each cut, unt
 
 Write 3 to 5 ranked hypotheses before testing any. Each states a prediction: "If X is the cause, then changing Y makes the bug disappear, or Z makes it worse." A hypothesis without a prediction is a guess: sharpen or drop it.
 When similar code works, compare it with the broken path and list the differences.
-Show the ranked list to the human, and continue with your ranking if they do not answer or nobody is there to answer.
+Show the ranked list to the human, and continue with your ranking if they do not answer or nobody is there to answer. When running unattended, put the list in the report.
 The first hypothesis that fits is often right and often wrong: before committing, name what in the report it does not explain.
 
 ## 4. Instrument
