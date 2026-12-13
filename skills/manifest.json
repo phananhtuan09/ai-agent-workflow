@@ -24,6 +24,9 @@
     "security-performance": [
       "security-performance-check"
     ],
+    "review-feedback": [
+      "address-review-feedback"
+    ],
     "senior-review": [
       "senior-code-review"
     ],
