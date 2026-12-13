@@ -25,6 +25,29 @@ Source: Human request, YYYY-MM-DD: <one-line summary>
 
 ## Entries
 
+## Handoff global skill
+
+Date: 2026-12-12 · Status: Experimental
+Source: Human request, 2026-12-12: add the `handoff` skill from mattpocock/skills (MIT) and open a PR.
+
+- Decision: `global-skills/handoff/` is one short `SKILL.md` with no scripts, installed machine-wide like the other global skills. It is manual (`disable-model-invocation: true`).
+- Decision: It writes one file from `mktemp`, outside the repository, holding only what the next session cannot recover: goal, state, next step, decisions, dead ends, open questions. It points to the plan (`docs/plans/active/` when present), PR, issue or command instead of copying them, and ends with `Suggested skills`.
+- Why: A new session otherwise starts cold or inherits a long transcript; a pointer file keeps context small and the repository the source of truth.
+- Constraints: It never edits project files and works without this kit's docs layout.
+
+## Diagnose-bug skill
+
+Date: 2026-12-12 · Status: Experimental
+Source: Human request, 2026-12-12: add a systematic debugging skill (gap G1) adapted from mattpocock/skills `diagnosing-bugs` (MIT) with two rules from obra/superpowers `systematic-debugging` (MIT), then benchmark it on nextjs-kanban.
+
+- Decision: `global-skills/diagnose-bug/` is one short `SKILL.md` with no scripts, installed machine-wide through `global-skills/README.md` like the other global skills (the global install downloads only `SKILL.md`). Phases: red feedback loop, minimise, ranked falsifiable hypotheses, instrument, fix with a regression test, clean up and report.
+- Decision: It is an opt-in command (`disable-model-invocation: true`), started only by `/diagnose-bug`.
+- Decision: It MUST NOT change product code before a probe or test shows the root cause, and after three failed fixes it stops and questions the design with the human instead of trying a fourth.
+- Decision: When nothing can be executed, it switches to static mode: root cause with `file:line` by reading code, and at most a small patch marked "unverified" with the command that would confirm it; it never stops with nothing. Source: benchmark v6 on PR 121 (static-only agent shipped a correct fix, the skill stopped).
+- Decision: The red loop may reuse `runtime-e2e-test` (`serve.py`, Playwright contract) when installed, and works without it.
+- Why: The kit had review and validation skills but nothing that stops an agent from patching symptoms when diagnosing a bug.
+- Constraints: Keep it lean; do not add scripts or a mandatory brainstorm-plan-execute chain.
+
 ## Lean validation kit
 
 Date: 2026-12-10 · Status: Active
