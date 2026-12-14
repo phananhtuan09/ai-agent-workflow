@@ -84,20 +84,43 @@ def canonical_path(value):
     return str(Path(value).expanduser().resolve()) if value else None
 
 
-def transcript_roots(runtime):
+def transcript_roots(runtime, home=None):
     if runtime == "claude":
-        return [local_root("CLAUDE_CONFIG_DIR", "~/.claude") / "projects"]
+        return [(Path(home) if home else local_root("CLAUDE_CONFIG_DIR", "~/.claude")) / "projects"]
     if runtime == "codex":
-        root = local_root("CODEX_HOME", "~/.codex")
+        root = Path(home) if home else local_root("CODEX_HOME", "~/.codex")
         return [root / "sessions", root / "archived_sessions"]
     raise ValueError(f"Unsupported transcript runtime: {runtime}")
 
 
-def discover_transcripts(runtime, project_path=None):
+HOME_VARIABLES = {"claude": "CLAUDE_CONFIG_DIR", "codex": "CODEX_HOME"}
+
+
+def paseo_provider_runtime(provider):
+    """Map a Paseo provider id to (runtime, transcript home or None).
+
+    A custom Paseo provider such as `claude-2` extends a built-in one and may set its own
+    CLAUDE_CONFIG_DIR or CODEX_HOME, so its transcripts live outside the default home.
+    """
+    if provider in HOME_VARIABLES:
+        return provider, None
+    try:
+        config = json.loads((local_root("PASEO_HOME", "~/.paseo") / "config.json").read_text(encoding="utf-8"))
+        spec = config["agents"]["providers"][provider]
+    except (OSError, ValueError, KeyError, TypeError):
+        return provider, None
+    runtime = spec.get("extends") if isinstance(spec, dict) else None
+    if runtime not in HOME_VARIABLES:
+        return provider, None
+    home = (spec.get("env") or {}).get(HOME_VARIABLES[runtime])
+    return runtime, canonical_path(home)
+
+
+def discover_transcripts(runtime, project_path=None, home=None):
     """Inventory metadata only; do not normalize or write session contents."""
     project = canonical_path(project_path)
     sessions, issues = [], []
-    for root in transcript_roots(runtime):
+    for root in transcript_roots(runtime, home):
         if not root.exists():
             issues.append({"path": str(root), "reason": "source_directory_missing"})
         for path in sorted(list_jsonl_files(root)):
@@ -148,7 +171,7 @@ def discover_transcripts(runtime, project_path=None):
 def discover_paseo(project_path):
     """Resolve local Paseo agent metadata to provider-owned transcripts."""
     root = local_root("PASEO_HOME", "~/.paseo") / "agents"
-    sessions, issues, provider_sessions = [], [], {}
+    sessions, issues, provider_sessions, providers = [], [], {}, {}
     if not root.exists():
         issues.append({"path": str(root), "reason": "source_directory_missing"})
     for path in sorted(root.rglob("*.json")):
@@ -156,14 +179,17 @@ def discover_paseo(project_path):
             agent = json.loads(path.read_text(encoding="utf-8"))
             if canonical_path(agent.get("cwd")) != canonical_path(project_path):
                 continue
-            runtime = agent.get("provider")
+            provider = agent.get("provider")
+            if provider not in providers:
+                providers[provider] = paseo_provider_runtime(provider)
+            runtime, home = providers[provider]
             persistence = agent.get("persistence") or {}
             session_id = persistence.get("sessionId") or (agent.get("runtimeInfo") or {}).get("sessionId")
-            if runtime in {"claude", "codex"} and runtime not in provider_sessions:
-                found, errors = discover_transcripts(runtime, project_path)
-                provider_sessions[runtime] = found
+            if runtime in HOME_VARIABLES and (runtime, home) not in provider_sessions:
+                found, errors = discover_transcripts(runtime, project_path, home)
+                provider_sessions[(runtime, home)] = found
                 issues.extend(errors)
-            matches = [item for item in provider_sessions.get(runtime, [])
+            matches = [item for item in provider_sessions.get((runtime, home), [])
                        if item["session_id"] == session_id and not item.get("subagent")]
             entry = dict(matches[0]) if len(matches) == 1 else {
                 "runtime": runtime, "session_id": session_id,
@@ -362,7 +388,9 @@ def parse_claude_transcript(records, transcript_path: Path):
 
     for index, record in enumerate(records):
         increment_counter(artifact["stats"]["raw_event_types"], record.get("type"))
-        timestamp = record.get("timestamp") or ((record.get("snapshot") or {}).get("timestamp"))
+        # Some record types (data-flow-records) carry a boolean `snapshot`.
+        snapshot = record.get("snapshot")
+        timestamp = record.get("timestamp") or (snapshot.get("timestamp") if isinstance(snapshot, dict) else None)
 
         if artifact["session"]["id"] is None and record.get("sessionId"):
             artifact["session"]["id"] = record.get("sessionId")
