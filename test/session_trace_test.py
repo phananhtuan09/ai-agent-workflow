@@ -148,6 +148,30 @@ class SessionTraceTests(unittest.TestCase):
         self.assertTrue(found[0]["available"])
         self.assertEqual(found[0]["transcript_path"], str(parent))
 
+    def test_paseo_custom_claude_provider_reads_its_own_config_dir(self):
+        account = self.root / "claude-account-2"
+        user = {"type": "user", "sessionId": "claude", "cwd": str(self.project), "message": {"content": "hi"}}
+        source = self.write(account / "projects/p/claude.jsonl", [user])
+        self.roots["PASEO_HOME"].mkdir(parents=True)
+        (self.roots["PASEO_HOME"] / "config.json").write_text(json.dumps({"agents": {"providers": {
+            "claude-2": {"extends": "claude", "env": {"CLAUDE_CONFIG_DIR": str(account)}}}}}))
+        agents = self.roots["PASEO_HOME"] / "agents/project"
+        agents.mkdir(parents=True)
+        (agents / "agent.json").write_text(json.dumps({
+            "id": "agent", "provider": "claude-2", "cwd": str(self.project), "persistence": {"sessionId": "claude"},
+        }))
+        found, _ = MODULE["discover_paseo"](str(self.project))
+        self.assertTrue(found[0]["available"])
+        self.assertEqual(found[0]["runtime"], "claude")
+        self.assertEqual(found[0]["transcript_path"], str(source))
+
+    def test_claude_record_with_boolean_snapshot_parses(self):
+        records = [{"type": "data-flow-records", "sessionId": "s", "snapshot": True, "records": []},
+                   {"type": "user", "sessionId": "s", "cwd": str(self.project), "timestamp": "2026-10-16T09:00:00Z",
+                    "message": {"content": "hello"}}]
+        artifact = MODULE["parse_claude_transcript"](records, self.root / "s.jsonl")
+        self.assertEqual(artifact["session"]["started_at"], "2026-10-16T09:00:00Z")
+
     def test_unmatched_codex_web_search_is_reported(self):
         records = [
             {"type": "session_meta", "payload": {"id": "s", "cwd": str(self.project)}},

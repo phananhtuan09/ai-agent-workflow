@@ -1402,6 +1402,14 @@ test("workflow session extraction preserves evidence and project boundaries", ()
   assert.strictEqual(result.status, 0, result.stderr || result.stdout);
 });
 
+test("nightly sweep and improvement loop prechecks select the right inputs", () => {
+  const result = spawnSync("python3", ["-B", path.join(SOURCE_ROOT, "test/sweep_scripts_test.py")], {
+    cwd: SOURCE_ROOT,
+    encoding: "utf8",
+  });
+  assert.strictEqual(result.status, 0, result.stderr || result.stdout);
+});
+
 test("workflow-eval installs canonical evaluation files", () => {
   const result = runCli(["--kit", "workflow-eval", "--tool", "codex"]);
   try {
