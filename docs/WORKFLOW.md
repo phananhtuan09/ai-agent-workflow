@@ -163,6 +163,25 @@ For migration or recovery-sensitive behavior, exercise a dry run or recovery sce
 Repository-wide checks supplement focused proof but do not replace it.
 For multi-case runtime E2E work that must survive sessions or support later audit, use the installed runtime E2E capability and its namespace contract. A runtime case passes only through its declared production path and observable result; unit, widget, mocked, build, and source checks remain supporting proof.
 
+## Command contract
+
+A project exposes its checks through three package scripts so any agent, hook, or CI job needs to know only these names:
+
+| Script | Contents | When the agent runs it |
+| --- | --- | --- |
+| `verify` | Fast deterministic checks: type check, lint, unit tests | After each change, before finishing a turn |
+| `certify` | `verify` plus build and acceptance checks | Before handoff or opening a pull request |
+| `demo` | Run the changed behavior and produce evidence, such as Playwright screenshots or output | When the change is visible or user-facing |
+
+When a script is missing, use the closest existing project command, say which one ran, and suggest adding the script in the report instead of adding it unasked.
+The Claude Code Stop hook `.claude/scripts/verify-on-stop.js` runs `verify` when the agent tries to finish and blocks it while `verify` fails; set `CLAUDE_VERIFY_ON_STOP=0` to turn it off for a session.
+
+### Self-fix limit
+
+After `verify` or `certify` fails, make at most 2 fix attempts for that request.
+If the check still fails after the second attempt, stop changing code and report to the human: what fails, the relevant log excerpt, what was tried, and the suspected cause.
+Do not weaken, skip, or delete a check to make it pass.
+
 ## Completion
 
 Complete every requested end-to-end behavior and named acceptance criterion.

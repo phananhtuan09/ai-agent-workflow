@@ -3343,6 +3343,68 @@ test("skill frontmatter check accepts supported YAML and rejects strict-parser f
   assert.deepStrictEqual(messages("---\nname: a\n"), ["1: unterminated YAML frontmatter"]);
 });
 
+test("verify-on-stop hook blocks failing verify twice, then asks for a report, then lets the agent stop", () => {
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), "ai-workflow-stop-hook-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ai-workflow-stop-hook-tmp-"));
+  try {
+    fs.writeFileSync(path.join(project, "package.json"), JSON.stringify({ scripts: { verify: "node check.js" } }));
+    fs.writeFileSync(
+      path.join(project, "check.js"),
+      'const fs = require("fs"); fs.appendFileSync(".runs", "x");\n' +
+        'if (fs.existsSync("ok")) process.exit(0); console.error("CHECK FAILED"); process.exit(1);\n'
+    );
+    const git = (...args) => spawnSync("git", args, { cwd: project, encoding: "utf8" });
+    git("init", "-q");
+    git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "init");
+    const hook = (stopHookActive, session = "s1") => {
+      const result = spawnSync(process.execPath, [path.join(SOURCE_ROOT, ".claude/scripts/verify-on-stop.js")], {
+        cwd: project,
+        input: JSON.stringify({ session_id: session, stop_hook_active: stopHookActive, cwd: project }),
+        env: { ...process.env, CLAUDE_PROJECT_DIR: project, TMPDIR: tmp, TMP: tmp, TEMP: tmp },
+        encoding: "utf8",
+      });
+      assert.strictEqual(result.status, 0, result.stderr);
+      return result.stdout ? JSON.parse(result.stdout) : null;
+    };
+    const runs = () => fs.readFileSync(path.join(project, ".runs"), "utf8").length;
+
+    const first = hook(false);
+    assert.strictEqual(first.decision, "block");
+    assert.ok(first.reason.includes("attempt 1 of 2") && first.reason.includes("CHECK FAILED"), first.reason);
+    assert.ok(hook(true).reason.includes("attempt 2 of 2"));
+    const third = hook(true);
+    assert.strictEqual(third.decision, "block");
+    assert.ok(third.reason.includes("Do not change code again"), third.reason);
+    const fourth = hook(true);
+    assert.strictEqual(fourth.decision, undefined);
+    assert.ok(fourth.systemMessage.includes("still failing"));
+
+    // A new human turn gets fresh attempts.
+    assert.ok(hook(false).reason.includes("attempt 1 of 2"));
+
+    fs.writeFileSync(path.join(project, "ok"), "");
+    assert.strictEqual(hook(true), null);
+    const runsAfterPass = runs();
+    // The same working state is not verified again.
+    assert.strictEqual(hook(false), null);
+    assert.strictEqual(runs(), runsAfterPass);
+
+    // Projects without a verify script are skipped.
+    fs.writeFileSync(path.join(project, "package.json"), JSON.stringify({ scripts: {} }));
+    fs.rmSync(path.join(project, "ok"));
+    assert.strictEqual(hook(false), null);
+  } finally {
+    fs.rmSync(project, { recursive: true, force: true });
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("Claude settings install the verify-on-stop hook", () => {
+  const settings = JSON.parse(fs.readFileSync(path.join(SOURCE_ROOT, ".claude/settings.json"), "utf8"));
+  const commands = settings.hooks.Stop.flatMap((entry) => entry.hooks.map((hook) => hook.command));
+  assert.ok(commands.some((command) => command.includes(".claude/scripts/verify-on-stop.js")), commands.join("\n"));
+});
+
 test("temporary package workspace can be created", () => {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "ai-workflow-test-"));
   assert.ok(fs.existsSync(workspace));

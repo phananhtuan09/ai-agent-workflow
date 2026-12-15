@@ -139,7 +139,11 @@ The scan is a lead, not a verdict: drop a scan item that the surrounding code sh
 #### JavaScript/TypeScript
 
 ```bash
-# Check package.json scripts first
+# Prefer the project's command contract when it exists (see docs/WORKFLOW.md)
+npm run verify    # type check + lint + unit tests
+npm run certify   # verify + build + acceptance checks
+
+# Otherwise check package.json scripts
 npm run lint
 npx eslint . --max-warnings=0
 
@@ -214,7 +218,7 @@ mvn compile
 - Parse error output
 - Report specific violations
 - Suggest fixes based on error type
-- Retry after fixes
+- Retry after fixes, at most 2 fix attempts per failing check; if it still fails, stop and report the failure, the log excerpt, what was tried, and the suspected cause
 
 ---
 
@@ -232,6 +236,7 @@ mvn compile
 1. **Detect available tools** from project configuration
    - Use Glob to find config files
    - Identify which tools are available
+   - If the project defines `verify` / `certify` scripts, run those instead of steps 2-4 and report their result
 
 2. **Run linting** (scoped to changed files when possible)
    - Execute appropriate commands

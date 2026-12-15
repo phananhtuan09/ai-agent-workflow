@@ -10,4 +10,5 @@ Read `docs/WORKFLOW.md` for the full authority, work-shape, knowledge-layout, du
 - Specialized skills are optional; load one only when it materially improves correctness or proof. Never depend on a fixed execution chain or coordinator state.
 - Preserve unrelated work; never overwrite, revert, or reformat changes outside the requested scope.
 - Maintain durable knowledge yourself under `docs/`, keeping only what will outlive the task, and update durable intent made stale by an accepted request.
+- Run the project's `verify` script after changes and `certify` before handoff when they exist; after a failing check, make at most 2 fix attempts, then stop and report the failure with its log instead of trying again.
 - Prove the change with the cheapest reliable check, reproducing a reported bug first when feasible. Do not claim completion until the requested behavior works end to end and its proof passed; report claims with evidence, limits, and what only a human can confirm, without fabricating evidence.

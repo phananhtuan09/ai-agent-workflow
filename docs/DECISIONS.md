@@ -25,6 +25,18 @@ Source: Human request, YYYY-MM-DD: <one-line summary>
 
 ## Entries
 
+## Verify, certify, demo contract and self-fix limit
+
+Date: 2026-12-15 · Status: Experimental
+Source: Human request, 2026-12-15: add the four missing "factory mini" pieces (command contract, Stop hook, max 2 self-fixes, issue template with a test plan) and open a PR.
+
+- Decision: Projects expose checks as package scripts `verify` (type check, lint, unit tests), `certify` (verify plus build and acceptance checks) and `demo` (run the change and produce evidence). `docs/WORKFLOW.md` owns the contract; skills call these names when they exist and fall back to project commands otherwise.
+- Decision: The installed `.claude/settings.json` has a Stop hook, `.claude/scripts/verify-on-stop.js`, that runs `verify` when the agent tries to finish. It skips projects without a `verify` script, skips a git state that already passed, and is turned off with `CLAUDE_VERIFY_ON_STOP=0`.
+- Decision: After a failing check the agent makes at most 2 fix attempts per request, then stops and reports the failure with its log. The hook enforces this: it blocks twice, then blocks once more asking for a report, then lets the agent stop.
+- Decision: `.github/ISSUE_TEMPLATE/agent-task.yml` gives each task Goal, Acceptance criteria, Test plan (required) and Out of scope.
+- Why: Stripe, CodeMySpec and Symphony show that a fixed command contract, a deterministic stop gate and a bounded fix loop keep agents from finishing on red or looping.
+- Constraints: Existing installs keep their own `.claude/settings.json`, so they get the hook script but must add the Stop hook entry by hand. Not yet benchmarked on `nextjs-kanban`.
+
 ## Address-review-feedback skill
 
 Date: 2026-12-12 · Status: Experimental
