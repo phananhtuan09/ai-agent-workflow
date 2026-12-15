@@ -1,6 +1,17 @@
 {
   "skillListingBudgetFraction": 0.03,
   "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/scripts/verify-on-stop.js\"",
+            "timeout": 900
+          }
+        ]
+      }
+    ]
   },
   "permissions": {
     "allow": [

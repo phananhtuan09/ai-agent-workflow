@@ -28,6 +28,9 @@
   "scripts": {
     "test": "node test/run.js",
     "check-skills": "node scripts/check-skills.js",
+    "verify": "node test/run.js && node scripts/check-skills.js",
+    "certify": "npm run verify && npm pack --dry-run",
+    "demo": "node scripts/demo.js",
     "release": "node scripts/release.js",
     "release:patch": "node scripts/release.js patch",
     "release:minor": "node scripts/release.js minor",

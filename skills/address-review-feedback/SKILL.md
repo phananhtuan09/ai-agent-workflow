@@ -48,7 +48,7 @@ Give each comment an ID (F1..Fn) and judge it against the current head, one at a
 For each must-fix item, in order of severity, one commit each:
 
 1. Fix the cause at the line the evidence points to, not the symptom.
-2. Run the checks that cover it (the project's tests, lint, type check), plus the case that showed the bug; say what ran.
+2. Run the checks that cover it (the project's `verify` script when it exists, otherwise its tests, lint, type check), plus the case that showed the bug; say what ran. If they fail, make at most 2 fix attempts for that item; if they still fail, stop and report the item with the log excerpt instead of committing.
 3. Commit locally with the item ID in the message.
 
 Then show the human a summary and ask before pushing. After a push, wait for CI and for the reviewer to run again (poll the check runs a few times, spaced out, not in a tight loop), collect the new feedback, and repeat from step 2.

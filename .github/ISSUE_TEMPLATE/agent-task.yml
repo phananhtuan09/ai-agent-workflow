@@ -1,0 +1,49 @@
+name: Agent task
+description: A bounded task an AI agent can pick up, with its test plan written up front.
+title: "[Task]: "
+labels: ["agent:task"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done, from the user's point of view.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Links to the relevant files, decisions in docs/DECISIONS.md, designs, or earlier issues and PRs.
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: One observable behavior per line.
+      placeholder: |
+        - [ ] Clicking "Save" with an empty title shows "Title is required" and does not submit
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: test-plan
+    attributes:
+      label: Test plan
+      description: How each acceptance criterion is checked. The agent must pass `verify` and `certify`, and run `demo` for visible changes.
+      placeholder: |
+        - `npm run verify` passes (type check, lint, unit tests)
+        - `npm run certify` passes (verify + build)
+        - Unit/integration: <which test covers which criterion>
+        - `npm run demo` / browser: <page, steps, expected screenshot or output>
+        - Manual check by a human: <only what automation cannot confirm>
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What the agent must not change. Anything found outside this scope goes into a new issue, not this PR.
+    validations:
+      required: false
