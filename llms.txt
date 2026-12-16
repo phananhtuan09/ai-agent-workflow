@@ -59,6 +59,7 @@ Source of truth: `skills/manifest.json`. Each skill's instructions are in `skill
 - `address-review-feedback`: manual, experimental. Verify each PR review comment, fix the valid ones, reply to the wrong ones, iterate to green CI.
 - `senior-code-review`: manual, report-only deep review of your own code (experimental).
 - `workflow-evaluation`, `record-workflow-friction`: evaluate AI workflows and record friction.
+- `response-labeling`: experimental HTML page to hand-label real agent steps from session logs.
 - `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review`: learning mini-projects.
 
 ## Bundles (`--bundle`)
@@ -71,7 +72,7 @@ Source of truth: `skills/manifest.json`. Each skill's instructions are in `skill
 - `review-feedback`: `address-review-feedback`
 - `senior-review`: `senior-code-review`
 - `validate`: `validate-change`, `quality-code-check`, `review-pr`, `runtime-e2e-test`, `security-performance-check`, `record-workflow-friction`
-- `evaluation`: `workflow-evaluation`, `record-workflow-friction`
+- `evaluation`: `workflow-evaluation`, `record-workflow-friction`, `response-labeling`
 - `learning`: `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review`
 
 ## Machine-wide skills (not installed by the CLI)

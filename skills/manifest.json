@@ -40,7 +40,8 @@
     ],
     "evaluation": [
       "workflow-evaluation",
-      "record-workflow-friction"
+      "record-workflow-friction",
+      "response-labeling"
     ],
     "learning": [
       "learning-workflow",
