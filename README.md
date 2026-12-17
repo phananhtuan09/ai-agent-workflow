@@ -107,6 +107,7 @@ Add one with `--skill <name>` or a group with `--bundle <name>`.
 | `address-review-feedback` | Manually invoked, experimental. Handles review feedback on a PR from a bot (`@claude-ci`) or a person: verifies each comment as a hypothesis, fixes what is valid, answers what is wrong with a reason, asks about nits, then iterates to green CI (3 rounds max, asks before every push). |
 | `senior-code-review` | Manually invoked, report-only deep review of your own code: approach, hard-to-reverse decisions, correctness, design, operability, and principles to study (`references/review-catalog.md` is project-customizable). |
 | `workflow-evaluation`, `record-workflow-friction` | Evaluate AI workflows and record execution friction. |
+| `response-labeling` | Experimental: hand-label real agent steps from session logs in an HTML page. |
 | `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review` | Run two-to-three-day learning mini-projects. |
 
 | Bundle | Skills |
@@ -119,7 +120,7 @@ Add one with `--skill <name>` or a group with `--bundle <name>`.
 | `security-performance` | `security-performance-check` |
 | `review-feedback` | `address-review-feedback` |
 | `senior-review` | `senior-code-review` |
-| `evaluation` | `workflow-evaluation`, `record-workflow-friction` |
+| `evaluation` | `workflow-evaluation`, `record-workflow-friction`, `response-labeling` |
 | `learning` | `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review` |
 
 The bundle named `core` is optional; the `coding-standard` kit does not require it.

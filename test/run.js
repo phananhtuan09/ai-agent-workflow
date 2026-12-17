@@ -193,6 +193,7 @@ test("workflow-eval resolves both evaluation skills", () => {
   assert.deepStrictEqual(skillIds, [
     "workflow-evaluation",
     "record-workflow-friction",
+    "response-labeling",
   ]);
 });
 
