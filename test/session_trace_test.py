@@ -1,5 +1,7 @@
 import json
 import runpy
+import sqlite3
+from io import StringIO
 import subprocess
 import sys
 import tempfile
@@ -101,6 +103,65 @@ class SessionTraceTests(unittest.TestCase):
         ])
         found, _ = MODULE["discover_transcripts"]("claude", str(self.project))
         self.assertEqual([item["transcript_path"] for item in found], [str(source)])
+
+    def test_opencode_mixed_database_paseo_and_triage(self):
+        db = self.root / "opencode.db"
+        with sqlite3.connect(db) as conn:
+            conn.executescript("""
+                CREATE TABLE session(id, directory, parent_id, time_created, time_updated, time_archived);
+                CREATE TABLE session_v2 AS SELECT * FROM session;
+                CREATE TABLE message(id, time_created, data);
+                CREATE TABLE part(id, message_id, session_id, time_created, data);
+                CREATE TABLE session_message(id, session_id, type, seq, time_created, data);
+                CREATE TABLE session_part(message_id, session_id, ordinal, time_created, data);
+            """)
+            conn.execute("INSERT INTO session VALUES ('old', ?, NULL, 1000, 2000, NULL)", (str(self.project.resolve()),))
+            conn.execute("INSERT INTO message VALUES ('m', 1000, ?)", (json.dumps({"role": "user"}),))
+            conn.execute("INSERT INTO part VALUES ('p','m','old',1000,?)",
+                         (json.dumps({"type": "text", "text": "legacy"}),))
+            conn.execute("INSERT INTO session_v2 VALUES ('new', ?, NULL, 3000, 5000, NULL)", (str(self.project.resolve()),))
+            conn.execute("INSERT INTO session_message VALUES ('u','new','user',1,3000,?)",
+                         (json.dumps({"text": "request"}),))
+            conn.execute("INSERT INTO session_message VALUES ('a','new','assistant',2,4000,'{}')")
+            for i, part in enumerate([
+                {"type": "reasoning", "text": "hidden reasoning"},
+                {"type": "tool", "id": "call", "name": "shell", "state": {
+                    "input": {"command": "cat .agents/skills/review-pr/SKILL.md"}, "status": "completed",
+                    "metadata": {"exit": 1}, "content": [{"type": "text", "text": "failed"}]}},
+                {"type": "text", "text": "answer"},
+            ]):
+                conn.execute("INSERT INTO session_part VALUES ('a','new',?,4000,?)", (i, json.dumps(part)))
+        conn.close()
+        reader = MODULE["opencode_connect"](db)
+        self.addCleanup(reader.close)
+        self.assertEqual(MODULE["find_latest_opencode_session"](reader, str(self.project)), "new")
+        old = MODULE["parse_opencode_session"](reader, "old", db)
+        self.assertEqual(old["session_trace"]["chat_history"][0]["text"], "legacy")
+        with self.assertRaises(ValueError):
+            MODULE["parse_opencode_session"](reader, "new", db, self.root / "other")
+        folder = self.roots["PASEO_HOME"] / "agents"
+        folder.mkdir(parents=True)
+        (folder / "agent.json").write_text(json.dumps({
+            "id": "agent", "cwd": str(self.project), "provider": "opencode",
+            "persistence": {"sessionId": "new"},
+        }))
+        with patch.dict(MODULE["main"].__globals__, {"OPENCODE_DB_DEFAULT": db}):
+            with patch.object(sys, "argv", [str(SCRIPT), "--runtime", "paseo", "--project", str(self.project),
+                                            "--session-id", "agent", "--output-dir", str(self.root / "out")]):
+                with patch("sys.stdout", new_callable=StringIO):
+                    MODULE["main"]()
+            report = MODULE["audit_inventory"]([self.project], MODULE["parse_time"]("1970-01-01"),
+                                               MODULE["parse_time"]("1970-01-02"))
+        self.assertEqual(report["triage"][0]["session_id"], "new")
+        self.assertEqual(report["projects"][0]["sessions"][0]["triage"]["tool_errors"], 1)
+        artifact = json.loads((self.root / "out/session-trace.json").read_text())
+        self.assertNotIn("hidden reasoning", json.dumps(artifact))
+        self.assertEqual(artifact["source"]["paseo"]["agent_id"], "agent")
+        self.assertEqual(artifact["coverage"]["preserved_tool_results"], 1)
+        trace = artifact["session_trace"]
+        self.assertEqual([item["text"] for item in trace["chat_history"]], ["request", "answer"])
+        self.assertEqual(trace["tool_call_trace"][1]["output"], "failed")
+        self.assertEqual(trace["tool_call_trace"][0]["call_id"], "call")
 
     def test_paseo_resolves_provider_session_and_surfaces_unavailable_sources(self):
         source = self.write(self.roots["CODEX_HOME"] / "archived_sessions/session.jsonl", self.codex_records())

@@ -35,7 +35,10 @@ Worktrees and subdirectory sessions have different working directories: identify
 Inventory timestamps are selection hints; filesystem modification time can change on archive or copy, so verify the requested time window against actual transcript timestamps.
 For several projects and a time window at once, `--triage` filters Claude and Paseo sessions by actual transcript timestamps, deduplicates Paseo wrappers, separates subagents, and ranks sessions; see [weekly-audit.md](weekly-audit.md).
 
-Paseo inventory resolves its local agent metadata to the Claude/Codex provider session ID and raw transcript.
+Paseo inventory resolves local agent metadata to the Claude, Codex or OpenCode session ID and transcript.
+For OpenCode, the transcript path points to the shared SQLite database.
+Use the Paseo agent ID with `--runtime paseo` or the provider session ID with `--runtime opencode` to select one session.
+The extractor reads both legacy and v2 tables in read-only mode.
 It includes the Paseo agent/workspace identifiers, recorded status, and archive metadata.
 These are persisted observations, not a guarantee of live state or task completion.
 Unsupported providers, missing local history, and ambiguous transcript matches remain explicit evidence gaps.
