@@ -685,6 +685,11 @@ test("Codex installs the testing bundle and runtime E2E namespace", () => {
   }
 });
 
+test("review-flow evaluation harness passes offline checks", () => {
+  const units = spawnSync("python3", ["-B", path.join(SOURCE_ROOT, "test/review_eval_test.py")], { encoding: "utf8" });
+  assert.strictEqual(units.status, 0, units.stderr || units.stdout);
+});
+
 test("runtime-e2e-test serve.py and run_tests.py unit tests pass", () => {
   const units = spawnSync("python3", ["-B", path.join(SOURCE_ROOT, "test/runtime_scripts_test.py")], { encoding: "utf8", timeout: 300000 });
   assert.strictEqual(units.status, 0, units.stderr || units.stdout);

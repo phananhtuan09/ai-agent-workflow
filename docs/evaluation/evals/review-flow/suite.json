@@ -222,7 +222,7 @@
      "in_checklist": false,
      "where": "SubtaskList (đổi tên subtask)",
      "suite": "capability",
-     "repro": "repro/f5-ime.cjs <base-url> (in PASS/FAIL)",
+     "repro": "repro/f5.spec.ts › B5-1",
      "last_validate": "chưa chạy trên bản kit có mục IME"
     }
    ]

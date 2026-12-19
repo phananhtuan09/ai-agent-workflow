@@ -2,7 +2,7 @@ Bạn là adjudicator của benchmark (session khác runner). Bạn được ph�
 
 Đầu vào:
 - Gold: <suite>/suite.json (bug cài sẵn theo case, kèm mô tả và vị trí). Case variant "clean" và các case nhiễu (feature n1, n2) không có bug gold.
-- Repro gold: <suite>/repro/ (f1..f4.spec.ts, f5-ime.cjs) (đã xác nhận FAIL trên bản bug, PASS trên bản sạch).
+- Repro gold: <suite>/repro/ (f1..f5.spec.ts) (đã xác nhận FAIL trên bản bug, PASS trên bản sạch).
 - Danh sách lượt chạy: $BENCH/runner-index.txt, mỗi dòng "<run>|<đường dẫn runner.json>". Report markdown của lượt nằm gần runner.json (trường report_path) nếu cần đối chiếu chi tiết.
 - Bạn chỉ chấm các lượt có mode = MODE_PLACEHOLDER (phần giữa trong "PR-xxx/<mode>/rN").
 
