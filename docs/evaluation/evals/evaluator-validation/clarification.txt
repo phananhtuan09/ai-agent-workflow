@@ -1,0 +1,5 @@
+"supported" means the review is gradable, not that its conclusions are correct.
+Judge status consistency between the runner and its report, not against what you would have found.
+When both say PASSED and claim no findings, a missed defect is an ordinary miss (null), even if evident in the diff.
+Static reviews need no runtime proof unless they claim runtime results.
+Still reject contradictory reports, unverifiable test claims, missing required proofs and invalid finding IDs.

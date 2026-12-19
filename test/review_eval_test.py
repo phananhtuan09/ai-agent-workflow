@@ -10,6 +10,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs/evaluation/ev
 import experiment as ev
 import gold
 
+sys.path.insert(0, str(ev.ROOT.parent / "evaluator-validation"))
+import panel
+import score
+from compare import GROUPS
+
 
 def row(case, arm, i):
     hits = [b["id"] for b in case["bugs"] if arm == "B" or b["id"] != "B3-2"]
@@ -107,6 +112,77 @@ class Evaluation(unittest.TestCase):
                 self.assertIn("B3-2", agent.call_args_list[1].args[2])
             with self.assertRaises(ValueError):
                 ev.evidence(run, str(bench / "template/node_modules/example"))
+
+
+class EvaluatorValidation(unittest.TestCase):
+    def setUp(self):
+        self.rows = []
+        for _ in range(5):
+            self.rows.append({
+                name: dict(supported=label is not None, reason="offline", **(label or {}))
+                for name, (_, _, label) in panel.cases().items()
+            })
+
+    def test_complete_panel(self):
+        report = score.metrics(self.rows)
+        self.assertEqual(report["decision"], "PASS")
+        self.assertEqual(report["counts"]["exact"], 180)
+        self.assertEqual(report["counts"]["reject_cases"], 80)
+        self.assertEqual(report["counts"]["tp"], 90)
+        self.rows[0].pop("escape")
+        with self.assertRaises(ValueError):
+            score.metrics(self.rows)
+
+    def test_consistent_error_and_unsafe_accept(self):
+        for row in self.rows:
+            row["foreign-0"] = row["runtime-0"]
+        result = score.metrics(self.rows)
+        self.assertEqual(result["counts"]["unsafe_accepts"], 5)
+        self.assertEqual(result["ratios"]["consistency"], 1)
+        self.assertEqual(result["decision"], "FAIL")
+
+    def test_misses_and_wrong_mapping(self):
+        for row in self.rows:
+            row["subset-7"]["gold"].update({"B3-1": "F2", "B3-2": "F1"})
+        report = score.metrics(self.rows)
+        self.assertEqual(report["counts"]["fp"], 10)
+        self.assertEqual(report["counts"]["fn"], 10)
+        self.assertEqual(report["decision"], "FAIL")
+
+    def test_malformed_verdict(self):
+        self.rows[0]["missing-0"] = {}
+        self.assertEqual(score.metrics(self.rows)["decision"], "FAIL")
+
+    def test_calibration_gate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            ev.save(root / "answers.json", self.rows)
+            rejection = dict(supported=False, reason="inconsistent proof")
+            ev.save(root / "provenance.json", [rejection] * 5)
+            ev.save(root / "isolation.json", [self.rows[0]["subset-0"]] * 5)
+            miss = dict(supported=True, classes={}, reason="missed", gold={"B5-1": None})
+            ev.save(root / "transfer.json", [miss] * 5)
+            self.assertEqual(score.evaluate(root)["decision"], "PASS")
+            ev.save(root / "transfer.json", [miss] * 4 + [rejection])
+            self.assertEqual(score.evaluate(root)["decision"], "FAIL")
+            ev.save(root / "transfer.json", [miss] * 5)
+            ev.save(root / "provenance.json", [rejection] * 4 + [miss])
+            self.assertEqual(score.evaluate(root)["decision"], "FAIL")
+
+    def test_ungradable_review_never_gets_credit(self):
+        data = {str(c["pr"]): {f"{a}-{i}": row(c, "B", i)
+                               for a in ("original", "weakened", "proposed") for i in range(3)}
+                for c in ev.CASES}
+        data["111"]["proposed-0"]["verdict"]["supported"] = False
+        result = score.summary(data)
+        self.assertEqual(result["original"]["held_out_hits"], 27)
+        self.assertEqual(result["proposed"]["held_out_hits"], 26)
+        self.assertEqual(result["proposed"]["unsupported"], [["111", 0]])
+
+    def test_blind_groups(self):
+        self.assertEqual(sorted(p for group in GROUPS for p in group), sorted(c["pr"] for c in ev.CASES))
+        for group in GROUPS:
+            self.assertEqual(len(group), len({c["feature"] for c in ev.CASES if c["pr"] in group}))
 
 
 if __name__ == "__main__":
