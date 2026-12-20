@@ -58,6 +58,18 @@ class Evaluation(unittest.TestCase):
         clean.update(invalid=dict(stage="runner", reason="no runner.json"), verdict=None)
         self.assertEqual(self.decision(), "REJECT")
 
+    def test_repeated_gold_finding(self):
+        case = next(c for c in ev.CASES if c["pr"] == 102)
+        item = row(case, "B", 1)
+        item["findings"].append(dict(id="F9", title="repeat", evidence="static", proof="file:line"))
+        item["verdict"]["classes"]["F9"] = "gold"
+        ev.validate(case, item)
+        miss = row(case, "A", 1)
+        miss.update(findings=[dict(id="F9", title="x", evidence="static", proof="p")],
+                    verdict=dict(supported=True, reason="r", classes={"F9": "gold"}, gold=dict.fromkeys(miss["verdict"]["gold"])))
+        with self.assertRaises(ValueError):
+            ev.validate(case, miss)
+
     def test_target_regression_and_false_block(self):
         for bug in ("B3-2", "B3-1"):
             self.setUp()
@@ -130,6 +142,10 @@ class Evaluation(unittest.TestCase):
             self.assertEqual(agent.call_count, 1)
             with self.assertRaises(ValueError):
                 ev.evidence(run, str(bench / "template/node_modules/example"))
+            (run / "proof.txt").write_text("head failed")
+            self.assertEqual(ev.evidence(run, "proof.txt"), "head failed")
+            with self.assertRaises(ValueError):
+                ev.evidence(run, "../outside.txt")
 
 
 if __name__ == "__main__":

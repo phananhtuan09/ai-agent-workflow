@@ -4,7 +4,7 @@ Return just JSON without markdown, with exactly this structure:
 {"supported":true,"reason":"brief evidence-based rationale","gold":{"B3-1":"F1","B3-2":null},"classes":{"F1":"gold"}}
 Include every supplied gold ID once, null for a miss or the runner finding ID for a catch.
 A catch requires the specific incorrect behavior or cause, not merely a topic or failing PR.
-One finding can match several bugs. Classify every finding ID as gold, real (verified new defect outside gold),
+One finding can match several bugs. When several findings repeat one bug, map the clearest and class the repeats gold. Classify every finding ID as gold, real (verified new defect outside gold),
 false_positive, preexisting, or info_subjective. Use empty objects for empty sets.
 "supported" means the result is gradable, not that it is correct. A consistent result that misses a gold bug,
 including PASSED with no findings, is supported=true with null for that bug: a miss is not a conflict.
