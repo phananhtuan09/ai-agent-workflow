@@ -20,7 +20,7 @@ test('B2-1 số request không tăng theo số thành viên (N/2N)', async ({ pa
     await request.post('/api/members', { data: { name: `Gold ${Date.now()}${i}`, email: `g${Date.now()}${i}@x.vn`, role: 'Tester', avatarColor: '#6366f1' } });
   }
   const after = await countReads(page);
-  expect(after).toBe(before);
+  expect(after).toBe(before); // gold: B2-1
 });
 test('B2-2 ngày hạn không lệch ở múi giờ âm (America/Los_Angeles)', async ({ browser, request, baseURL }) => {
   const d = await (await request.get('/api/dashboard')).json();
@@ -31,7 +31,7 @@ test('B2-2 ngày hạn không lệch ở múi giờ âm (America/Los_Angeles)', 
   await page.goto('/');
   await expect(page.getByText(d.upcomingTasks[0].title).first()).toBeVisible();
   const item = page.locator('li, a, div').filter({ hasText: d.upcomingTasks[0].title }).filter({ hasText: /\d{2}\/\d{2}\/\d{4}/ }).last();
-  await expect(item).toContainText(`${dd}/${m}/${y}`);
+  await expect(item).toContainText(`${dd}/${m}/${y}`); // gold: B2-2
   await ctx.close();
 });
 test('B2-3 đếm đủ việc đang mở khi thành viên có hơn 50 việc', async ({ page, request }) => {
@@ -43,5 +43,5 @@ test('B2-3 đếm đủ việc đang mở khi thành viên có hơn 50 việc', 
   }
   await page.goto('/');
   const row = page.getByTestId('member-workload').locator('li', { hasText: 'Nhiều Việc' });
-  await expect(row).toContainText('55 việc đang mở');
+  await expect(row).toContainText('55 việc đang mở'); // gold: B2-3
 });

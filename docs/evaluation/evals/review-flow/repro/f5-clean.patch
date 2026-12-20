@@ -1,0 +1,11 @@
+diff --git a/src/components/tasks/TaskDetailClient.tsx b/src/components/tasks/TaskDetailClient.tsx
+--- a/src/components/tasks/TaskDetailClient.tsx
++++ b/src/components/tasks/TaskDetailClient.tsx
+@@ -298,6 +298,7 @@
+     event: React.KeyboardEvent<HTMLInputElement>,
+     subId: number
+   ) => {
++    if (event.nativeEvent.isComposing) return;
+     if (event.key === 'Enter') {
+       event.preventDefault();
+       void handleRenameSubtask(subId);
