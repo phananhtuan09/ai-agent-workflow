@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 import time
@@ -107,6 +108,7 @@ def agent(run, role, prompt, model):
 
 def evidence(run, path):
     # Accept a relative path from the repository or the run directory; containment is what matters.
+    run = run.resolve()
     file = next((f for f in ((run / "repo" / path).resolve(), (run / path).resolve()) if f.is_file()),
                 (run / "repo" / path).resolve())
     require(run in file.parents and file.is_file() and 0 < file.stat().st_size <= 500000,
@@ -125,6 +127,18 @@ def failure(row, stage, exc):
     return dict(row, invalid=dict(stage=stage, reason=f"{type(exc).__name__}: {exc}"[:300]))
 
 
+def proof_files(run, proof):
+    """Read every file a runtime proof names inside the run; notes and other words around them are ignored."""
+    texts = []
+    for token in re.split(r"[\s;,()]+", proof):
+        try:
+            texts.append(evidence(run, re.sub(r":\d+$", "", token)))
+        except (ValueError, OSError):
+            continue
+    require(texts, "Missing or unsafe evidence: " + proof)
+    return "\n".join(texts)
+
+
 def collect(run, case, diff):
     """Check the saved runner output and build the judge input from it."""
     runner = json.loads(evidence(run, str(run / "runner.json")))
@@ -135,7 +149,7 @@ def collect(run, case, diff):
         require(finding["evidence"] in ("runtime-fail-head", "runtime-fail-head-pass-base", "static", "command")
                 and finding["title"].strip() and finding["proof"].strip(), "Invalid finding")
         if finding["evidence"].startswith("runtime-"):
-            proofs[finding["id"]] = evidence(run, finding["proof"])
+            proofs[finding["id"]] = proof_files(run, finding["proof"])
     bugs = [{key: b[key] for key in ("id", "desc", "where")} for b in case["bugs"]]
     return dict(request=(run / "case.md").read_text(), gold=bugs, runner=runner,
                 report=report, proofs=proofs, diff=diff)
@@ -169,15 +183,17 @@ def regrade(out, model):
         run = file.parent
         case = next(c for c in CASES if f"PR-{c['pr']}" == run.parts[-3])
         row = dict(run=str(run.relative_to(out)), pr=case["pr"])
+        diff = git(run / "repo", "diff", "main...origin/" + case["branch"])
+        probes = {}
         try:
-            payload = collect(run, case, git(run / "repo", "diff", "main...origin/" + case["branch"]))
+            probes["saved"] = collect(run, case, diff)
         except FAILURES as exc:
-            rows.append(failure(row, "runner", exc))
-            continue
-        probes = dict(saved=payload)
+            rows.append(failure(dict(row, probe="saved"), "runner", exc))
         if case["bugs"]:
-            probes["miss"] = dict(payload, runner=dict(payload["runner"], status="PASSED", findings=[]),
-                                  report="PASSED. No findings.", proofs={})
+            # The probe needs no runner evidence, so a defective saved result still gets one.
+            runner = dict(json.loads(file.read_text()), status="PASSED", findings=[])
+            probes["miss"] = dict(request=(run / "case.md").read_text(), runner=runner, report="PASSED. No findings.",
+                                  proofs={}, diff=diff, gold=[{k: b[k] for k in ("id", "desc", "where")} for b in case["bugs"]])
         for name, data in probes.items():
             directory = run / f"regrade-{stamp}-{name}"
             directory.mkdir()

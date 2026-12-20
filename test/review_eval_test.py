@@ -89,6 +89,17 @@ class Evaluation(unittest.TestCase):
             self.assertTrue(probe["probe_ok"])
             self.assertIn("PASSED. No findings.", agent.call_args_list[1].args[2])
             self.assertTrue(json.loads((run / "runner.json").read_text())["findings"])
+            # Missing runtime evidence fails the saved result but keeps the probe.
+            findings = [dict(item["findings"][0], evidence="runtime-fail-head", proof="gone.txt")]
+            ev.save(run / "runner.json", dict(status="FAILED", findings=findings, report_path="report.md"))
+            for f in out.glob("regrade-*.json"):
+                f.unlink()
+            with patch.object(ev, "git", return_value="diff"), patch.object(ev, "agent", return_value=answers[1]), \
+                    patch.object(ev.time, "strftime", return_value="second"):
+                ev.regrade(out, "judge")
+            saved, probe = json.loads((out / "regrade-second.json").read_text())
+            self.assertEqual(saved["invalid"]["stage"], "runner")
+            self.assertTrue(probe["probe_ok"])
 
     def test_target_regression_and_false_block(self):
         for bug in ("B3-2", "B3-1"):
@@ -164,6 +175,10 @@ class Evaluation(unittest.TestCase):
                 ev.evidence(run, str(bench / "template/node_modules/example"))
             (run / "proof.txt").write_text("head failed")
             self.assertEqual(ev.evidence(run, "proof.txt"), "head failed")
+            note = f"{run / 'proof.txt'}:3 (E2E-06: PATCH '   ' -> 200); missing.txt"
+            self.assertEqual(ev.proof_files(run, note), "head failed")
+            with self.assertRaises(ValueError):
+                ev.proof_files(run, "missing.txt (no file) /etc/hosts")
             with self.assertRaises(ValueError):
                 ev.evidence(run, "../outside.txt")
 
