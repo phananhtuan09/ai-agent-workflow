@@ -43,9 +43,20 @@ class Evaluation(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.decision()
         self.rows[-1] = item
-        item["verdict"]["supported"] = False
+        item["invalid"] = dict(stage="judge", reason="timeout")
         with self.assertRaises(ValueError):
             self.decision()
+
+    def test_ungraded_trials_catch_nothing(self):
+        target = next(r for r in self.rows if r["arm"] == "B" and r["pr"] == 102)
+        target["verdict"] = dict(supported=False, reason="missing proof")
+        result = ev.compare(self.rows, "B3-2", 3, ev.CASES)
+        self.assertEqual(result["decision"], "REJECT")
+        self.assertEqual(result["arms"]["B"]["ungraded"], [102])
+        self.setUp()
+        clean = next(r for r in self.rows if r["arm"] == "B" and r["pr"] == 104)
+        clean.update(invalid=dict(stage="runner", reason="no runner.json"), verdict=None)
+        self.assertEqual(self.decision(), "REJECT")
 
     def test_target_regression_and_false_block(self):
         for bug in ("B3-2", "B3-1"):
@@ -101,10 +112,22 @@ class Evaluation(unittest.TestCase):
             ev.save(run / "runner.json", dict(status=item["status"], findings=item["findings"], report_path="report.md"))
             with patch.object(ev, "agent", side_effect=[("done", item["runner"]),
                                                        (json.dumps(item["verdict"]), item["judge"])]) as agent:
-                actual = ev.trial(run, case, "test")
+                actual = ev.trial(run, case, "test", "judge")
                 self.assertEqual(actual["verdict"], item["verdict"])
                 self.assertNotIn("B3-2", agent.call_args_list[0].args[2])
                 self.assertIn("B3-2", agent.call_args_list[1].args[2])
+                self.assertEqual(agent.call_args_list[1].args[3], "judge")
+            # A failed judge call is retried from the saved input; runner defects are kept as results.
+            with patch.object(ev, "agent", side_effect=subprocess.TimeoutExpired("claude", 1)):
+                failed = ev.grade(run, case, "judge", actual)
+            self.assertEqual(failed["invalid"]["stage"], "judge")
+            with patch.object(ev, "agent", return_value=(json.dumps(item["verdict"]), item["judge"])):
+                self.assertNotIn("invalid", ev.grade(run, case, "judge", failed))
+            (run / "runner.json").unlink()
+            with patch.object(ev, "agent", return_value=("done", item["runner"])) as agent:
+                broken = ev.trial(run, case, "test", "judge")
+            self.assertEqual(broken["invalid"]["stage"], "runner")
+            self.assertEqual(agent.call_count, 1)
             with self.assertRaises(ValueError):
                 ev.evidence(run, str(bench / "template/node_modules/example"))
 

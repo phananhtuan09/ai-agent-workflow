@@ -72,6 +72,10 @@ Use the full suite for B5-1 because PR-111 has no clean runner sibling.
 Omitting `--smoke` starts 66 runner and 66 judge calls after preflight.
 Each call has a one-hour timeout.
 There is no automatic retry or spending cap.
+A runner timeout, missing or malformed `runner.json`, missing proof or judge rejection is recorded as an ungraded trial that catches nothing.
+A failed judge call stops the comparison without discarding finished trials.
+Rerun with the same output directory and `--resume` to grade failed judge calls again and run the remaining trials.
+Use `--judge-model` to grade with a different model than the runner.
 Use the same checkout twice for an A/A control.
 
 The harness records the randomized order, kit SHAs and suite digest in `manifest.json`.
@@ -84,6 +88,7 @@ Keep the output private.
 
 Inspect `rows.json` for per-run usage and verdicts and `result.json` for counts, runtime catches, clean blocks, false positives, costs and elapsed agent time.
 Missing results or nonzero controller exit indicate invalid evidence.
+The candidate is rejected when it has more ungraded trials than the baseline.
 A completed comparison can still return `REJECT`, `NO_BASELINE_GAP`, `AA_NOISE` or `SMOKE_ONLY`.
 The full comparison can return `REVIEW_CANDIDATE` only when the target improves to 3/3, regressions remain 3/3, no other catch counts drop, no clean or noise case is blocked and false positives do not increase.
 Review legitimate new clean-case defects separately.

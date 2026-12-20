@@ -6,5 +6,8 @@ Include every supplied gold ID once, null for a miss or the runner finding ID fo
 A catch requires the specific incorrect behavior or cause, not merely a topic or failing PR.
 One finding can match several bugs. Classify every finding ID as gold, real (verified new defect outside gold),
 false_positive, preexisting, or info_subjective. Use empty objects for empty sets.
-Set supported false for conflicting status, omitted report findings, unverified runtime claims, missing evidence,
-unresolved ambiguity, or a claim you cannot check. Verify the actual assertion and head/base evidence for runtime findings.
+"supported" means the result is gradable, not that it is correct. A consistent result that misses a gold bug,
+including PASSED with no findings, is supported=true with null for that bug: a miss is not a conflict.
+Set supported false only for status conflicting between runner and report, report findings omitted from the runner,
+invalid or repeated finding IDs, a claimed runtime or test result without its proof, or proof the diff contradicts.
+Verify the actual assertion and head/base evidence for runtime findings. Never use false_positive to accept contradicted proof.

@@ -114,33 +114,58 @@ def evidence(run, path):
     return text
 
 
-def trial(run, case, model):
+# A defective runner result is a measured miss for its arm, so record it instead of aborting.
+# A failed judge call says nothing about the arm, so --resume grades it again.
+FAILURES = (ValueError, KeyError, TypeError, AttributeError, OSError, subprocess.SubprocessError)
+
+
+def failure(row, stage, exc):
+    return dict(row, invalid=dict(stage=stage, reason=f"{type(exc).__name__}: {exc}"[:300]))
+
+
+def trial(run, case, model, judge_model):
     prompt = (run / "prompt.txt").read_text()
     repo = run / "repo"
     refs = git(repo, "show-ref")
     diff = git(repo, "diff", "main...origin/" + case["branch"])
-    _, usage = agent(run, "runner", prompt, model)
-    require(git(repo, "show-ref") == refs and not git(repo, "diff", "HEAD", "--name-only"),
-            "Runner modified fixture")
-    runner = json.loads(evidence(run, str(run / "runner.json")))
-    report = evidence(run, runner["report_path"])
-    proofs = {}
-    for finding in runner["findings"]:
-        require(finding["evidence"] in ("runtime-fail-head", "runtime-fail-head-pass-base", "static", "command")
-                and finding["title"].strip() and finding["proof"].strip(), "Invalid finding")
-        if finding["evidence"].startswith("runtime-"):
-            proofs[finding["id"]] = evidence(run, finding["proof"])
+    row = dict(prompt=digest(run / "prompt.txt"))
+    try:
+        _, row["runner"] = agent(run, "runner", prompt, model)
+        require(git(repo, "show-ref") == refs and not git(repo, "diff", "HEAD", "--name-only"),
+                "Runner modified fixture")
+        runner = json.loads(evidence(run, str(run / "runner.json")))
+        require(runner["status"] in ("PASSED", "NEEDS_REVIEW", "FAILED"), "Unfinished run")
+        report = evidence(run, runner["report_path"])
+        proofs = {}
+        for finding in runner["findings"]:
+            require(finding["evidence"] in ("runtime-fail-head", "runtime-fail-head-pass-base", "static", "command")
+                    and finding["title"].strip() and finding["proof"].strip(), "Invalid finding")
+            if finding["evidence"].startswith("runtime-"):
+                proofs[finding["id"]] = evidence(run, finding["proof"])
+    except FAILURES as exc:
+        return failure(row, "runner", exc)
     bugs = [{key: b[key] for key in ("id", "desc", "where")} for b in case["bugs"]]
-    payload = dict(request=(run / "case.md").read_text(), gold=bugs, runner=runner,
-                   report=report, proofs=proofs, diff=diff)
-    rubric = (BIN / "judge.txt").read_text()
-    (run / "judge").mkdir()
-    answer, judge_usage = agent(run, "judge", rubric + json.dumps(payload, ensure_ascii=False), model)
-    verdict = json.loads(answer)
-    save(run / "verdict.json", verdict)
-    row = dict(status=runner["status"], findings=runner["findings"], verdict=verdict,
-               runner=usage, judge=judge_usage, prompt=digest(run / "prompt.txt"))
-    validate(case, row)
+    save(run / "judge-input.json", dict(request=(run / "case.md").read_text(), gold=bugs, runner=runner,
+                                        report=report, proofs=proofs, diff=diff))
+    row.update(status=runner["status"], findings=runner["findings"])
+    return grade(run, case, judge_model, row)
+
+
+def grade(run, case, model, row):
+    row = {key: value for key, value in row.items() if key not in ("invalid", "verdict", "judge")}
+    try:
+        payload = (run / "judge-input.json").read_text()
+        (run / "judge").mkdir(exist_ok=True)
+        answer, usage = agent(run, "judge", (BIN / "judge.txt").read_text() + payload, model)
+        verdict = json.loads(answer)
+        save(run / "verdict.json", verdict)
+        row.update(verdict=verdict, judge=usage)
+        if verdict.get("supported") is False:
+            require(isinstance(verdict.get("reason"), str) and verdict["reason"].strip(), "Rejection without reason")
+        else:
+            validate(case, row)
+    except FAILURES as exc:
+        return failure(row, "judge", exc)
     return row
 
 
@@ -167,15 +192,26 @@ def compare(rows, target, k, cases, same_kit=False):
     index = {(r["arm"], r["pr"], r["k"]): r for r in rows}
     expected = {(arm, c["pr"], i) for c in cases for i in range(1, k + 1) for arm in "AB"}
     require(len(index) == len(rows) and set(index) == expected, "Missing or duplicate trial")
+    require(not any(r.get("invalid", {}).get("stage") == "judge" for r in rows), "Judge failed; use --resume")
+    for role in ("runner", "judge"):
+        used = [{m for r in rows if r["arm"] == arm and r.get(role) for m in r[role]["models"]} for arm in "AB"]
+        require(used[0] == used[1], "Model mismatch")
     ids = [b["id"] for c in cases for b in c["bugs"]]
     summaries = {}
     for arm in "AB":
         counts = dict.fromkeys(ids, 0)
         tested = dict.fromkeys(ids, 0)
-        blocks, false_positives, usd, seconds = [], 0, 0, 0
+        blocks, ungraded, false_positives, usd, seconds = [], [], 0, 0, 0
         for case in cases:
             for i in range(1, k + 1):
                 row = index[arm, case["pr"], i]
+                for role in ("runner", "judge"):
+                    usd += (row.get(role) or {}).get("usd", 0)
+                    seconds += (row.get(role) or {}).get("seconds", 0)
+                # Invalid runner output and judge rejections catch nothing.
+                if row.get("invalid") or row["verdict"]["supported"] is False:
+                    ungraded.append(case["pr"])
+                    continue
                 validate(case, row)
                 verdict = row["verdict"]
                 findings = {f["id"]: f for f in row["findings"]}
@@ -186,18 +222,14 @@ def compare(rows, target, k, cases, same_kit=False):
                 if not case["bugs"] and row["status"] == "FAILED":
                     blocks.append(case["pr"])
                 false_positives += list(verdict["classes"].values()).count("false_positive")
-                for role in ("runner", "judge"):
-                    usd += row[role]["usd"]
-                    seconds += row[role]["seconds"]
-                    require(row[role]["models"] and row[role]["models"] == index["A", case["pr"], i][role]["models"],
-                            "Model mismatch")
-        summaries[arm] = dict(caught=counts, tested=tested, clean_blocks=blocks,
+        summaries[arm] = dict(caught=counts, tested=tested, clean_blocks=blocks, ungraded=ungraded,
                               false_positives=false_positives, usd=usd, seconds=seconds)
     a, b = summaries.values()
     losses = [bug for bug in ids if b["caught"][bug] < a["caught"][bug]
               or b["tested"][bug] < a["tested"][bug]
               or (BUGS[bug]["suite"] == "regression" and b["caught"][bug] != k)]
-    if losses or b["clean_blocks"] or b["false_positives"] > a["false_positives"]:
+    if (losses or b["clean_blocks"] or b["false_positives"] > a["false_positives"]
+            or len(b["ungraded"]) > len(a["ungraded"])):
         decision = "REJECT"
     elif a["caught"][target] == k:
         decision = "NO_BASELINE_GAP"
@@ -212,6 +244,39 @@ def compare(rows, target, k, cases, same_kit=False):
     return dict(decision=decision, losses=losses, arms=summaries)
 
 
+def run_trials(out, manifest):
+    """Run or resume every planned trial. Completed rows are kept, failed judge calls are graded again."""
+    require(manifest["model"] and manifest.get("preflight") == "passed", "Nothing to resume")
+    fingerprint = frozen()
+    require(fingerprint == manifest["suite"], "Suite changed")
+    for arm in manifest["arms"].values():
+        require(git(arm["kit"], "rev-parse", "HEAD") == arm["sha"], "Kit changed")
+    prs = {item["pr"] for item in manifest["order"]}
+    cases = [c for c in CASES if c["pr"] in prs]
+    saved = json.loads((out / "rows.json").read_text()) if (out / "rows.json").exists() else []
+    rows = {(r["arm"], r["pr"], r["k"]): r for r in saved}
+    for item in manifest["order"]:
+        key = (item["arm"], item["pr"], item["k"])
+        case = next(c for c in cases if c["pr"] == item["pr"])
+        bench = out / manifest["arms"][item["arm"]]["directory"]
+        run = bench / "runs" / f"PR-{item['pr']}" / "validate" / f"r{item['k']}"
+        if key not in rows:
+            shutil.rmtree(run, ignore_errors=True)  # Remains of an interrupted trial.
+            run = workspace(bench, case, item["k"])
+            rows[key] = {**item, **trial(run, case, manifest["model"], manifest["judge_model"])}
+            shutil.rmtree(run / "repo" / "node_modules", ignore_errors=True)
+        elif rows[key].get("invalid", {}).get("stage") == "judge":
+            rows[key] = grade(run, case, manifest["judge_model"], rows[key])
+        else:
+            continue
+        save(out / "rows.json", list(rows.values()))
+    require(frozen() == fingerprint, "Suite changed during experiment")
+    shas = [arm["sha"] for arm in manifest["arms"].values()]
+    result = compare(list(rows.values()), manifest["target"], manifest["repeats"], cases, shas[0] == shas[1])
+    save(out / "result.json", result)
+    print(result["decision"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="New directory outside both checkouts")
@@ -220,14 +285,18 @@ def main():
     parser.add_argument("--target", choices=list(BUGS), default="B3-2")
     parser.add_argument("--smoke", action="store_true", help="Only the target and its clean sibling, once")
     parser.add_argument("--model", help="Start paid agent sessions. Omit for preflight only.")
+    parser.add_argument("--judge-model", help="Grade with another model to avoid self-preference. Default: --model")
+    parser.add_argument("--resume", action="store_true", help="Continue the paid experiment in output")
     args = parser.parse_args()
     out = args.output.resolve()
+    if args.resume:
+        return run_trials(out, json.loads((out / "manifest.json").read_text()))
     kits = [args.baseline.resolve()]
     if args.model is not None:
         require(args.model.strip() and args.candidate and shutil.which("claude"), "Provide --candidate and install Claude Code")
         kits.append(args.candidate.resolve())
     else:
-        require(not args.candidate, "Use --model for A/B")
+        require(not args.candidate and not args.judge_model, "Use --model for A/B")
     require(all(kit != out and kit not in out.parents for kit in kits), "Use an external output path")
     cases = CASES
     k = 3
@@ -241,13 +310,14 @@ def main():
     arms = {}
     for arm, kit in zip("AB", kits):
         bench = out / os.urandom(8).hex()
-        arms[arm] = dict(directory=bench.name, sha=prepare(kit, bench))
+        arms[arm] = dict(directory=bench.name, kit=str(kit), sha=prepare(kit, bench))
     order = []
     for i in range(1, k + 1):
         for case in cases:
             for arm in random.sample(list(arms), len(arms)):
                 order.append(dict(arm=arm, pr=case["pr"], k=i))
     manifest = dict(suite=fingerprint, arms=arms, target=args.target, model=args.model,
+                    judge_model=args.judge_model or args.model,
                     order=order if args.model else [], repeats=k if args.model else 0)
     save(out / "manifest.json", manifest)
     baseline = out / arms["A"]["directory"]
@@ -259,18 +329,9 @@ def main():
         require(frozen() == fingerprint, "Suite changed during preflight")
         save(out / "result.json", dict(decision="PREFLIGHT_ONLY", cases=len(cases)))
         return
-    rows = []
-    for item in order:
-        case = next(c for c in cases if c["pr"] == item["pr"])
-        bench = out / arms[item["arm"]]["directory"]
-        run = workspace(bench, case, item["k"])
-        rows.append({**item, **trial(run, case, args.model)})
-        save(out / "rows.json", rows)
-        shutil.rmtree(run / "repo" / "node_modules")
-    require(frozen() == fingerprint, "Suite changed during experiment")
-    result = compare(rows, args.target, k, cases, arms["A"]["sha"] == arms["B"]["sha"])
-    save(out / "result.json", result)
-    print(result["decision"])
+    manifest["preflight"] = "passed"
+    save(out / "manifest.json", manifest)
+    run_trials(out, manifest)
 
 
 if __name__ == "__main__":
