@@ -1181,6 +1181,26 @@ test("update touches global instructions only for selected tracked runtimes", ()
   }
 });
 
+test("OpenCode evaluation installs without a bundled subagent directory", () => {
+  const result = runCli(["--kit", "workflow-eval", "--tool", "opencode"]);
+  try {
+    assert.strictEqual(result.status, 0, result.stderr || result.stdout);
+    assert.ok(fs.existsSync(path.join(result.workspace, ".agents/skills/workflow-evaluation/extract_session_trace.py")));
+    const skill = path.join(result.workspace, ".agents/skills/record-workflow-friction/SKILL.md");
+    assert.ok(fs.readFileSync(skill, "utf8").includes("runtime: opencode"));
+    const update = spawnSync(process.execPath, [path.join(SOURCE_ROOT, "cli.js"), "update"], {
+      cwd: result.workspace,
+      env: { ...process.env, HOME: result.home },
+      encoding: "utf8",
+    });
+    assert.strictEqual(update.status, 0, update.stderr || update.stdout);
+    assert.ok(update.stdout.includes("update=0"), update.stdout);
+    assert.ok(fs.existsSync(path.join(result.workspace, "docs/evaluation/STANDARD.md")));
+  } finally {
+    result.cleanup();
+  }
+});
+
 test("workflow-eval composes with an existing protocol install", () => {
   const fixture = createUpdateFixture("opencode");
   try {

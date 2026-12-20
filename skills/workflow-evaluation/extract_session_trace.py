@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+from contextlib import closing
 import json
 import os
 import re
@@ -162,6 +163,9 @@ def discover_paseo(project_path):
             if runtime in {"claude", "codex"} and runtime not in provider_sessions:
                 found, errors = discover_transcripts(runtime, project_path)
                 provider_sessions[runtime] = found
+                issues.extend(errors)
+            if runtime == "opencode" and runtime not in provider_sessions:
+                provider_sessions[runtime], errors = discover_opencode(project_path)
                 issues.extend(errors)
             matches = [item for item in provider_sessions.get(runtime, [])
                        if item["session_id"] == session_id and not item.get("subagent")]
@@ -868,38 +872,91 @@ def opencode_connect(db_path: Path):
     return connection
 
 
+def opencode_tables(connection):
+    names = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    return [table for table in ("session_v2", "session") if table in names]
+
+
+def discover_opencode(project_path):
+    db = OPENCODE_DB_DEFAULT
+    try:
+        db = resolve_opencode_db_path(None)
+        sessions = {}
+        with closing(opencode_connect(db)) as connection:
+            for table in opencode_tables(connection):
+                rows = connection.execute(
+                    f"SELECT id, directory, time_created, parent_id FROM {table} WHERE directory = ?",
+                    (canonical_path(project_path),))
+                for row in rows:
+                    sessions.setdefault(row["id"], {
+                        "runtime": "opencode", "session_id": row["id"], "project": row["directory"],
+                        "transcript_path": str(db), "started_at": ms_to_iso(row["time_created"]),
+                        "subagent": bool(row["parent_id"]),
+                    })
+        return list(sessions.values()), []
+    except (OSError, sqlite3.Error) as exc:
+        return [], [{"path": str(db), "reason": type(exc).__name__}]
+
+
 def find_latest_opencode_session(connection, project_path: Optional[str]):
-    query = "select id from session where time_archived is null"
-    params = []
-    if project_path:
-        query += " and directory = ?"
-        params.append(os.path.abspath(os.path.expanduser(project_path)))
-    query += " order by time_updated desc limit 1"
-    row = connection.execute(query, params).fetchone()
-    return row["id"] if row else None
+    candidates = []
+    for table in opencode_tables(connection):
+        query = f"SELECT id, time_updated FROM {table} WHERE time_archived IS NULL"
+        params = []
+        if project_path:
+            query += " AND directory = ?"
+            params.append(canonical_path(project_path))
+        row = connection.execute(query + " ORDER BY time_updated DESC LIMIT 1", params).fetchone()
+        if row:
+            candidates.append((row["time_updated"], row["id"]))
+    return max(candidates)[1] if candidates else None
 
 
 def read_opencode_session_row(connection, session_id: str):
-    row = connection.execute("select * from session where id = ?", (session_id,)).fetchone()
-    return dict(row) if row is not None else None
+    for table in opencode_tables(connection):
+        row = connection.execute(f"SELECT * FROM {table} WHERE id = ?", (session_id,)).fetchone()
+        if row:
+            return dict(row), table
+    return None, None
 
 
-def read_opencode_parts(connection, session_id: str):
-    return connection.execute(
-        "select p.id as part_id, p.time_created as part_time, p.data as part_data, "
-        "m.data as message_data "
-        "from part p join message m on m.id = p.message_id "
-        "where p.session_id = ? "
-        "order by m.time_created, p.time_created, p.id",
-        (session_id,),
-    ).fetchall()
+def read_opencode_parts(connection, session_id, table):
+    if table == "session":
+        for row in connection.execute(
+            "SELECT p.time_created, p.data, m.data FROM part p JOIN message m ON m.id = p.message_id "
+            "WHERE p.session_id = ? ORDER BY m.time_created, p.time_created, p.id", (session_id,)):
+            yield row[0], safe_json_parse(row[1]) or {}, safe_json_parse(row[2]) or {}
+        return
+
+    # v2 stores user text on messages and assistant content in ordered parts.
+    rows = connection.execute(
+        "SELECT m.type, m.time_created, CASE WHEN m.type='user' THEN m.data END, p.time_created, p.data "
+        "FROM session_message m LEFT JOIN session_part p ON m.type='assistant' AND p.message_id=m.id AND p.session_id=m.session_id "
+        "WHERE m.session_id=? AND m.type IN ('user','assistant') ORDER BY m.seq, p.ordinal", (session_id,))
+    for role, created, data, timestamp, raw in rows:
+        if role == "user":
+            message = safe_json_parse(data) or {}
+            yield created, {"type": "text", "text": message.get("text")}, {"role": role}
+        elif raw:
+            part = safe_json_parse(raw) or {}
+            if part.get("type") == "tool":
+                part["callID"] = part.get("id")
+                part["tool"] = part.get("name")
+                state = part.get("state") or {}
+                content = state.get("content") or []
+                if isinstance(content, list):
+                    state["output"] = "\n".join(block.get("text", "") for block in content
+                                                if block.get("type") == "text")
+            yield timestamp, part, {"role": role}
 
 
-def parse_opencode_session(connection, session_id: str, db_path: Path):
-    session_row = read_opencode_session_row(connection, session_id)
+def parse_opencode_session(connection, session_id: str, db_path: Path, project=None):
+    session_row, table = read_opencode_session_row(connection, session_id)
     if session_row is None:
         raise ValueError(f"Opencode session not found: {session_id}")
 
+    if project and canonical_path(session_row.get("directory")) != canonical_path(project):
+        raise ValueError("OpenCode session does not belong to the requested project.")
     artifact = build_base_artifact("opencode", db_path)
     artifact["source"]["transcript_format"] = "sqlite"
     artifact["source"]["session_id"] = session_id
@@ -927,14 +984,15 @@ def parse_opencode_session(connection, session_id: str, db_path: Path):
     totals = {"input": 0, "output": 0, "reasoning": 0, "cost": 0}
     reasoning_parts = 0
 
-    for index, row in enumerate(read_opencode_parts(connection, session_id)):
-        part = safe_json_parse(row["part_data"]) or {}
-        message = safe_json_parse(row["message_data"]) or {}
+    records = []
+    for index, (created, part, message) in enumerate(read_opencode_parts(connection, session_id, table)):
         if not isinstance(part, dict):
-            continue
+            raise ValueError("Invalid OpenCode part")
+        records.append({"type": part.get("type"), "call_id": part.get("callID"),
+                        "status": (part.get("state") or {}).get("status")})
         part_type = part.get("type")
         role = message.get("role") if isinstance(message, dict) else None
-        timestamp = ms_to_iso(row["part_time"])
+        timestamp = ms_to_iso(created)
 
         increment_counter(artifact["stats"]["raw_event_types"], part_type)
         if timestamp:
@@ -1037,7 +1095,7 @@ def parse_opencode_session(connection, session_id: str, db_path: Path):
                     "call_id": call_id,
                     "status": status,
                 })
-                if status == "error":
+                if status == "error" or (state.get("metadata") or {}).get("exit") not in (None, 0):
                     artifact["session_trace"]["failure_retry_log"].append({
                         "index": index,
                         "timestamp": timestamp,
@@ -1045,9 +1103,10 @@ def parse_opencode_session(connection, session_id: str, db_path: Path):
                         "call_id": call_id,
                         "tool_name": tool_name,
                         "error": state.get("error"),
+                        "exit": (state.get("metadata") or {}).get("exit"),
                     })
 
-            file_path = input_value.get("filePath") if isinstance(input_value, dict) else None
+            file_path = (input_value.get("filePath") or input_value.get("path")) if isinstance(input_value, dict) else None
             if file_path and tool_name in OPENCODE_FILE_TOOLS:
                 artifact["session_trace"]["artifact_trail"].append({
                     "index": index,
@@ -1109,6 +1168,11 @@ def parse_opencode_session(connection, session_id: str, db_path: Path):
             if isinstance(cost, (int, float)):
                 totals["cost"] += cost
 
+    if table == "session_v2":
+        artifact["session"]["ended_at"] = ms_to_iso(session_row.get("time_idle")) or artifact["session"]["ended_at"]
+        totals = {key: session_row.get("tokens_" + key) for key in ("input", "output", "reasoning")}
+        totals["cost"] = session_row.get("cost")
+    assess_coverage(artifact, records)
     artifact["session"]["metadata"]["token_totals"] = totals
     artifact["session"]["metadata"]["reasoning_parts"] = reasoning_parts
 
@@ -1138,7 +1202,7 @@ def extract_opencode(args, input_path: Optional[Path]):
             session_id = find_latest_opencode_session(connection, args.project)
             if not session_id:
                 raise ValueError("No opencode session found for the requested project.")
-        return parse_opencode_session(connection, session_id, db_path), db_path
+        return parse_opencode_session(connection, session_id, db_path, args.project), db_path
     finally:
         connection.close()
 
@@ -1149,7 +1213,13 @@ def assess_coverage(artifact, records):
     compactions = []
     for index, record in enumerate(records):
         payload = record.get("payload") or {}
-        if artifact["runtime"] == "codex":
+        if artifact["runtime"] == "opencode":
+            if record["type"] == "tool":
+                raw_calls.append((index, record["call_id"]))
+                if record["status"] in {"completed", "error"}:
+                    raw_results.append((index, record["call_id"]))
+            blocks = []
+        elif artifact["runtime"] == "codex":
             if record.get("type") == "response_item":
                 kind = payload.get("type")
                 if kind in {"function_call", "custom_tool_call"}:
@@ -1280,8 +1350,8 @@ def skills_loaded(tool_name, tool_input):
     """Skills invoked or read from their SKILL.md; a path merely mentioned in other tool input does not count."""
     if isinstance(tool_input, dict) and tool_name == "Skill":
         return {str(tool_input["skill"])} if tool_input.get("skill") else set()
-    if isinstance(tool_input, dict) and tool_name == "Read":
-        return set(SKILL_FILE.findall(str(tool_input.get("file_path") or "")))
+    if isinstance(tool_input, dict) and tool_name in ("Read", "read"):
+        return set(SKILL_FILE.findall(str(tool_input.get("file_path") or tool_input.get("path") or "")))
     if isinstance(tool_input, dict):
         command = tool_input.get("cmd") or tool_input.get("command")
         commands = [" ".join(map(str, command)) if isinstance(command, list) else str(command or "")]
@@ -1300,11 +1370,12 @@ def skills_loaded(tool_name, tool_input):
     return found
 
 
-def triage_signals(runtime, records, transcript_path):
+def triage_signals(runtime, records, transcript_path, artifact=None):
     """Cheap observable signals for ranking; leads for a deep dive, not findings."""
-    parse = parse_claude_transcript if runtime == "claude" else parse_codex_transcript
-    artifact = parse(records, transcript_path)
-    assess_coverage(artifact, records)
+    if artifact is None:
+        parse = parse_claude_transcript if runtime == "claude" else parse_codex_transcript
+        artifact = parse(records, transcript_path)
+        assess_coverage(artifact, records)
     trace = artifact["session_trace"]
     # Claude records injected text, such as a loaded skill's body, as user messages flagged isMeta.
     meta = {index for index, record in enumerate(records) if isinstance(record, dict) and record.get("isMeta")}
@@ -1413,11 +1484,17 @@ def audit_inventory(projects, since, until, top=5, exclude=()):
                 continue
             path = Path(entry["transcript_path"])
             try:
-                # mtime is never older than the last write, so it can only rule sessions out.
-                if datetime.fromtimestamp(path.stat().st_mtime, timezone.utc) < since:
-                    report["outside_window"] += 1
-                    continue
-                records = read_jsonl(path)
+                artifact = None
+                if entry["runtime"] == "opencode":
+                    # SQLite WAL writes can leave the database mtime unchanged.
+                    with closing(opencode_connect(path)) as connection:
+                        artifact = parse_opencode_session(connection, entry["session_id"], path, project)
+                    records = [{"timestamp": artifact["session"][key]} for key in ("started_at", "ended_at")]
+                else:
+                    if datetime.fromtimestamp(path.stat().st_mtime, timezone.utc) < since:
+                        report["outside_window"] += 1
+                        continue
+                    records = read_jsonl(path)
                 start, end = record_window(records)
                 if start is None:
                     report["issues"].append({"path": str(path), "reason": "transcript_timestamps_missing"})
@@ -1429,8 +1506,8 @@ def audit_inventory(projects, since, until, top=5, exclude=()):
                 if entry.get("subagent"):
                     report["subagents"].append(entry)
                     continue
-                entry["triage"] = triage_signals(entry["runtime"], records, path)
-            except (OSError, ValueError, AttributeError, TypeError, KeyError) as exc:
+                entry["triage"] = triage_signals(entry["runtime"], records, path, artifact)
+            except (OSError, ValueError, AttributeError, TypeError, KeyError, sqlite3.Error) as exc:
                 report["issues"].append({"path": str(path), "reason": type(exc).__name__})
                 continue
             report["sessions"].append(entry)
@@ -1531,6 +1608,7 @@ def main():
         paseo_source = selected["paseo"]
         input_path = Path(selected["transcript_path"])
         runtime = selected["runtime"]
+        args.session_id = selected["session_id"]
     if runtime is None and args.session_id:
         runtime = "opencode"
 
