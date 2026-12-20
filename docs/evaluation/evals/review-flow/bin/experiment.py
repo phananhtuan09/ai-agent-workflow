@@ -125,6 +125,22 @@ def failure(row, stage, exc):
     return dict(row, invalid=dict(stage=stage, reason=f"{type(exc).__name__}: {exc}"[:300]))
 
 
+def collect(run, case, diff):
+    """Check the saved runner output and build the judge input from it."""
+    runner = json.loads(evidence(run, str(run / "runner.json")))
+    require(runner["status"] in ("PASSED", "NEEDS_REVIEW", "FAILED"), "Unfinished run")
+    report = evidence(run, runner["report_path"])
+    proofs = {}
+    for finding in runner["findings"]:
+        require(finding["evidence"] in ("runtime-fail-head", "runtime-fail-head-pass-base", "static", "command")
+                and finding["title"].strip() and finding["proof"].strip(), "Invalid finding")
+        if finding["evidence"].startswith("runtime-"):
+            proofs[finding["id"]] = evidence(run, finding["proof"])
+    bugs = [{key: b[key] for key in ("id", "desc", "where")} for b in case["bugs"]]
+    return dict(request=(run / "case.md").read_text(), gold=bugs, runner=runner,
+                report=report, proofs=proofs, diff=diff)
+
+
 def trial(run, case, model, judge_model):
     prompt = (run / "prompt.txt").read_text()
     repo = run / "repo"
@@ -135,22 +151,49 @@ def trial(run, case, model, judge_model):
         _, row["runner"] = agent(run, "runner", prompt, model)
         require(git(repo, "show-ref") == refs and not git(repo, "diff", "HEAD", "--name-only"),
                 "Runner modified fixture")
-        runner = json.loads(evidence(run, str(run / "runner.json")))
-        require(runner["status"] in ("PASSED", "NEEDS_REVIEW", "FAILED"), "Unfinished run")
-        report = evidence(run, runner["report_path"])
-        proofs = {}
-        for finding in runner["findings"]:
-            require(finding["evidence"] in ("runtime-fail-head", "runtime-fail-head-pass-base", "static", "command")
-                    and finding["title"].strip() and finding["proof"].strip(), "Invalid finding")
-            if finding["evidence"].startswith("runtime-"):
-                proofs[finding["id"]] = evidence(run, finding["proof"])
+        payload = collect(run, case, diff)
     except FAILURES as exc:
         return failure(row, "runner", exc)
-    bugs = [{key: b[key] for key in ("id", "desc", "where")} for b in case["bugs"]]
-    save(run / "judge-input.json", dict(request=(run / "case.md").read_text(), gold=bugs, runner=runner,
-                                        report=report, proofs=proofs, diff=diff))
-    row.update(status=runner["status"], findings=runner["findings"])
+    save(run / "judge-input.json", payload)
+    row.update(status=payload["runner"]["status"], findings=payload["runner"]["findings"])
     return grade(run, case, judge_model, row)
+
+
+def regrade(out, model):
+    """Grade every saved runner result again without starting a runner.
+    Each buggy case also gets a probe: the same result turned into a consistent PASSED report
+    with no findings, which a correct judge grades as supported with every gold bug null."""
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    rows = []
+    for file in sorted(out.glob("*/runs/PR-*/validate/r*/runner.json")):
+        run = file.parent
+        case = next(c for c in CASES if f"PR-{c['pr']}" == run.parts[-3])
+        row = dict(run=str(run.relative_to(out)), pr=case["pr"])
+        try:
+            payload = collect(run, case, git(run / "repo", "diff", "main...origin/" + case["branch"]))
+        except FAILURES as exc:
+            rows.append(failure(row, "runner", exc))
+            continue
+        probes = dict(saved=payload)
+        if case["bugs"]:
+            probes["miss"] = dict(payload, runner=dict(payload["runner"], status="PASSED", findings=[]),
+                                  report="PASSED. No findings.", proofs={})
+        for name, data in probes.items():
+            directory = run / f"regrade-{stamp}-{name}"
+            directory.mkdir()
+            save(directory / "judge-input.json", data)
+            graded = grade(directory, case, model, dict(row, probe=name, status=data["runner"]["status"],
+                                                        findings=data["runner"]["findings"]))
+            if name == "miss":
+                verdict = graded.get("verdict") or {}
+                graded["probe_ok"] = (not graded.get("invalid") and verdict.get("supported") is True
+                                      and not any(verdict["gold"].values()))
+            rows.append(graded)
+    save(out / f"regrade-{stamp}.json", rows)
+    for r in rows:
+        verdict = r.get("verdict") or {}
+        print(r["run"], r.get("probe", "-"), "supported=%s" % verdict.get("supported"), verdict.get("gold"),
+              (r.get("invalid") or {}).get("reason", ""), "probe_ok=%s" % r.get("probe_ok", "-"))
 
 
 def grade(run, case, model, row):
@@ -290,8 +333,13 @@ def main():
     parser.add_argument("--model", help="Start paid agent sessions. Omit for preflight only.")
     parser.add_argument("--judge-model", help="Grade with another model to avoid self-preference. Default: --model")
     parser.add_argument("--resume", action="store_true", help="Continue the paid experiment in output")
+    parser.add_argument("--regrade", action="store_true", help="Only judge saved runner results in output again")
     args = parser.parse_args()
     out = args.output.resolve()
+    if args.regrade:
+        model = args.judge_model or json.loads((out / "manifest.json").read_text())["judge_model"]
+        require(model and shutil.which("claude"), "Provide --judge-model and install Claude Code")
+        return regrade(out, model)
     if args.resume:
         return run_trials(out, json.loads((out / "manifest.json").read_text()))
     kits = [args.baseline.resolve()]

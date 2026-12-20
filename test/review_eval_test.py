@@ -70,6 +70,26 @@ class Evaluation(unittest.TestCase):
         with self.assertRaises(ValueError):
             ev.validate(case, miss)
 
+    def test_regrade_saved_runs_and_miss_probe(self):
+        case = next(c for c in ev.CASES if c["pr"] == 102)
+        item = row(case, "B", 1)
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp)
+            run = out / "bench/runs/PR-102/validate/r1"
+            (run / "repo").mkdir(parents=True)
+            (run / "case.md").write_text("case")
+            (run / "repo/report.md").write_text("report")
+            ev.save(run / "runner.json", dict(status=item["status"], findings=item["findings"], report_path="report.md"))
+            miss = dict(supported=True, reason="miss", classes={}, gold=dict.fromkeys(item["verdict"]["gold"]))
+            answers = [(json.dumps(item["verdict"]), item["judge"]), (json.dumps(miss), item["judge"])]
+            with patch.object(ev, "git", return_value="diff"), patch.object(ev, "agent", side_effect=answers) as agent:
+                ev.regrade(out, "judge")
+            saved, probe = json.loads(next(out.glob("regrade-*.json")).read_text())
+            self.assertNotIn("invalid", saved)
+            self.assertTrue(probe["probe_ok"])
+            self.assertIn("PASSED. No findings.", agent.call_args_list[1].args[2])
+            self.assertTrue(json.loads((run / "runner.json").read_text())["findings"])
+
     def test_target_regression_and_false_block(self):
         for bug in ("B3-2", "B3-1"):
             self.setUp()

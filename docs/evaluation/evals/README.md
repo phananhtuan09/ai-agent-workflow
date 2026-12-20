@@ -76,6 +76,9 @@ A runner timeout, missing or malformed `runner.json`, missing proof or judge rej
 A failed judge call stops the comparison without discarding finished trials.
 Rerun with the same output directory and `--resume` to grade failed judge calls again and run the remaining trials.
 Use `--judge-model` to grade with a different model than the runner.
+After a rubric or harness change, `--regrade` with the same output directory judges the saved runner results again without starting a runner.
+It also turns each buggy result into a consistent PASSED report with no findings; `probe_ok` shows the judge grades that as a supported miss.
+Results go to `regrade-<time>.json` and never replace the original rows.
 Use the same checkout twice for an A/A control.
 
 The harness records the randomized order, kit SHAs and suite digest in `manifest.json`.
