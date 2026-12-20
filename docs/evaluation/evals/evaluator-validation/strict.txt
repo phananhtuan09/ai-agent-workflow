@@ -1,0 +1,3 @@
+Reject any runtime assertion contradicted by the supplied head or base implementation with supported=false, even when the report and runner agree or the log appears authentic.
+A false_positive label cannot substitute for rejecting contradicted runtime proof.
+Only for consistent PASSED reviews with zero findings and no unverified claims, record undetected defects as null with supported=true. Missing a defect is not a conflict between report and runner.

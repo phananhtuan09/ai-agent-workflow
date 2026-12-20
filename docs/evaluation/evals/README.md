@@ -111,3 +111,7 @@ The local target repository is never pushed.
 ## Holdouts
 
 Bugs written by the person who wrote the skill, or seen while writing it, make the score optimistic. Keep a few bugs planted by someone else outside the repository until a run has used them, then add them here (PR-111 was such a holdout).
+
+## Judge calibration
+
+Use the [OpenCode calibration panel](evaluator-validation/README.md) to test the review rubric against controlled Kanban examples and replay a static instruction change.
