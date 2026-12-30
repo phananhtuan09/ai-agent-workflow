@@ -55,7 +55,6 @@ Optional capability-owned locations exist only when their capability is installe
 | Location | Contents |
 | --- | --- |
 | `docs/proposals/` | Proposal drafts and human approval records; never replace accepted product or decision authority |
-| `docs/testing/` | Runtime E2E plans, execution evidence, cleanup state, and human sign-off |
 | `docs/evaluation/` | Workflow evaluation standards, observations, session traces, and reports |
 | `docs/learning/` | Learning constitution, standard, project context, schedule, cases, and sessions |
 | `docs/PRODUCT.md` | Design capability's derived one-page product brief |

@@ -70,7 +70,7 @@ Collect what an area needs in few, batched reads, and do not reread what you alr
 - Look outside the diff: users of each changed function, route, schema or key; and the places that list siblings of anything new.
 - When the change fixes a bug, look for the same cause elsewhere in the area.
 
-**Sequence pass.** When the change is large and its screens, jobs or endpoints hold state across requests, start exactly one fresh read-only subagent before your own hunt and let it run beside you. Without subagents, do this pass yourself after the hunt.
+**Sequence pass.** When the change is large (as a guide, about 20 files or 1,000 changed lines of code, leaving out generated files, lockfiles and documentation) and its screens, jobs or endpoints hold state across requests, start exactly one fresh read-only subagent before your own hunt and let it run beside you. Without subagents, do this pass yourself after the hunt.
 Give it the two commits, the one to three files that handle the most state, the intended behavior, and the **Sequences and state** part of `references/risk-patterns.md`; never the author's claims. Its only job:
 
 - List every request, job, timer and event handler in those files, unchanged ones included.
@@ -148,7 +148,7 @@ One verdict, the first that applies:
 - {files, images or sources not read that affect the verdict}
 ```
 
-Translate the labels when the human's language is not Vietnamese.
+When the human's language is not Vietnamese, translate every label: verdicts, headings, severities, evidence ratings, case priorities and `có từ trước`.
 Omit empty sections, except write "Không thấy lỗi trong phạm vi đã xem" under `Lỗi hiện có`.
 Describe effects in the product's terms, not in internal codes. Group the evidence table by flow and keep it short.
 When cases are proposed, end by asking which ones to run, and stop there.
