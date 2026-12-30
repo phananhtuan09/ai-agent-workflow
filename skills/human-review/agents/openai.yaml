@@ -1,0 +1,7 @@
+interface:
+  display_name: "Human Review"
+  short_description: "Prepare a one-page brief so a person can approve a large agent-written PR"
+  default_prompt: "Use $human-review to prepare this pull request for my approval."
+
+policy:
+  allow_implicit_invocation: false

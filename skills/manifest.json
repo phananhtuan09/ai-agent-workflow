@@ -27,6 +27,15 @@
     "senior-review": [
       "senior-code-review"
     ],
+    "pr-writing": [
+      "write-pr"
+    ],
+    "questionnaire": [
+      "to-questionnaire"
+    ],
+    "pr-approval": [
+      "human-review"
+    ],
     "evaluation": [
       "workflow-evaluation",
       "record-workflow-friction"

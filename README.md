@@ -102,6 +102,9 @@ Add one with `--skill <name>` or a group with `--bundle <name>`.
 | `security-performance-check` | Manually invoked, report-only security and performance check on a PR, branch, diff, or area (`references/security-signals.md` and `references/performance-signals.md` are project-customizable). |
 | `address-review-feedback` | Manually invoked, experimental. Handles review feedback on a PR from a bot (`@claude-ci`) or a person: verifies each comment as a hypothesis, fixes what is valid, answers what is wrong with a reason, asks about nits, then iterates to green CI (3 rounds max, asks before every push). |
 | `senior-code-review` | Manually invoked, report-only deep review of your own code: approach, hard-to-reverse decisions, correctness, design, operability, and principles to study (`references/review-catalog.md` is project-customizable). |
+| `write-pr` | Manually invoked, experimental. Writes PR titles, descriptions, and short change comments for a developer or a customer, checks each claim against the diff, and publishes only after approval (`references/project-profile.md` is project-customizable). |
+| `to-questionnaire` | Manually invoked, experimental. Turns open points only someone else can answer into a short questionnaire with options and a suggestion (`references/project-profile.md` is project-customizable). |
+| `human-review` | Manually invoked, experimental. Builds a local HTML page that lets a person approve a large agent-written PR without reading every file: one question per screen, behavior before and after, and all code folded away but accounted for. |
 | `workflow-evaluation`, `record-workflow-friction` | Evaluate AI workflows and record execution friction. |
 | `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review` | Run two-to-three-day learning mini-projects. |
 
@@ -113,6 +116,9 @@ Add one with `--skill <name>` or a group with `--bundle <name>`.
 | `security-performance` | `security-performance-check` |
 | `review-feedback` | `address-review-feedback` |
 | `senior-review` | `senior-code-review` |
+| `pr-writing` | `write-pr` |
+| `questionnaire` | `to-questionnaire` |
+| `pr-approval` | `human-review` |
 | `evaluation` | `workflow-evaluation`, `record-workflow-friction` |
 | `learning` | `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review` |
 
@@ -136,6 +142,9 @@ It never modifies the reviewed code and never posts to the PR.
 | Deep senior-level review of your own code to learn from | `/senior-code-review` |
 | Only lint, type check, or build | `/quality-code-check` |
 | Handle the review comments on your PR | `/address-review-feedback` |
+| Write a PR description or explain a change in a comment | `/write-pr` |
+| Approve a large agent-written PR without reading every file | `/human-review` |
+| Ask a customer or another team about open points | `/to-questionnaire` |
 
 `review-pr` replaced `validate-change` and `runtime-e2e-test`; see the [decision record](docs/DECISIONS.md#review-pr-as-the-single-pr-command).
 `update --apply` removes their unmodified files from a project and keeps edited ones. Copy an edited `runtime-e2e-test/references/project-runtime.md` to `security-performance-check/references/` if you use that skill.
@@ -158,6 +167,19 @@ It reviews in a fixed order (context, approach, hard-to-reverse decisions, corre
 Every `blocker` or `major` finding needs a concrete failure scenario or change cost, and opinions are labeled `preference`.
 It never modifies code, produces no merge status, and is independent of the learning workflow: it never reads `docs/learning/` and never feeds a learning assessment.
 It is experimental. Claude Code keeps it manual with `disable-model-invocation` and Codex with `allow_implicit_invocation: false`.
+
+### Human review
+
+The `pr-approval` bundle installs `human-review` alone. Type `/human-review [PR | branch | base..head]` when you have to approve a change that is too large to read.
+It opens a local HTML page with one screen per question: what changed, at most five decisions with the behavior before and after, then what to fix and what nobody checked. Pick an option or type your own answer, then paste the result back in chat.
+Before and after come from running the same input on both versions when possible; the page marks the ones that were not run. Every changed line is on the page, folded, and risky code nobody ran is shown open.
+It does not look for defects: run `/review-pr` first, or add `--review`. It never approves or merges, and its page text is Vietnamese. It is experimental, and not reading all the code always carries some risk of a missed defect.
+
+### PR writing and questionnaires
+
+`write-pr` and `to-questionnaire` each read `references/project-profile.md`, which holds the project's language, readers, format, and wording.
+After installation, run `/write-pr setup` or `/to-questionnaire setup` to fill it from the repository, or edit it by hand.
+When you correct a draft in a way that should last, the skill proposes the profile line to change and waits for your answer; an edited profile is kept on update.
 
 ### Design
 

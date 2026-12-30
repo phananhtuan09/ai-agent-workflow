@@ -56,6 +56,9 @@ Source of truth: `skills/manifest.json`. Each skill's instructions are in `skill
 - `security-performance-check`: manual, report-only security and performance probes (experimental).
 - `address-review-feedback`: manual, experimental. Verify each PR review comment, fix the valid ones, reply to the wrong ones, iterate to green CI.
 - `senior-code-review`: manual, report-only deep review of your own code (experimental).
+- `write-pr`: manual, experimental. Write PR descriptions and change comments for a developer or a customer; the project profile is customizable.
+- `to-questionnaire`: manual, experimental. Turn open points into a questionnaire for a customer, BA, or another team; the project profile is customizable.
+- `human-review`: manual, experimental. Build a local HTML page so a person can approve a large agent-written PR: one question per screen, behavior before and after, code folded away (needs Python 3; page text is Vietnamese).
 - `workflow-evaluation`, `record-workflow-friction`: evaluate AI workflows and record friction.
 - `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review`: learning mini-projects.
 
@@ -67,6 +70,9 @@ Source of truth: `skills/manifest.json`. Each skill's instructions are in `skill
 - `security-performance`: `security-performance-check`
 - `review-feedback`: `address-review-feedback`
 - `senior-review`: `senior-code-review`
+- `pr-writing`: `write-pr`
+- `questionnaire`: `to-questionnaire`
+- `pr-approval`: `human-review`
 - `evaluation`: `workflow-evaluation`, `record-workflow-friction`
 - `learning`: `learning-workflow`, `learning-case`, `learning-evidence`, `learning-review`
 

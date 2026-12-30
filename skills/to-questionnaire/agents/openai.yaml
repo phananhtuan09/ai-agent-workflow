@@ -1,0 +1,7 @@
+interface:
+  display_name: "To Questionnaire"
+  short_description: "Turn open points into a questionnaire for a customer or another team"
+  default_prompt: "Use $to-questionnaire to turn the open points here into a questionnaire."
+
+policy:
+  allow_implicit_invocation: false
