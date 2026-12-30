@@ -46,7 +46,7 @@ Source: Human request, 2026-12-30: agents now write every PR and a person cannot
 
 - Decision: `skills/human-review/` is an opt-in command in its own bundle, `pr-approval`. It builds one local HTML page: what changed, at most 5 decisions, then what to fix, what was not checked, and what the agent added on its own.
 - Decision: The page is organized by behavior before and after, not by diff. A result that was not produced by running both versions is marked as such.
-- Decision: The script refuses text over its length limits and any changed code that is not on the page. Risky code that nobody ran is shown open, as its own question.
+- Decision: The script refuses text over its length limits and any changed code that is not on the page. The agent shows risky code that nobody ran open, as its own question; the script cannot check that, nor whether a result marked as run was run.
 - Decision: It finds no defects, runs no test suites, and never approves or merges. It reuses a `review-pr` result when one exists and runs `review-pr` only with `--review`; without one the page says the change was not reviewed.
 - Decision: The page is plain: flat surfaces, no animation, system fonts. Decoration was tried and removed because it got in the way of reading.
 - Why: Attention drops as a PR grows (arXiv 2609.22610), and reviewers look only where an AI points (arXiv 2411.11401), so the page keeps the reading short and says what was left out.

@@ -172,7 +172,7 @@ It is experimental. Claude Code keeps it manual with `disable-model-invocation` 
 
 The `pr-approval` bundle installs `human-review` alone. Type `/human-review [PR | branch | base..head]` when you have to approve a change that is too large to read.
 It opens a local HTML page with one screen per question: what changed, at most five decisions with the behavior before and after, then what to fix and what nobody checked. Pick an option or type your own answer, then paste the result back in chat.
-Before and after come from running the same input on both versions when possible; the page marks the ones that were not run. Every changed line is on the page, folded, and risky code nobody ran is shown open.
+Before and after come from running the same input on both versions when possible; the page marks the ones that were not run. Every changed line is on the page, folded. The agent is told to show risky code that nobody ran open; that choice, and which results were run, are its own statement and not checked by the script.
 It does not look for defects: run `/review-pr` first, or add `--review`. It never approves or merges, and its page text is Vietnamese. It is experimental, and not reading all the code always carries some risk of a missed defect.
 
 ### PR writing and questionnaires

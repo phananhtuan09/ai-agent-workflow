@@ -18,6 +18,14 @@ MAX_CHANGES = 6
 MAX_DECISIONS = 5
 # Characters. The page only works when each screen can be read at a glance.
 LIMITS = {"title": 70, "question": 70, "what": 40, "value": 30, "option": 45, "fact": 80}
+REQUIRED = {
+    "plan": ("label", "title", "changes", "decisions", "fix", "unchecked", "added", "groups"),
+    "changes": ("what", "before", "after", "basis"),
+    "decisions": ("question", "context", "options"),
+    "groups": ("title", "why", "files"),
+    "cases": ("title", "rows"),
+    "review": ("source", "head"),
+}
 CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>'
 ARROW = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg>'
 NOT_RUN = '<small class="not-run">Đọc code, chưa chạy thử</small>'
@@ -114,6 +122,25 @@ def used_units(plan):
     return list(dict.fromkeys(i for item in plan["changes"] + plan["decisions"] for i in item.get("units", [])))
 
 
+def missing_fields(plan):
+    problems = []
+
+    def need(name, item, fields):
+        missing = [field for field in fields if field not in item]
+        if missing:
+            problems.append(f"{name} is missing: {', '.join(missing)}")
+
+    need("plan", plan, REQUIRED["plan"])
+    for name in ("changes", "decisions", "groups", "cases"):
+        for n, item in enumerate(plan.get(name, []), 1):
+            # A decision shows a result only when it has one, and then needs all of it.
+            pair = ("before", "after", "basis") if name == "decisions" and {"before", "after"} & item.keys() else ()
+            need(f"{name} item {n}", item, REQUIRED[name] + pair)
+    if plan.get("review"):
+        need("review", plan["review"], REQUIRED["review"])
+    return problems
+
+
 def check_plan(plan, units, files):
     problems = []
 
@@ -129,15 +156,20 @@ def check_plan(plan, units, files):
             problems.append(f"more than {most} {name}")
     if not plan["changes"]:
         problems.append("no changes listed")
-    for item in plan["changes"] + plan["decisions"]:
-        name = item.get("what") or item.get("question", "")
-        short("what" if "what" in item else "question", name)
-        if "before" in item or "what" in item:
-            short("value", item["before"])
-            short("value", item["after"])
-            if item.get("basis") not in ("ran", "read"):
-                problems.append(f'basis must be "ran" or "read": {name}')
+
+    def check_result(name, item):
+        short("value", item["before"])
+        short("value", item["after"])
+        if item["basis"] not in ("ran", "read"):
+            problems.append(f'basis must be "ran" or "read": {name}')
+
+    for change in plan["changes"]:
+        short("what", change["what"])
+        check_result(change["what"], change)
     for decision in plan["decisions"]:
+        short("question", decision["question"])
+        if "before" in decision:
+            check_result(decision["question"], decision)
         if len(decision["options"]) < 2:
             problems.append(f"fewer than two options: {decision['question']}")
         for option in decision["options"]:
@@ -186,9 +218,9 @@ def render_code(ids, units, files):
 
 
 def render_image(folder, name, alt):
-    path = folder / name
-    if path.suffix.lower() not in IMAGE_TYPES or not path.is_file():
-        sys.exit(f"Image is missing or not PNG, JPEG, or WebP: {path}")
+    path = (folder / name).resolve()
+    if folder.resolve() not in path.parents or path.suffix.lower() not in IMAGE_TYPES or not path.is_file():
+        sys.exit(f"Image must be a PNG, JPEG, or WebP inside the plan folder: {name}")
     data = base64.b64encode(path.read_bytes()).decode()
     return f'<img alt="{html.escape(alt)}" src="data:image/{IMAGE_TYPES[path.suffix.lower()]};base64,{data}">'
 
@@ -276,7 +308,7 @@ def build(args, repo, head, files, units):
     plan_path = Path(args.plan)
     plan_bytes = plan_path.read_bytes()
     plan = json.loads(plan_bytes)
-    problems = check_plan(plan, units, files)
+    problems = missing_fields(plan) or check_plan(plan, units, files)
     if problems:
         sys.exit("The plan cannot be used:\n" + "\n".join(problems))
     steps = [render_changes(plan, units, files)]

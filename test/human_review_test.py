@@ -16,6 +16,7 @@ class HumanReviewTest(unittest.TestCase):
         self.root = Path(temp.name)
         self.repo = self.root / "repo"
         self.out = self.root / "out.html"
+        self.plan_path = self.root / "plan.json"
         self.repo.mkdir()
         self.git("init", "-q")
         self.write("a.txt", "one\ntwo\nthree\n")
@@ -77,9 +78,8 @@ class HumanReviewTest(unittest.TestCase):
         return next(line.split()[0] for line in self.units if f" {path} " in line)
 
     def build(self):
-        plan = self.root / "plan.json"
-        plan.write_text(json.dumps(self.plan), encoding="utf-8")
-        return self.run_script("build", "--plan", plan, "--output", self.out)
+        self.plan_path.write_text(json.dumps(self.plan), encoding="utf-8")
+        return self.run_script("build", "--plan", self.plan_path, "--output", self.out)
 
     def page(self):
         result = self.build()
@@ -117,6 +117,22 @@ class HumanReviewTest(unittest.TestCase):
         self.plan["changes"][0]["basis"] = "guess"
         self.assert_refused("question is 71 characters, over 70")
         self.assert_refused('basis must be "ran" or "read": Empty')
+
+    def test_missing_fields_are_named(self):
+        del self.plan["added"], self.plan["decisions"][0]["context"], self.plan["changes"][0]["after"]
+        self.plan["review"] = {"source": "review-pr"}
+        self.assert_refused("plan is missing: added")
+        self.assert_refused("decisions item 1 is missing: context")
+        self.assert_refused("changes item 1 is missing: after")
+        self.assert_refused("review is missing: head")
+
+    def test_images_outside_the_plan_folder_are_refused(self):
+        folder = self.root / "plan"
+        folder.mkdir()
+        (self.root / "private.png").write_bytes(b"x")
+        self.plan["decisions"][0]["image"] = "../private.png"
+        self.plan_path = folder / "plan.json"
+        self.assert_refused("Image must be a PNG, JPEG, or WebP inside the plan folder")
 
     def test_too_many_decisions_are_refused(self):
         self.plan["decisions"] *= 6

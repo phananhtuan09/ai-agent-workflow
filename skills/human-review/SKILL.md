@@ -34,7 +34,7 @@ For each such behavior, get the result before and after by running the same inpu
 - Create a directory with `mktemp -d` outside the repository, add a detached `git worktree` there for each version, and write one small throwaway script or test that calls the changed code. Use the normal case, the edges of the new rule, and the mistakes a user is likely to make; a rule that is removed may have been catching those.
 - Use local or fake data only; never a shared database or an external service.
 - Copy the results as they came out. Mark them `"basis": "ran"`.
-- When a version cannot run cheaply, take the result from the code and mark it `"basis": "read"`. The page shows that it was not run. Never mark a guess as `ran`.
+- When a version cannot run cheaply, take the result from the code and mark it `"basis": "read"`. The page shows that it was not run. Never mark a guess as `ran`: the script cannot check it, so the human relies on your word.
 - Remove the worktrees you added when you are done.
 
 ## 3. Write the plan
@@ -72,10 +72,10 @@ Write `plan.json` in that directory. The page's labels are Vietnamese; write the
 - **title**: what the change does now, in one line.
 - **changes**, at most 6: what most users will notice, biggest first. `cases` holds the complete tables, one row per input: case, before, after, note.
 - **decisions**, at most 5, costliest to undo first. Only what the human alone can settle: the result differs from the request, a side effect nobody asked for, something asked for is missing, or a choice that is hard to reverse. The question must make sense without opening anything; `context` says what was chosen, the alternative, and the cost of changing later. No decisions is a valid answer; do not invent any.
-- **open_code**: for code about access, money, deleting data, or concurrency that nothing has run, add a decision that asks whether that code is right, and show it open. This is the one place where the human must read code.
+- **open_code**: for code about access, money, deleting data, or concurrency that nothing has run, add a decision that asks whether that code is right, and show it open. This is the one place where the human must read code, and the script cannot tell when you left it out.
 - **fix**, **unchecked**, **added**: defects to fix, what nobody verified, and what the agent did beyond the request. Be complete here: this is where the human learns what the page does not prove.
 - **groups**: every file with a unit not used above belongs to exactly one group, with a true reason why it can stay folded. Mention there when a part deserves a look.
-- Optional: `tones` colors before and after with `"yes"` or `"no"` for accepted and refused; `labels` replaces the words Trước and Sau; `image` is a real capture, relative to `plan.json`. Check images for personal data first.
+- Optional: `tones` colors before and after with `"yes"` or `"no"` for accepted and refused; `labels` replaces the words Trước and Sau; `image` is a real capture inside the folder of `plan.json`. Check images for personal data first.
 - Text fields are plain text; only `` `code` `` is formatted.
 
 ## 4. Build
