@@ -29,6 +29,8 @@ Every suite keeps clean and noise variants beside the buggy ones, so a change th
 
 ## Automated validate-change benchmark
 
+`validate-change` was removed on 2026-12-30, so this suite runs only against a kit checkout that still has it. Its fixtures and gold bugs stay usable for a `review-pr` runner, which does not exist yet.
+
 Run from the kit root on macOS or Linux with Bash, Git, Python 3.10+, Node 22, npm and Chromium system dependencies.
 Use trusted, clean kit checkouts and a fresh output directory outside both checkouts.
 Setup installs the fixture dependencies, Playwright 1.63.0 and its Chromium headless shell.

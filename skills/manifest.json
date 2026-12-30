@@ -18,9 +18,6 @@
     "proposal": [
       "propose"
     ],
-    "testing": [
-      "runtime-e2e-test"
-    ],
     "security-performance": [
       "security-performance-check"
     ],
@@ -29,14 +26,6 @@
     ],
     "senior-review": [
       "senior-code-review"
-    ],
-    "validate": [
-      "validate-change",
-      "quality-code-check",
-      "review-pr",
-      "runtime-e2e-test",
-      "security-performance-check",
-      "record-workflow-friction"
     ],
     "evaluation": [
       "workflow-evaluation",

@@ -13,7 +13,7 @@ Record `summary.performance_scope = {project_type, collectors}`; the checker enf
 
 | project_type | collectors allowed | what to measure |
 | --- | --- | --- |
-| `web-ui` | `playwright`, `http`, `build`, `lighthouse` | Browser flows through `runtime-e2e-test` (Playwright), plus build output for bundle size. |
+| `web-ui` | `playwright`, `http`, `build`, `lighthouse` | Browser flows through Playwright (the project's, or one installed in the evidence directory), plus build output for bundle size. |
 | `api-only` | `http` | Request count and response time with an HTTP client that records a HAR (real per-request `startedDateTime`, `log.creator.name` set to the tool). No browser metrics. |
 | `cli`, `mobile`, `library` | none | Nothing is measured. Write the limit under `limits` / `Giới hạn`; never report a number that was not collected. |
 
@@ -25,7 +25,7 @@ Use Lighthouse only when the project already has it; otherwise record that limit
 Columns:
 
 - `metric_class`: `exact` (one run per side, exact diff) or `noisy` (at least `min_runs_per_side` interleaved runs; default floor is 5).
-- `source`: comma-separated collectors that can measure the row: `playwright` (browser via runtime-e2e-test), `http` (HTTP client that writes a HAR), `build` (build output), `lighthouse` (only when the project already has it).
+- `source`: comma-separated collectors that can measure the row: `playwright` (browser), `http` (HTTP client that writes a HAR), `build` (build output), `lighthouse` (only when the project already has it).
 - `direction`: `lower_better` or `higher_better`.
 - `aggregation`: value compared after the runs (`median`, `count`, `max`, `min`, `sum`).
 - `threshold`: small parseable grammar, e.g. `median < base*1.10` or `count <= base`, with an optional absolute budget after `;` (e.g. `median < base*1.10; abs < 2500`).

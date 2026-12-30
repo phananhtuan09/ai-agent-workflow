@@ -1,6 +1,6 @@
 ---
 name: record-workflow-friction
-description: Record any observable problem, blocker, ambiguity, retry, rework, workaround, human correction, tool failure, runtime issue, task-context issue, workflow friction, bug that escaped a validate-change run, or bug that reached the default branch although a CI check could have caught it. Use only when the human explicitly asks to note, capture, or log the current execution difficulty, or reports that a bug got past a validate run or past CI, for later analysis, or when a human-installed schedule starts the nightly Paseo friction sweep. Do not assume the workflow caused the problem, and do not fix or replace the active task.
+description: Record any observable problem, blocker, ambiguity, retry, rework, workaround, human correction, tool failure, runtime issue, task-context issue, workflow friction, bug that a review-pr run missed, or bug that reached the default branch although a CI check could have caught it. Use only when the human explicitly asks to note, capture, or log the current execution difficulty, or reports that a bug got past a review or past CI, for later analysis, or when a human-installed schedule starts the nightly Paseo friction sweep. Do not assume the workflow caused the problem, and do not fix or replace the active task.
 ---
 
 # Record Workflow Friction
@@ -17,7 +17,7 @@ Record friction even when it is not clearly a workflow problem. The observation 
 - environment or external state
 - task ambiguity or missing context
 - human-agent coordination
-- a bug that a `validate-change` run passed
+- a bug that a `review-pr` run missed
 - a bug that reached the default branch although a CI check on its PR could have caught it
 - unknown cause
 
@@ -122,11 +122,11 @@ model: unknown
 session_reference: unknown
 task_class: unknown
 category: escaped-bug
-validate_run: .runtime-e2e/<slug>/validate/report.md
-validate_status: PASSED
+validate_run: unavailable
+validate_status: Có thể merge
 found_by: human
 escape_class: regression-miss
-update_target: runtime-e2e-test/references/project-runtime.md
+update_target: review-pr/references/risk-patterns.md
 upstream_candidate: no
 outcome_state: in-progress
 human_intervention: unknown
@@ -139,7 +139,7 @@ human_intervention: unknown
 
 ## Escape Analysis (Unverified)
 How to reproduce the bug, as steps a repro test can follow; the human or `workflow-evaluation`'s improvement loop turns it into a case in the skill's suite under `docs/evaluation/evals/` before any rule changes; this skill only records it.
-Which validate step should have caught it and why it did not (quote the report or evidence when possible).
+Which `review-pr` step should have caught it and why it did not (quote the report or evidence when possible).
 The proposed concrete addition (the row / item / rule text) for `update_target`.
 Do not edit that file from this skill.
 ```
@@ -175,8 +175,8 @@ Required only when `category` is `escaped-bug`:
 
 | Field | Values |
 | --- | --- |
-| `validate_run` | Path to the run's `report.md` / run dir, or `unavailable` |
-| `validate_status` | Status that run reported (`PASSED`, `NEEDS_REVIEW`, …), or `unknown` |
+| `validate_run` | Link or path to the review that missed it, or `unavailable` |
+| `validate_status` | Verdict that review gave (`Có thể merge`, `Nên test thêm trước khi merge`, …), or `unknown` |
 | `found_by` | `human` \| `production` \| `later-run` |
 | `escape_class` | One value from the escape-class table |
 | `update_target` | Installed project copy path named by that class, or `none` for `unknown` |
@@ -188,12 +188,12 @@ Required only when `category` is `escaped-bug`:
 
 | `escape_class` | Meaning | `update_target` (installed copy in the project) |
 | --- | --- | --- |
-| `regression-miss` | An affected or shared flow broke and was not run | `## Existing test suites` in `runtime-e2e-test/references/project-runtime.md`, or the impact set and registration points in `validate-change` step 3 |
-| `edge-case-miss` | Boundary, state, interruption or viewport case not covered | `runtime-e2e-test/references/blind-spots.md` |
+| `regression-miss` | An affected or shared flow broke and was not run | `review-pr/references/risk-patterns.md` |
+| `edge-case-miss` | Boundary, state, interruption or viewport case not covered | `review-pr/references/risk-patterns.md` |
 | `security-performance-miss` | Security or performance issue not flagged | `security-performance-check/references/security-signals.md` or `performance-signals.md` |
-| `evidence-gap` | A case passed on evidence that did not prove the behavior | Proving / verdict rules in `runtime-e2e-test` (`SKILL.md` Run and Path fidelity sections, `references/playwright-contract.md` Evidence in a test) |
+| `evidence-gap` | A case passed on evidence that did not prove the behavior | `review-pr/references/run-cases.md` |
 | `surface-miss` | Code-surface problem the scan missed | `quality-code-check/references/surface-rules.md`, as a regex row when mechanically detectable |
-| `intent-miss` | Intent was misread or a PR-description claim was accepted | `review-pr` / `validate-change` instructions; always `upstream_candidate: yes` |
+| `intent-miss` | Intent was misread or a PR-description claim was accepted | `review-pr` instructions; always `upstream_candidate: yes` |
 | `ci-miss` | A bug reached the default branch that a CI check on its PR could have caught (a type error, a failing test, a lint rule, a broken build) | The project's CI workflow file in `.github/workflows/`; the CI contract instead once the project has one |
 | `unknown` | Cause not determinable from the evidence | `none`; record only |
 

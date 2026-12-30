@@ -1,4 +1,4 @@
-"""Tests for runtime-e2e-test's two scripts: serve.py and run_tests.py."""
+"""Tests for security-performance-check's serve.py."""
 import importlib.util
 import io
 import json
@@ -13,9 +13,8 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills/runtime-e2e-test/scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills/security-performance-check/scripts"
 SERVE = SCRIPTS / "serve.py"
-RUN_TESTS = SCRIPTS / "run_tests.py"
 
 APP = textwrap.dedent("""\
     import http.server, os, pathlib, sys
@@ -214,85 +213,6 @@ class ServeTests(unittest.TestCase):
         result = self.serve("start", out, recipe=reference, ref=self.base)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.serve("stop", out, recipe=reference).returncode, 0)
-
-
-FAKE_PLAYWRIGHT = textwrap.dedent("""\
-    import json, os, sys, time
-    from pathlib import Path
-    mode = os.environ.get("FAKE_MODE", "pass")
-    Path(os.environ["FAKE_ARGS"]).write_text(json.dumps(sys.argv[1:]))
-    if mode == "silent":
-        import subprocess
-        subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])  # a grandchild the kill must reach
-        time.sleep(60)
-    if mode == "chatty":
-        while True:
-            print("tick", flush=True); time.sleep(0.2)
-    print("Running 2 tests", flush=True)
-    failed = mode == "fail"
-    def test(title, ok):
-        result = {"status": "passed" if ok else "failed"}
-        if not ok:
-            result["error"] = {"message": "Error: expect(locator).toHaveCount(3)\\nReceived: 0"}
-        return {"title": title, "tests": [{"status": "expected" if ok else "unexpected", "results": [result]}]}
-    report = {"stats": {"expected": 1 if failed else 2, "unexpected": 1 if failed else 0},
-              "suites": [{"title": "saved.spec.ts", "specs": [test("E2E-01 saves", True), test("E2E-02 restores", not failed)]}]}
-    Path(os.environ["PLAYWRIGHT_JSON_OUTPUT_NAME"]).write_text(json.dumps(report))
-    sys.exit(1 if failed else 0)
-""")
-
-
-class RunTestsTests(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.dir = Path(self.tmp.name)
-        (self.dir / "fake_pw.py").write_text(FAKE_PLAYWRIGHT)
-        self.out = self.dir / "out"
-
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def run_tests(self, mode, *extra, budget=60, idle=30):
-        env = {**os.environ, "FAKE_MODE": mode, "FAKE_ARGS": str(self.dir / "args.json")}
-        cmd = [sys.executable, str(RUN_TESTS), "--out", str(self.out), "--budget", str(budget), "--idle", str(idle),
-               "--base-url", "http://localhost:1", "--", sys.executable, str(self.dir / "fake_pw.py"), *extra]
-        result = subprocess.run(cmd, cwd=self.dir, env=env, capture_output=True, text=True, timeout=120)
-        summary = json.loads((self.out / "summary.json").read_text())
-        return result, summary
-
-    def test_a_passing_run_adds_reporters_and_traces_and_summarizes(self):
-        result, summary = self.run_tests("pass")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        args = json.loads((self.dir / "args.json").read_text())
-        self.assertIn("--reporter=list,json,html", args)
-        self.assertIn("--trace=retain-on-failure", args)
-        self.assertEqual(summary["stats"]["expected"], 2)
-        self.assertEqual(summary["failed"], [])
-        self.assertIsNone(summary["stopped"])
-        self.assertIn("Running 2 tests", (self.out / "stdout.log").read_text())
-
-    def test_a_failing_run_names_each_failed_test_with_its_first_error_line(self):
-        result, summary = self.run_tests("fail", "--reporter=line")
-        self.assertEqual(result.returncode, 1)
-        self.assertNotIn("--reporter=list,json,html", json.loads((self.dir / "args.json").read_text()))
-        self.assertEqual(summary["failed"], [{"title": "saved.spec.ts › E2E-02 restores", "status": "unexpected",
-                                              "error": "Error: expect(locator).toHaveCount(3)"}])
-
-    def test_a_silent_run_is_stopped_by_the_idle_watchdog_with_its_process_group(self):
-        began = time.monotonic()
-        result, summary = self.run_tests("silent", idle=2)
-        self.assertEqual(result.returncode, 3)
-        self.assertLess(time.monotonic() - began, 30)
-        self.assertIn("stuck", summary["stopped"])
-        self.assertIn("reportError", summary)
-        leftover = subprocess.run(["pgrep", "-f", "time.sleep\\(60\\)"], capture_output=True, text=True).stdout.strip()
-        self.assertEqual(leftover, "", "a grandchild survived the kill")
-
-    def test_a_run_past_its_budget_is_stopped_even_while_it_prints(self):
-        result, summary = self.run_tests("chatty", budget=2, idle=30)
-        self.assertEqual(result.returncode, 3)
-        self.assertIn("budget", summary["stopped"])
-        self.assertTrue(summary["lastOutput"])
 
 
 if __name__ == "__main__":

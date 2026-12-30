@@ -1,7 +1,7 @@
 ---
 name: security-performance-check
 description: Opt-in command, started only when the human invokes /security-performance-check, that runs a targeted security and/or performance check on a PR, branch, diff, or area. Report-only; never modifies application code. Default track is both.
-argument-hint: "[security | performance | both] [PR | branch | diff | area]"
+argument-hint: "setup | [security | performance | both] [PR | branch | diff | area]"
 disable-model-invocation: true
 disallowed-tools: Edit
 ---
@@ -9,7 +9,7 @@ disallowed-tools: Edit
 # Security Performance Check
 
 A standalone, report-only check for security and performance risks on a change.
-`validate-change` may recommend it under `Cần test riêng`; it never runs this skill itself, and this skill's result never changes a `validate-change` status.
+It is independent of `review-pr`: neither runs the other.
 
 ## Boundaries
 
@@ -24,7 +24,8 @@ A standalone, report-only check for security and performance risks on a change.
 
 ## Tracks
 
-Parse the first argument as the track: `security`, `performance`, or `both` (default `both`).
+With `setup` as the first argument, only do what `## Setup` describes.
+Otherwise parse the first argument as the track: `security`, `performance`, or `both` (default `both`).
 Resolve the change set as `review-pr` does (PR, refs, range, area, or working tree).
 
 | Track | Action |
@@ -35,7 +36,7 @@ Resolve the change set as `review-pr` does (PR, refs, range, area, or working tr
 
 ## Run directory
 
-Use `<evidence root>/<slug>/security-performance/`, under the evidence root that `runtime-e2e-test/references/project-runtime.md` declares (for example `.runtime-e2e/<slug>/security-performance/`).
+Use `<evidence root>/<slug>/security-performance/`, under the evidence root that `references/project-runtime.md` declares (for example `.runtime-e2e/<slug>/security-performance/`).
 
 | File | Holds |
 | --- | --- |
@@ -48,10 +49,23 @@ Read `references/evidence-contract.md` for the HAR body, redaction, coverage, pr
 
 ## Project runtime
 
-Read `runtime-e2e-test/references/project-runtime.md` for allowed hosts, role accounts, the access-denied fingerprint, the data reset command, and the probe budget.
-When its `Status` is not `READY`, report that and suggest `/runtime-e2e-test setup` instead of rediscovering how the app runs; when `Base instance` is `BLOCKED` or missing, base/head comparisons cannot run, so record it under `Giới hạn`.
-Serve base and head with that skill's `scripts/serve.py start --recipe <project-runtime.md> --ref <sha> --out <dir>` (each in its own worktree; `serve.py stop` with the same `--recipe` and `--out` removes it) when comparing introduced vs pre-existing probes and when measuring performance on base and head.
+Read `skills/security-performance-check/references/project-runtime.md` for allowed hosts, role accounts, the access-denied fingerprint, the data reset command, and the probe budget.
+When its `Status` is not `READY`, report that and suggest `/security-performance-check setup` instead of rediscovering how the app runs; when `Base instance` is `BLOCKED` or missing, base/head comparisons cannot run, so record it under `Giới hạn`.
+Serve base and head with `python3 skills/security-performance-check/scripts/serve.py start --recipe <project-runtime.md> --ref <sha> --out <dir>` (each in its own worktree; `serve.py stop` with the same `--recipe` and `--out` removes it) when comparing introduced vs pre-existing probes and when measuring performance on base and head.
 If those fields are missing, stop before probes and record the gap under `Giới hạn`.
+
+## Setup
+
+Prove once how the project runs, before the first check. Only local targets; never stop, swap or restart the human's running stack.
+
+1. Read the project's manifest, scripts, compose files, README and env-file names (never values) for how the app starts, what it needs, and its ready URL.
+2. Ask the human once which resources a worktree instance uses and record it as `resources`: `shared` (the local stack's ports and data; only while that stack is stopped) or `isolated` (fresh ports and its own data). Without an answer, stop and report the question.
+3. Write the recipe into `skills/security-performance-check/references/project-runtime.md`, section `## Runtime recipe`. Show its commands to the human before running them, and never write a destructive command into it.
+4. Prove the checkout with `scripts/serve.py start --recipe <project-runtime.md> --out <evidence>/setup/main`, run the `sample`, then `serve.py stop` with the same `--recipe` and `--out`. Prove another commit the same way with `--ref <sha>` and its own `--out`.
+5. On `BLOCKED`, read the log, change the recipe and try again, at most 3 attempts per target. Stop early when the fix is not yours (a secret, system tooling, the human's stack).
+6. Fill `Status`, `Base instance`, `Last verified` and `Setup evidence` from what ran, leave unproven fields as placeholders, and report what only the human can do, including the fields under "Security and performance probes".
+
+When a browser is needed and the project has no Playwright, install it in the evidence directory, never in the project's manifest.
 
 ## Signal files
 
@@ -114,12 +128,12 @@ First decide the project type and record `summary.performance_scope = {project_t
 
 | Project type | Collectors |
 | --- | --- |
-| web UI | Playwright through `runtime-e2e-test` (request count, payload bytes, response time, long tasks, Core Web Vitals via `PerformanceObserver` / trace), build output for bundle size, Lighthouse only when the project already has it. |
+| web UI | The project's Playwright, or one installed in the evidence directory (request count, payload bytes, response time, long tasks, Core Web Vitals via `PerformanceObserver` / trace), build output for bundle size, Lighthouse only when the project already has it. |
 | API only | An HTTP client that records a HAR with real request start times: request count and response time per changed endpoint. |
 | CLI, mobile, library | None. Record under `Giới hạn` that performance was not measured; never report a number that was not collected. |
 Do not add Mann-Whitney, KS, or Cliff's delta gates in this revision.
 
-1. **Build base and head** with `runtime-e2e-test/scripts/serve.py start --ref <sha>`, one instance per commit.
+1. **Build base and head** with `scripts/serve.py start --ref <sha>`, one instance per commit.
    Record a conditions header in `conditions{}`: URL/state, viewport, CPU/network throttling, cache, auth state, and tool versions (Playwright, Node, bundler).
    Load matching rows from `performance-signals.md` into `signals_loaded[]`.
 
