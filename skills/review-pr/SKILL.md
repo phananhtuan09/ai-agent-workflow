@@ -82,13 +82,16 @@ Wait for it, then judge its candidates like your own.
 **Judge.** Try to disprove each candidate by reading the code that could prevent it. When it stays plausible and the outcome matters, run the cheapest proof available: a temporary unit or component test, a script, or an existing test with altered input.
 Run it instead of leaving it as a note. When no proof can run here, a complete chain in the code is enough, and the report says so.
 
-Report a defect only when you can state the trigger, the wrong outcome, the location, and how you know. Severity follows the outcome:
+Report a defect only when you can state the trigger, the wrong outcome, the location, and how you know. Severity follows the outcome, never how sure you are:
 
-- **Must fix**: lost, wrong or exposed data, wrong access, a broken main flow, a contradiction with the request; or input, a choice or a saved state that is dropped, reverted or reported wrongly without the user being told. A rare sequence or a workaround the user would not know to use does not lower it.
-- **Should fix**: a real defect whose effect is visible at once and easy to recover from. It does not block merging.
+- **High** (`🔴 Cao`): lost, wrong or exposed data, wrong access, a broken main flow, a contradiction with the request; or input, a choice or a saved state that is dropped, reverted or reported wrongly without the user being told. A rare sequence or a workaround the user would not know to use does not lower it. It blocks merging.
+- **Medium** (`🟡 Trung bình`): a real defect whose effect is visible at once and easy to recover from.
+- **Low** (`⚪ Thấp`): a real defect with a small effect.
+
+Certainty is separate: `Đã tái hiện` when you ran something that showed the wrong outcome, otherwise `Đọc code`.
 
 Leave out style, optional refactors, general advice and missing tests by themselves.
-A defect that was already there counts when it sits in a flow the change touches; mark it `có từ trước`. It blocks merging only when the change exposes or worsens it. Skip other old problems.
+A defect that was already there counts when it sits in a flow the change touches; mark it `có từ trước`. It is High only when the change exposes or worsens it. Skip other old problems.
 A plausible suspicion you could not settle becomes a proposed case, never a defect.
 
 ## 5. Propose cases
@@ -110,9 +113,9 @@ What only a real external service, a device or a person can show is listed separ
 One verdict, the first that applies:
 
 - `Không thể đánh giá`: the change set could not be read.
-- `Cần sửa trước khi merge`: a must-fix defect exists.
+- `Cần sửa trước khi merge`: a High defect exists.
 - `Cần bạn quyết`: an open question changes what is correct.
-- `Nên test thêm trước khi merge`: no must-fix defect, but a before-merging case is open.
+- `Nên test thêm trước khi merge`: no High defect, but a before-merging case is open.
 - `Có thể merge`: none of these. It covers the reviewed scope only.
 
 ```markdown
@@ -121,11 +124,21 @@ One verdict, the first that applies:
 **Kết luận: {verdict}.** {why, in one or two sentences a non-developer understands}
 
 ## Lỗi hiện có
-1. **{what goes wrong for the user}** ({Cần sửa | Nên sửa}) `path:line`
-   - Khi nào: {steps}
-   - Hậu quả: {wrong outcome}
-   - Căn cứ: {đã tái hiện bằng … | đọc code: …}
-   - Hướng sửa: {condition to satisfy}
+| # | Mức | Lỗi | Độ chắc chắn |
+| --- | --- | --- | --- |
+| 1 | {🔴 Cao | 🟡 Trung bình | ⚪ Thấp} | {what goes wrong for the user} | {Đã tái hiện | Đọc code} |
+
+### Lỗi 1: {what goes wrong for the user}
+{Two or three plain sentences: what the user does, what they see, what is really stored or happens.}
+
+**Để kiểm chứng**
+- Vị trí: `path:line`, {every place in the chain}
+- Các bước: {starting state} → {action} → {action}
+- Mong đợi / thực tế: {expected, and where that expectation comes from} / {actual}
+- Căn cứ: {the code chain, or the command run and its output}
+- Lỗi này sai nếu: {the specific fact that would disprove it, and where to look for it}
+
+**Hướng sửa:** {condition to satisfy}
 
 ## Cần bạn quyết
 - {question, options and their effect}
@@ -136,7 +149,11 @@ One verdict, the first that applies:
 | {behavior} | {what, commit, environment} | {Dùng được | Đã cũ: … | Chưa đủ: … | Không cần} |
 
 ## Case nên chạy thêm
-1. **{case}** ({Trước khi merge | Có thể để sau}): {steps} → {expected}. Vì sao: {gap}. Chạy bằng: {how}.
+### Case 1: {case} ({Trước khi merge | Có thể để sau})
+- Các bước: {steps}
+- Mong đợi: {expected}
+- Vì sao cần: {gap in the existing evidence}
+- Chạy bằng: {how}
 
 ## Cần người hoặc môi trường thật kiểm tra
 - {what, where}
@@ -148,9 +165,18 @@ One verdict, the first that applies:
 - {files, images or sources not read that affect the verdict}
 ```
 
-When the human's language is not Vietnamese, translate every label: verdicts, headings, severities, evidence ratings, case priorities and `có từ trước`.
+When the human's language is not Vietnamese, translate every label: verdicts, headings, severities, certainty, evidence ratings, case priorities and `có từ trước`.
 Omit empty sections, except write "Không thấy lỗi trong phạm vi đã xem" under `Lỗi hiện có`.
-Describe effects in the product's terms, not in internal codes. Group the evidence table by flow and keep it short.
+The report has two readers. A person reads the verdict, the table and the first paragraph of each defect, so keep code names out of those. Another agent checks `Để kiểm chứng` without seeing your reasoning, so make each line complete on its own and separate what you ran from what you inferred.
+Order defects by severity, and size each one by it:
+
+- High: every line of the template.
+- Medium: the paragraph, then only three lines under `Để kiểm chứng`: `Vị trí và căn cứ`, `Các bước` ending in expected / actual, and `Lỗi này sai nếu`; then `Hướng sửa`.
+- Low: one table row with its `path:line`, no section.
+
+Never leave out the basis (`Căn cứ`) of a High or Medium defect: without it nobody can check the claim.
+
+Numbers are names: keep them when the PR is reviewed again, give new defects the next free number, and mark fixed ones as fixed. Group the evidence table by flow and keep it short.
 When cases are proposed, end by asking which ones to run, and stop there.
 
 ## 7. Run the chosen cases

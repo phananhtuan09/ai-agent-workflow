@@ -34,6 +34,7 @@ Source: Human request, 2026-12-29: only `review-pr` is needed, `validate-change`
 - Decision: Missing evidence is unknown, not a defect. Evidence the author reports is accepted as reported when it is specific and later commits do not touch the behavior.
 - Decision: The agent infers how a project writes its PRs; the skill holds no project-specific headings or keywords.
 - Decision: On a large change it uses exactly one subagent, limited to sequence and state defects. It does not split areas across subagents and does not call other review skills: both cost more without finding enough more.
+- Decision: The report is one document for two readers. Defects are numbered and rated High, Medium or Low, with certainty stated apart; only High blocks merging. Each High or Medium defect carries a part another agent can check, including what would disprove it. There is no separate machine-readable copy.
 - Decision: `validate-change`, `runtime-e2e-test`, and the `validate` and `testing` bundles are removed.
 - Why: Real sessions showed the human calling several skills and reconciling their output, while existing evidence was ignored. Results: `docs/evaluation/benchmark/review-pr.md`.
 - Constraints: Keep it lean. Change its rules only when the same kind of miss appears at least twice, and measure on PRs not used to write the rule.

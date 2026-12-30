@@ -2573,6 +2573,8 @@ test("review-pr judges existing evidence, stays read-only, and ships its referen
     assert.ok(skill.includes(`\`${verdict}\``), verdict));
   ["## Lỗi hiện có", "## Evidence đã có", "## Case nên chạy thêm", "## Không khớp với mô tả PR"].forEach((heading) =>
     assert.ok(skill.includes(heading), heading));
+  ["🔴 Cao", "🟡 Trung bình", "⚪ Thấp", "**Để kiểm chứng**", "- Căn cứ:", "- Lỗi này sai nếu:", "Đã tái hiện", "Đọc code"].forEach((label) =>
+    assert.ok(skill.includes(label), label));
   assert.ok(skill.includes("Missing evidence is not a defect."));
   assert.ok(skill.includes("Do not modify the reviewed code"));
   assert.ok(skill.includes("do not post, approve or push"));
