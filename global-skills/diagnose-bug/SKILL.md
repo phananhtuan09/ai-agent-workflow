@@ -1,6 +1,6 @@
 ---
 name: diagnose-bug
-description: Opt-in command, started only when the human invokes /diagnose-bug, to find the root cause of a bug before fixing it (something broken, failing, flaky, slow, or wrong). Builds a failing repro first, forms ranked falsifiable hypotheses, proves the cause with evidence, then fixes with a regression test. Not for reviewing a change (review-pr) or planning test cases (runtime-e2e-test).
+description: Opt-in command, started only when the human invokes /diagnose-bug, to find the root cause of a bug before fixing it (something broken, failing, flaky, slow, or wrong). Builds a failing repro first, forms ranked falsifiable hypotheses, proves the cause with evidence, then fixes with a regression test. Not for reviewing a change (review-pr).
 argument-hint: "[bug report | failing test | URL]"
 disable-model-invocation: true
 ---
@@ -26,7 +26,7 @@ Spend most of your effort here, and build the loop from the first option that fi
 
 1. A failing test at the lowest seam that reaches the bug (unit, integration, API).
 2. A `curl` or script against the running app.
-3. A Playwright script that drives the UI and asserts the exact symptom. When `runtime-e2e-test` is installed, reuse its `scripts/serve.py` to serve the app and `references/playwright-contract.md` for the config; otherwise use the project's own Playwright setup.
+3. A Playwright script that drives the UI and asserts the exact symptom. Use the project's own Playwright setup.
 4. A captured request, log, or data file replayed through the code path, or a bisect (`git bisect run <command>`) when it worked before.
 5. A human-driven script only as a last resort.
 

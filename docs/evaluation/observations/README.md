@@ -15,15 +15,15 @@ Either way, `workflow-evaluation` must corroborate and attribute an observation 
 
 ## Escaped bugs
 
-When a bug escapes a `validate-change` run that reported `PASSED`, record it with category `escaped-bug`.
+When a bug was missed by a `review-pr` run, record it with category `escaped-bug`.
 A bug that reached the default branch although a CI check on its PR could have caught it uses the same category with `escape_class: ci-miss`.
 That category adds:
 
-- `validate_run` — path to the run's `report.md` / run dir, or `unavailable`
-- `validate_status` — status that run reported, or `unknown`
+- `validate_run` — link or path to the review that missed it, or `unavailable`
+- `validate_status` — verdict that review gave, or `unknown`
 - `found_by` — `human` | `production` | `later-run`
 - `escape_class` — hypothesis from the escape-class table in `record-workflow-friction`
 - `update_target` — installed project file the lesson would update, or `none`
 - `upstream_candidate` — `yes` | `no`
 
-The body includes `## Escape Analysis (Unverified)` with reproduction, which validate step should have caught it, and the proposed concrete addition. The skill never edits `update_target`.
+The body includes `## Escape Analysis (Unverified)` with reproduction, which `review-pr` step should have caught it, and the proposed concrete addition. The skill never edits `update_target`.

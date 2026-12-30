@@ -1017,7 +1017,7 @@ def run_cli(args):
 
 
 class NoGlobGatingTests(unittest.TestCase):
-    """No path glob decides whether a row loads, in the checker or in validate-change."""
+    """No path glob decides whether a row loads in the checker."""
 
     def test_empty_paths_return_every_row(self):
         self.assertEqual(len(c.match_signals(c.load_signals(), [])), len(c.load_signals()))

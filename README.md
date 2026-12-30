@@ -79,8 +79,6 @@ Record which source or revision you used when comparing installations.
 | Capability | Install flag | What it adds | Status |
 | --- | --- | --- | --- |
 | 🧭 Core protocol | `--kit coding-standard` | `AGENTS.md`, `docs/WORKFLOW.md`, and `docs/DECISIONS.md` | Stable |
-| 🧪 Runtime E2E tests | `--bundle testing` | Playwright-based plan and run workflow; Playwright's own reports and traces are the evidence | Stable |
-| ✅ Validate change | `--bundle validate` | Manually invoked `/validate-change` that runs static checks, review, and runtime E2E on one expectation list and reports one status | Experimental |
 | 🔒 Security performance check | `--bundle security-performance` | Manually invoked `/security-performance-check` for targeted security and performance probes on a change | Experimental |
 | 🧑‍🏫 Senior code review | `--bundle senior-review` | Manually invoked `/senior-code-review` for a deep, mentoring review of your own code | Experimental |
 | 🎨 Design | `--kit design` | `docs/PRODUCT.md` and `docs/DESIGN.md` for the external Impeccable engine | Stable |
@@ -97,12 +95,10 @@ Add one with `--skill <name>` or a group with `--bundle <name>`.
 
 | Skill | Purpose |
 | --- | --- |
-| `review-pr` | Reviews a PR, branch, commit range, or diff for evidence-backed blocking defects, and checks the PR description's claims against the diff and the human request. |
+| `review-pr` | Reviews a PR, branch, commit range, or diff in one command: judges the test evidence the PR already has, finds defects, says whether it can merge, and proposes only the missing test cases, which it runs when you pick them (`references/risk-patterns.md` is project-customizable). |
 | `quality-code-check` | Lint, type check, build, and failing-validation debugging with project-native commands, plus an evidence-based surface review of AI-written code (`references/surface-rules.md` is project-customizable). |
 | `manage-project-knowledge` | Finds and explains durable knowledge under `docs/`, keeps it current on its own after each task, and maintains all project docs when invoked without a topic. |
 | `propose` | Turns a vague idea into a reviewable proposal under `docs/proposals/`, picks the next operation from the proposal's state, and ends with numbered next steps, including ready-to-copy `brainstorm-partner` Grill and `impeccable` mockup commands. |
-| `runtime-e2e-test` | Plans and runs real web and HTTP API E2E tests with Playwright. |
-| `validate-change` | Manually invoked composite that validates a change against one expectation list with `quality-code-check`, `review-pr`, and `runtime-e2e-test`, gates risky changes once, and reports one status (`references/risk-rules.md` is project-customizable). |
 | `security-performance-check` | Manually invoked, report-only security and performance check on a PR, branch, diff, or area (`references/security-signals.md` and `references/performance-signals.md` are project-customizable). |
 | `address-review-feedback` | Manually invoked, experimental. Handles review feedback on a PR from a bot (`@claude-ci`) or a person: verifies each comment as a hypothesis, fixes what is valid, answers what is wrong with a reason, asks about nits, then iterates to green CI (3 rounds max, asks before every push). |
 | `senior-code-review` | Manually invoked, report-only deep review of your own code: approach, hard-to-reverse decisions, correctness, design, operability, and principles to study (`references/review-catalog.md` is project-customizable). |
@@ -114,8 +110,6 @@ Add one with `--skill <name>` or a group with `--bundle <name>`.
 | `core` | `review-pr`, `manage-project-knowledge` |
 | `common-review` | `quality-code-check`, `review-pr` |
 | `proposal` | `propose` |
-| `testing` | `runtime-e2e-test` |
-| `validate` | `validate-change`, `quality-code-check`, `review-pr`, `runtime-e2e-test`, `security-performance-check`, `record-workflow-friction` |
 | `security-performance` | `security-performance-check` |
 | `review-feedback` | `address-review-feedback` |
 | `senior-review` | `senior-code-review` |
@@ -127,39 +121,32 @@ The bundle named `core` is optional; the `coding-standard` kit does not require 
 
 </details>
 
-### Runtime E2E tests
+### Review a PR
 
-`plan` mode writes a Markdown plan plus mapped Playwright tests for human approval; `run` mode executes approved scripts against real web or HTTP API boundaries.
-Two small scripts do the exact parts: `serve.py` serves one commit from its own worktree, and `run_tests.py` runs Playwright under a time budget and an idle watchdog. Playwright's HTML report, JSON report and traces are the evidence.
-After installation, run `/runtime-e2e-test setup`: it asks whether worktree instances share the local stack's ports and data or get their own, starts the app, waits for it to be ready, runs one sample, serves another commit from its own worktree, and writes the proven recipe into `<runtime-skill-root>/runtime-e2e-test/references/project-runtime.md`; then review the rest of that file (fixtures, safety limits), without secret values. Later runs fetch head and base from `origin` and test each in its own worktree with that recipe. Adjust `references/blind-spots.md`, the edge-case catalog every plan walks, to the project; an edited copy is kept on update.
-
-### Validate change
-
-The `validate` bundle installs `validate-change` with the three skills it calls. Type `/validate-change [PR | branch | diff] [intent or spec]` after a change is made.
-It builds one expectation list from your prompt or spec, the PR description (as intent to test, not confirmed intent), unchanged base behavior and generic properties of the feature, looks for places outside the diff that should have registered the new thing, applies the risk rules in `references/risk-rules.md`, and stops once for confirmation when the change touches money, data, or permissions, is large, or has no human-stated intent.
-It then runs `quality-code-check`, `review-pr`, and `runtime-e2e-test` light mode on that list, adds an independent audit for high-risk changes, and writes one Markdown report with a traceability table (expectation → code → test → result). It has no scripts of its own and never changes application code.
-It is experimental. Claude Code keeps it manual with `disable-model-invocation` and Codex with `allow_implicit_invocation: false`; other runtimes rely on the skill description.
+Type `/review-pr [PR | branch | range] [focus]`.
+It reads the description, comments and existing test evidence first, hunts defects, and ends with one verdict, the defects, and the test cases worth adding.
+Nothing is rerun when usable evidence exists. Name the cases you want ("run 1 and 3") and it runs only those with the project's own tools.
+On large changes it starts one extra subagent that looks only for sequence and state defects.
+It never modifies the reviewed code and never posts to the PR.
 
 | You want to… | Command |
 | --- | --- |
-| Accept a PR or a change just made | `/validate-change` |
+| Accept a PR or a change, yours or someone else's | `/review-pr` |
 | Targeted security or performance check on a change | `/security-performance-check` |
 | Deep senior-level review of your own code to learn from | `/senior-code-review` |
-| Re-test existing features or build a durable suite | `/runtime-e2e-test` (durable) |
-| Only runtime E2E on a change | `/runtime-e2e-test` (light) |
 | Only lint, type check, or build | `/quality-code-check` |
-| Review someone else's PR or a diff | `/review-pr` |
 | Handle the review comments on your PR | `/address-review-feedback` |
 
-See the [decision record](docs/DECISIONS.md#validate-change-composite) for why it is an opt-in command and not a required chain.
+`review-pr` replaced `validate-change` and `runtime-e2e-test`; see the [decision record](docs/DECISIONS.md#review-pr-as-the-single-pr-command).
+`update --apply` removes their unmodified files from a project and keeps edited ones. Copy an edited `runtime-e2e-test/references/project-runtime.md` to `security-performance-check/references/` if you use that skill.
 
 ### Security performance check
 
-The `security-performance` bundle installs `security-performance-check` alone; the `validate` bundle also includes it so `/validate-change` can record skip reasons and recommend a ready command under `Cần test riêng`.
+The `security-performance` bundle installs `security-performance-check` alone.
 Type `/security-performance-check [security | performance | both] [PR | branch | diff | area]` for a standalone run.
 It ships security and performance tracks: security probes plus base/head metrics from `references/performance-signals.md` (exact counts and noisy timings with an A/A noise floor).
 It never modifies application code, probes only allowed local/dev hosts, and writes a Vietnamese report plus one JSON file per exploited finding.
-After installation, run `/runtime-e2e-test setup`, then complete the "Security and performance probes" fields in `runtime-e2e-test/references/project-runtime.md`, and adjust `references/security-signals.md` and `references/performance-signals.md` for the project; edited signal files are kept on update.
+After installation, run `/security-performance-check setup`, then complete the "Security and performance probes" fields in its `references/project-runtime.md`, and adjust `references/security-signals.md` and `references/performance-signals.md` for the project; edited signal files are kept on update.
 It is experimental. Claude Code keeps it manual with `disable-model-invocation` and Codex with `allow_implicit_invocation: false`.
 
 See the [decision record](docs/DECISIONS.md#security-and-performance-check-skill) for scope.

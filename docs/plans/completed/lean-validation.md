@@ -1,5 +1,7 @@
 # Lean validation: rút gọn validate-change, review-pr, runtime-e2e-test
 
+Superseded 2026-12-30: `validate-change` and `runtime-e2e-test` were removed; see `docs/DECISIONS.md`, "review-pr as the single PR command".
+
 Source: Human request, 2026-12-10: "skill ko nên viết quá nhiều script cho các logic phức tạp để tránh phải sửa bug code, hãy cân bằng giữa script và LLM suy luận(md)"; "ghi kế hoạch vào docs rồi làm giai đoạn 0".
 Căn cứ: `docs/research/Kiểm thử thay đổi bằng AI agent.md`, `docs/research/Kiểm chứng PR có bằng chứng.md`, và các lần chạy thử trên nextjs-kanban PR #1–#4.
 

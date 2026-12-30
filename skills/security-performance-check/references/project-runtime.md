@@ -1,7 +1,7 @@
-# Project Runtime E2E Reference
+# Project Runtime Reference
 
 This file is a project-local operational reference, not product authority.
-Run `/runtime-e2e-test setup` after installing the skill: it proves how the app runs and fills this file from what it executed; review the rest.
+Run `/security-performance-check setup` after installing the skill: it proves how the app runs and fills this file from what it executed; review the rest.
 Keep commands and paths current, and never store secret values here.
 
 - Status: UNCONFIGURED
@@ -61,22 +61,13 @@ Never set `READY` for a command that was not executed.
 - Seed and cleanup: `<command or procedure; run marker convention>`
 - Forbidden shortcuts: `<direct writes, internal endpoints>`
 
-## Existing test suites
-
-Run on head, and on base when one runs, so a new failure is told apart from an earlier one.
-
-| ID | Command | Notes |
-| --- | --- | --- |
-| `<unit>` | `<e.g. npx vitest run>` | `<env, duration>` |
-| `<e2e>` | `<e.g. npx playwright test>` | `<env, duration>` |
-
 ## Known limitations
 
 - `<Missing tooling, unsupported platform, flaky dependency, or NONE>`
 
 ## Security and performance probes
 
-Used by `security-performance-check` for local/dev runtime probes.
+For local/dev runtime probes.
 Never put secret values here; name accounts and commands only.
 
 - Allowed hosts: `<localhost / 127.0.0.1 / declared dev hostnames only; probes stop on any other host>`
