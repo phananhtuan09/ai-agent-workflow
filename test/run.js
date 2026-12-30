@@ -692,6 +692,11 @@ test("security-performance-check serve.py unit tests pass", () => {
   assert.strictEqual(units.status, 0, units.stderr || units.stdout);
 });
 
+test("human-review review_page unit tests pass", () => {
+  const units = spawnSync("python3", ["-B", path.join(SOURCE_ROOT, "test/human_review_test.py")], { encoding: "utf8", timeout: 60000 });
+  assert.strictEqual(units.status, 0, units.stderr || units.stdout);
+});
+
 test("security-performance-check check_findings unit tests pass", () => {
   const units = spawnSync("python3", ["-B", path.join(SOURCE_ROOT, "test/spc_check_findings_test.py")], { encoding: "utf8" });
   assert.strictEqual(units.status, 0, units.stderr || units.stdout);
@@ -2709,6 +2714,43 @@ test("senior-code-review is a manual, report-only command independent of learnin
     extraBundles: ["senior-review"],
   });
   assert.deepStrictEqual(skillIds, ["senior-code-review"]);
+});
+
+test("write-pr, to-questionnaire, and human-review install alone and stay manual; edited profiles are kept", () => {
+  const skills = { "write-pr": "pr-writing", "to-questionnaire": "questionnaire", "human-review": "pr-approval" };
+  for (const [skillId, bundle] of Object.entries(skills)) {
+    const root = path.join(SOURCE_ROOT, "skills", skillId);
+    assert.ok(fs.readFileSync(path.join(root, "SKILL.md"), "utf8").includes("disable-model-invocation: true"), skillId);
+    assert.ok(fs.readFileSync(path.join(root, "agents/openai.yaml"), "utf8").includes("allow_implicit_invocation: false"), skillId);
+    const { skillIds } = resolveSkills({ sourceRoot: SOURCE_ROOT, kitId: "coding-standard", extraBundles: [bundle] });
+    assert.deepStrictEqual(skillIds, [skillId]);
+  }
+
+  const fixture = createUpdateFixture("claude");
+  try {
+    const bundles = Object.values(skills).flatMap((bundle) => ["--bundle", bundle]);
+    const install = fixture.run(["--kit", "coding-standard", "--tool", "claude", ...bundles]);
+    assert.strictEqual(install.status, 0, install.stderr || install.stdout);
+    const installed = path.join(fixture.workspace, ".claude/skills");
+    assert.ok(fs.existsSync(path.join(installed, "human-review/scripts/template.html")));
+    assert.ok(fs.readFileSync(path.join(installed, "human-review/SKILL.md"), "utf8")
+      .includes("python3 .claude/skills/human-review/scripts/review_page.py"));
+
+    const profiles = ["write-pr", "to-questionnaire"].map((id) => `${id}/references/project-profile.md`);
+    profiles.forEach((profile) => {
+      fs.appendFileSync(path.join(installed, profile), "\n- project rule\n");
+      fs.appendFileSync(path.join(fixture.sourceRoot, "skills", profile), "\n- upstream rule\n");
+    });
+    const apply = fixture.run(["update", "--apply"]);
+    assert.strictEqual(apply.status, 0, apply.stderr || apply.stdout);
+    profiles.forEach((profile) => {
+      assert.ok(apply.stdout.includes(`SKIP LOCAL repository:.claude/skills/${profile}`), apply.stdout);
+      const content = fs.readFileSync(path.join(installed, profile), "utf8");
+      assert.ok(content.includes("- project rule") && !content.includes("- upstream rule"), profile);
+    });
+  } finally {
+    fixture.cleanup();
+  }
 });
 
 function writeJson(file, data) {

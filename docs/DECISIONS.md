@@ -39,6 +39,29 @@ Source: Human request, 2026-12-29: only `review-pr` is needed, `validate-change`
 - Why: Real sessions showed the human calling several skills and reconciling their output, while existing evidence was ignored. Results: `docs/evaluation/benchmark/review-pr.md`.
 - Constraints: Keep it lean. Change its rules only when the same kind of miss appears at least twice, and measure on PRs not used to write the rule.
 
+## Human review skill
+
+Date: 2026-12-30 · Status: Experimental
+Source: Human request, 2026-12-30: agents now write every PR and a person cannot read all the files; make human review feasible. After trying diff-based and long behavior pages on a real PR, the human found them too long to focus on and accepted a minimal page with one question per screen and a free-text answer.
+
+- Decision: `skills/human-review/` is an opt-in command in its own bundle, `pr-approval`. It builds one local HTML page: what changed, at most 5 decisions, then what to fix, what was not checked, and what the agent added on its own.
+- Decision: The page is organized by behavior before and after, not by diff. A result that was not produced by running both versions is marked as such.
+- Decision: The script refuses text over its length limits and any changed code that is not on the page. The agent shows risky code that nobody ran open, as its own question; the script cannot check that, nor whether a result marked as run was run.
+- Decision: It finds no defects, runs no test suites, and never approves or merges. It reuses a `review-pr` result when one exists and runs `review-pr` only with `--review`; without one the page says the change was not reviewed.
+- Decision: The page is plain: flat surfaces, no animation, system fonts. Decoration was tried and removed because it got in the way of reading.
+- Why: Attention drops as a PR grows (arXiv 2609.22610), and reviewers look only where an AI points (arXiv 2411.11401), so the page keeps the reading short and says what was left out.
+- Constraints: No published evidence shows this kind of page catches more defects, and it is not yet benchmarked. Tried on one real PR.
+
+## PR writing and questionnaire skills
+
+Date: 2026-12-30 · Status: Experimental
+Source: Human request, 2026-12-30: add `write-pr` and `to-questionnaire` to `skills/`, customizable and updatable per project.
+
+- Decision: Both are opt-in commands (`disable-model-invocation: true`, Codex `allow_implicit_invocation: false`), each in its own bundle: `pr-writing` and `questionnaire`.
+- Decision: Project settings live in `references/project-profile.md`, which survives `update --apply`. The skill fills it through `setup` and proposes a change after a lasting correction, but edits it only after the human agrees.
+- Why: No skill wrote PR text or asked people other than the user. PR comments in one project were rewritten five times because reader and length were not known.
+- Constraints: Not yet benchmarked.
+
 ## Address-review-feedback skill
 
 Date: 2026-12-12 · Status: Experimental

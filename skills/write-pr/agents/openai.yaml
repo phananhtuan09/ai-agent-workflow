@@ -1,0 +1,7 @@
+interface:
+  display_name: "Write PR"
+  short_description: "Write PR descriptions and change comments in the project's own style"
+  default_prompt: "Use $write-pr to write the description for this pull request."
+
+policy:
+  allow_implicit_invocation: false
